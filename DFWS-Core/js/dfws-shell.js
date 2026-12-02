@@ -12,13 +12,18 @@ const FALLBACK_APPS_REGISTRY = [
   {
     id: 'dualsfwshield-hub',
     name: 'DualsFWShield Hub',
-    tagline: 'Interactive portfolio hub & cyber-synthwave command center',
+    tagline: 'Interactive portfolio hub, accessible desktop launcher & DFWApps downloads center',
     url: 'https://dualsfwshield.be',
+    repo: 'DualsFWShield/DFWSite',
     category: 'hub',
+    flagship: false,
     icon: '🛡️',
-    accent: '#00F0FF',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dualsfwshield-hub.svg',
+    accent: '#CCFF00',
     defaultStyle: 'neon',
     integration: 'independent',
+    platforms: ['web'],
+    hasAndroidRelease: false,
     status: 'live'
   },
   {
@@ -26,23 +31,16 @@ const FALLBACK_APPS_REGISTRY = [
     name: 'Beerdex',
     tagline: 'Zythology companion, barcode scanner, achievements & BAC tracker',
     url: 'https://beerdex.be',
+    repo: 'DualsFWShield/rustdex',
     category: 'lifestyle',
+    flagship: true,
     icon: '🍺',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/beerdex.svg',
     accent: '#FFC000',
     defaultStyle: 'liquid-glass',
     integration: 'independent',
-    status: 'live'
-  },
-  {
-    id: 'dfwmeteo',
-    name: 'DFWMeteo',
-    tagline: 'Twelve numerical weather models resolved into one forecast',
-    url: 'https://dualsfwshield.github.io/DFWMeteo/',
-    category: 'utility',
-    icon: '🌦️',
-    accent: '#D71920',
-    defaultStyle: 'nothing',
-    integration: 'independent',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
     status: 'live'
   },
   {
@@ -50,11 +48,33 @@ const FALLBACK_APPS_REGISTRY = [
     name: 'ADExploit',
     tagline: 'Hourly auditorium schedule grid & mobile field checklist',
     url: 'https://adexploit.dualsfwshield.be',
+    repo: 'DualsFWShield/DFWAde',
     category: 'productivity',
+    flagship: true,
     icon: '📅',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/adexploit.svg',
     accent: '#38BDF8',
     defaultStyle: 'standard',
     integration: 'independent',
+    platforms: ['web'],
+    hasAndroidRelease: false,
+    status: 'live'
+  },
+  {
+    id: 'dfwmeteo',
+    name: 'DFWMeteo',
+    tagline: 'Twelve numerical weather models resolved into one forecast',
+    url: 'https://dualsfwshield.github.io/DFWMeteo/',
+    repo: 'DualsFWShield/DFWMeteo',
+    category: 'utility',
+    flagship: false,
+    icon: '🌦️',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwmeteo.svg',
+    accent: '#D71920',
+    defaultStyle: 'nothing',
+    integration: 'independent',
+    platforms: ['web'],
+    hasAndroidRelease: false,
     status: 'live'
   },
   {
@@ -62,23 +82,203 @@ const FALLBACK_APPS_REGISTRY = [
     name: 'DFWatch',
     tagline: 'Unified streaming tracker, watchlist & episode telemetry',
     url: 'https://dfwatch.dualsfwshield.be',
+    repo: 'DualsFWShield/DFWatch',
     category: 'media',
+    flagship: false,
     icon: '🎬',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwatch.svg',
     accent: '#818CF8',
     defaultStyle: 'liquid-glass',
     integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
     status: 'live'
   },
   {
     id: 'dfwol',
-    name: 'DFWol Studio',
+    name: 'DFWol',
     tagline: 'Modernized study workspace, Bible reader & media tools',
     url: 'https://dualsfwshield.github.io/DFWol/',
+    repo: 'DualsFWShield/DFWol',
     category: 'productivity',
+    flagship: false,
     icon: '📖',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwol.svg',
     accent: '#4A6DA7',
     defaultStyle: 'liquid-glass',
     integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
+    status: 'live'
+  },
+  {
+    id: 'dfwshare',
+    name: 'DFWShare',
+    tagline: 'Serverless E2EE Omnishare over P2P, NFC & optical QR stream',
+    url: 'https://share.dualsfwshield.be',
+    repo: 'DualsFWShield/share',
+    category: 'utility',
+    flagship: false,
+    icon: '🌌',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwshare.svg',
+    accent: '#00E5FF',
+    defaultStyle: 'liquid-glass',
+    integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
+    status: 'live'
+  },
+  {
+    id: 'dfwmaps',
+    name: 'DFWMaps',
+    tagline: '3D cockpit navigation, multi-route planner & speed telemetry',
+    url: 'https://dfwmaps.dualsfwshield.be',
+    repo: 'DualsFWShield/DFWMaps',
+    category: 'navigation',
+    flagship: false,
+    icon: '🗺️',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwmaps.svg',
+    accent: '#3B82F6',
+    defaultStyle: 'liquid-glass',
+    integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
+    status: 'live'
+  },
+  {
+    id: 'dfwvoid',
+    name: 'DFWVoid',
+    tagline: '100% client-side retro, glitch & aesthetic multimedia studio',
+    url: 'https://filetransformer.dualsfwshield.be',
+    repo: 'DualsFWShield/File-manipulator',
+    category: 'creative',
+    flagship: false,
+    icon: '🎛️',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwvoid.svg',
+    accent: '#FF2A85',
+    defaultStyle: 'neon',
+    integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
+    status: 'live'
+  },
+  {
+    id: 'dfwupdown',
+    name: 'DFWUpDown',
+    tagline: 'Card game scorekeeper, bids, trump tracking & PDF export',
+    url: 'https://updown.dualsfwshield.be',
+    repo: 'DualsFWShield/UpDown',
+    category: 'gaming',
+    flagship: false,
+    icon: '🃏',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwupdown.svg',
+    accent: '#6366F1',
+    defaultStyle: 'standard',
+    integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
+    status: 'live'
+  },
+  {
+    id: 'dfwcode',
+    name: 'DFWCode',
+    tagline: 'Custom vector QR code studio, SVG branding & batch encoding engine',
+    url: 'https://dualsfwshield.github.io/DFWCode/',
+    repo: 'DualsFWShield/DFWCode',
+    category: 'utility',
+    flagship: false,
+    icon: '📱',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwcode.svg',
+    accent: '#20C20E',
+    defaultStyle: 'standard',
+    integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
+    status: 'live'
+  },
+  {
+    id: 'dfwblur',
+    name: 'DFWBlur',
+    tagline: 'Client-side Web Worker image obfuscation & cryptographic redaction',
+    url: 'https://dualsfwshield.github.io/Image-obfuscator/',
+    repo: 'DualsFWShield/Image-obfuscator',
+    category: 'creative',
+    flagship: false,
+    icon: '🧩',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwblur.svg',
+    accent: '#F59E0B',
+    defaultStyle: 'liquid-glass',
+    integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
+    status: 'live'
+  },
+  {
+    id: 'dfwchess',
+    name: 'DFWChess',
+    tagline: 'Stockfish WASM chess suite, post-game review & tactical trainer',
+    url: 'https://dualsfwshield.github.io/DFWS-Chess/',
+    repo: 'DualsFWShield/DFWS-Chess',
+    category: 'gaming',
+    flagship: false,
+    icon: '♟️',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwchess.svg',
+    accent: '#10B981',
+    defaultStyle: 'standard',
+    integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
+    status: 'live'
+  },
+  {
+    id: 'dfwspotify',
+    name: 'DFWSpotify',
+    tagline: 'Local-first Spotify streaming history analytics & Wrapped telemetry',
+    url: 'https://dualsfwshield.github.io/Spotify-wrapped-and-listen-history/',
+    repo: 'DualsFWShield/Spotify-wrapped-and-listen-history',
+    category: 'media',
+    flagship: false,
+    icon: '🎧',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwspotify.svg',
+    accent: '#1DB954',
+    defaultStyle: 'liquid-glass',
+    integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
+    status: 'live'
+  },
+  {
+    id: 'dfwprofiler',
+    name: 'DFWProfiler',
+    tagline: 'Forensic OSINT behavioral & digital profiling workbench',
+    url: 'https://dualsfwshield.github.io/The-Profiler/',
+    repo: 'DualsFWShield/The-Profiler',
+    category: 'utility',
+    flagship: false,
+    icon: '🎯',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwprofiler.svg',
+    accent: '#EF4444',
+    defaultStyle: 'nothing',
+    integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
+    status: 'live'
+  },
+  {
+    id: 'dfwpersona',
+    name: 'DFWPersona',
+    tagline: 'Interactive cognitive personality psychometric test suite',
+    url: 'https://personnality.dualsfwshield.be',
+    repo: 'DualsFWShield/DFWPersonnality',
+    category: 'lifestyle',
+    flagship: false,
+    icon: '💎',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwpersona.svg',
+    accent: '#EC4899',
+    defaultStyle: 'liquid-glass',
+    integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    hasAndroidRelease: true,
     status: 'live'
   },
   {
@@ -86,83 +286,33 @@ const FALLBACK_APPS_REGISTRY = [
     name: 'DFWDrive',
     tagline: 'Personal cloud workspace & local-first file explorer',
     url: 'https://dualsfwshield.github.io/DFWDrive/',
+    repo: 'DualsFWShield/DFWDrive',
     category: 'utility',
+    flagship: false,
     icon: '☁️',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwdrive.svg',
     accent: '#A3E635',
     defaultStyle: 'standard',
     integration: 'planned',
-    status: 'live'
-  },
-  {
-    id: 'aethershare',
-    name: 'AetherShare',
-    tagline: 'Serverless E2EE Omnishare over P2P, NFC & optical QR stream',
-    url: 'https://share.dualsfwshield.be',
-    category: 'utility',
-    icon: '🌌',
-    accent: '#00F0FF',
-    defaultStyle: 'liquid-glass',
-    integration: 'dfws-core',
-    status: 'live'
-  },
-  {
-    id: 'monmaps',
-    name: 'MonMaps',
-    tagline: '3D cockpit navigation, multi-route planner & speed telemetry',
-    url: 'https://dfwmaps.dualsfwshield.be',
-    category: 'navigation',
-    icon: '🗺️',
-    accent: '#3B82F6',
-    defaultStyle: 'liquid-glass',
-    integration: 'dfws-core',
-    status: 'live'
-  },
-  {
-    id: 'dfwcode',
-    name: 'DFWCode',
-    tagline: 'Custom vector QR code studio & link encoding engine',
-    url: 'https://dfwcode.dualsfwshield.be',
-    category: 'utility',
-    icon: '📱',
-    accent: '#20C20E',
-    defaultStyle: 'standard',
-    integration: 'planned',
-    status: 'live'
-  },
-  {
-    id: 'void',
-    name: 'VOID',
-    tagline: '100% client-side retro, glitch & aesthetic multimedia studio',
-    url: 'https://filetransformer.dualsfwshield.be',
-    category: 'creative',
-    icon: '🎛️',
-    accent: '#FF2A85',
-    defaultStyle: 'neon',
-    integration: 'dfws-core',
-    status: 'live'
-  },
-  {
-    id: 'updown',
-    name: 'UpDown',
-    tagline: 'Card game scorekeeper, bids, trump tracking & PDF export',
-    url: 'https://updown.dualsfwshield.be',
-    category: 'gaming',
-    icon: '🃏',
-    accent: '#6366F1',
-    defaultStyle: 'standard',
-    integration: 'dfws-core',
+    platforms: ['web'],
+    hasAndroidRelease: false,
     status: 'live'
   },
   {
     id: 'dfws-playground',
     name: 'DFWS Playground',
-    tagline: 'Interactive DFWS-Core token, style & component sandbox',
+    tagline: 'Interactive DFWS-Core token, Liquid Glass refraction & sliding pill sandbox',
     url: 'https://ui.dualsfwshield.be/DFWS-Core/playground.html',
+    repo: 'DualsFWShield/DFWS',
     category: 'system',
+    flagship: false,
     icon: '✨',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfws-playground.svg',
     accent: '#FFC000',
     defaultStyle: 'liquid-glass',
     integration: 'dfws-core',
+    platforms: ['web'],
+    hasAndroidRelease: false,
     status: 'system'
   }
 ];
@@ -179,27 +329,14 @@ const _modalCallbacks = new WeakMap();
 const _openModals = [];
 
 /* --------------------------------------------------------------------------
-   Sliding & Drag-to-Scrub Bottom Nav Pill State
+   Multi-Instance Sliding & Drag-to-Scrub Pill State
    -------------------------------------------------------------------------- */
 let _nav = null;
-let _pill = null;
-let _mutationObserver = null;
-let _resizeObserver = null;
-let _rafSyncId = 0;
-let _pendingImmediate = false;
-let _slideTimer = 0;
-let _suppressTimer = 0;
-let _hasPositioned = false;
-let _suppressNextClick = false;
-let _isProgrammaticClick = false;
-let _drag = null;
-
-let _lastLeft = NaN;
-let _lastTop = NaN;
-let _lastWidth = NaN;
-let _lastHeight = NaN;
-let _lastTargetEl = null;
-let _boundPillListeners = false;
+const _pillControllers = new WeakMap();
+const _activeContainers = new Set();
+let _globalPillListenersBound = false;
+let _autoDiscoverObserver = null;
+let _autoDiscoverRafId = 0;
 
 /* --------------------------------------------------------------------------
    Internal DOM & Utility Helpers
@@ -219,6 +356,19 @@ function _escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function _resolveCoreIconUrl(iconUrl) {
+  if (!iconUrl || typeof iconUrl !== 'string') return '';
+  const marker = '/DFWS-Core/icons/';
+  const idx = iconUrl.indexOf(marker);
+  if (idx !== -1 && typeof import.meta !== 'undefined' && import.meta.url) {
+    try {
+      const filename = iconUrl.slice(idx + marker.length);
+      return new URL('../icons/' + filename, import.meta.url).href;
+    } catch { /* fall back to original URL */ }
+  }
+  return iconUrl;
 }
 
 function _appendContent(container, content) {
@@ -301,11 +451,34 @@ function _bindGlobalEsc() {
 }
 
 /* --------------------------------------------------------------------------
-   Sliding & Pointer Drag-to-Scrub Nav Pill Implementation
+   Multi-Instance Sliding & Pointer Drag-to-Scrub Pill Implementation
    -------------------------------------------------------------------------- */
-function _getVisibleNavItems(nav) {
-  if (!nav) return [];
-  const items = nav.querySelectorAll('.dfws-nav-item');
+function _triggerHapticLight() {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(8);
+    }
+  } catch (_) {}
+}
+
+function _isItemActive(el, opts) {
+  if (!el || !el.classList) return false;
+  if (opts.activeAttr) {
+    const attrVal = el.getAttribute(opts.activeAttr);
+    if (attrVal === 'true' || attrVal === 'page') return true;
+  }
+  return opts.activeClasses.some((cls) => el.classList.contains(cls));
+}
+
+function _getVisibleItems(ctrl) {
+  const { container, opts } = ctrl;
+  if (!container || !container.isConnected) return [];
+  let items;
+  try {
+    items = container.querySelectorAll(opts.itemSelector);
+  } catch (_) {
+    return [];
+  }
   const visible = [];
   for (let i = 0; i < items.length; i++) {
     const el = items[i];
@@ -318,8 +491,8 @@ function _getVisibleNavItems(nav) {
   return visible;
 }
 
-function _measureNavItem(nav, item) {
-  if (item.offsetParent === nav) {
+function _measureItem(container, item) {
+  if (item.offsetParent === container) {
     return {
       left: item.offsetLeft,
       top: item.offsetTop,
@@ -327,125 +500,120 @@ function _measureNavItem(nav, item) {
       height: item.offsetHeight
     };
   }
-  const navRect = nav.getBoundingClientRect();
+  const navRect = container.getBoundingClientRect();
   const itemRect = item.getBoundingClientRect();
   return {
-    left: itemRect.left - navRect.left - (nav.clientLeft || 0),
-    top: itemRect.top - navRect.top - (nav.clientTop || 0),
+    left: itemRect.left - navRect.left - (container.clientLeft || 0) + (container.scrollLeft || 0),
+    top: itemRect.top - navRect.top - (container.clientTop || 0) + (container.scrollTop || 0),
     width: itemRect.width,
     height: itemRect.height
   };
 }
 
-function _applyPillGeometry(left, top, width, height, immediate, targetEl) {
-  if (!_pill) return;
+function _applyPillGeometry(ctrl, left, top, width, height, immediate, targetEl) {
+  const { pill } = ctrl;
+  if (!pill) return;
 
   const sameGeometry =
-    _hasPositioned &&
-    Math.abs(_lastLeft - left) < 0.5 &&
-    Math.abs(_lastTop - top) < 0.5 &&
-    Math.abs(_lastWidth - width) < 0.5 &&
-    Math.abs(_lastHeight - height) < 0.5 &&
-    _lastTargetEl === targetEl;
+    ctrl.hasPositioned &&
+    Math.abs(ctrl.lastLeft - left) < 0.5 &&
+    Math.abs(ctrl.lastTop - top) < 0.5 &&
+    Math.abs(ctrl.lastWidth - width) < 0.5 &&
+    Math.abs(ctrl.lastHeight - height) < 0.5 &&
+    ctrl.lastTargetEl === targetEl;
 
-  if (sameGeometry && !_pill.classList.contains('is-hidden')) {
+  if (sameGeometry && !pill.classList.contains('is-hidden')) {
     return;
   }
 
-  const noAnim = immediate || !_hasPositioned || _isReducedMotion() || Boolean(document.hidden);
+  const noAnim = immediate || !ctrl.hasPositioned || _isReducedMotion() || Boolean(document.hidden);
 
   if (noAnim) {
-    clearTimeout(_slideTimer);
-    _pill.classList.remove('is-sliding');
-    _pill.classList.add('is-immediate');
+    clearTimeout(ctrl.slideTimer);
+    pill.classList.remove('is-sliding');
+    pill.classList.add('is-immediate');
   } else {
-    _pill.classList.remove('is-immediate');
-    _pill.classList.add('is-sliding');
-    clearTimeout(_slideTimer);
-    _slideTimer = setTimeout(() => {
-      if (_pill) _pill.classList.remove('is-sliding');
+    pill.classList.remove('is-immediate');
+    pill.classList.add('is-sliding');
+    clearTimeout(ctrl.slideTimer);
+    ctrl.slideTimer = setTimeout(() => {
+      if (ctrl.pill) ctrl.pill.classList.remove('is-sliding');
     }, 360);
   }
 
-  _pill.style.top = `${Math.round(top)}px`;
-  _pill.style.height = `${Math.round(height)}px`;
-  _pill.style.width = `${Math.round(width)}px`;
-  _pill.style.transform = `translate3d(${Math.round(left)}px, 0, 0)`;
-  _pill.classList.remove('is-hidden');
+  pill.style.top = `${Math.round(top)}px`;
+  pill.style.height = `${Math.round(height)}px`;
+  pill.style.width = `${Math.round(width)}px`;
+  pill.style.transform = `translate3d(${Math.round(left)}px, 0, 0)`;
+  pill.classList.remove('is-hidden');
 
   if (noAnim) {
-    void _pill.offsetWidth;
-    _pill.classList.remove('is-immediate');
+    void pill.offsetWidth;
+    pill.classList.remove('is-immediate');
   }
 
-  _lastLeft = left;
-  _lastTop = top;
-  _lastWidth = width;
-  _lastHeight = height;
-  _lastTargetEl = targetEl;
-  _hasPositioned = true;
+  ctrl.lastLeft = left;
+  ctrl.lastTop = top;
+  ctrl.lastWidth = width;
+  ctrl.lastHeight = height;
+  ctrl.lastTargetEl = targetEl;
+  ctrl.hasPositioned = true;
 }
 
-function _syncNavPill(immediate = false, overrideItem = null) {
-  if (typeof document === 'undefined') return;
-  if (!_nav || !_pill || !_nav.isConnected) return;
-  if (_drag?.isDragging) return;
+function _syncControllerPill(ctrl, immediate = false, overrideItem = null) {
+  if (typeof document === 'undefined' || !ctrl) return;
+  const { container, pill, opts } = ctrl;
+  if (!container || !pill || !container.isConnected) return;
+  if (ctrl.drag?.isDragging) return;
 
-  const visibleItems = _getVisibleNavItems(_nav);
+  const visibleItems = _getVisibleItems(ctrl);
   const target =
     overrideItem && visibleItems.includes(overrideItem)
       ? overrideItem
-      : visibleItems.find((el) => el.classList.contains('is-active'));
+      : visibleItems.find((el) => _isItemActive(el, opts));
 
   if (!target) {
-    _pill.classList.add('is-hidden');
-    _pill.classList.remove('is-sliding');
-    _hasPositioned = false;
-    _lastTargetEl = null;
+    pill.classList.add('is-hidden');
+    pill.classList.remove('is-sliding');
+    ctrl.hasPositioned = false;
+    ctrl.lastTargetEl = null;
     return;
   }
 
-  const { left, top, width, height } = _measureNavItem(_nav, target);
+  const { left, top, width, height } = _measureItem(container, target);
   if (width <= 0 || height <= 0) {
-    _pill.classList.add('is-hidden');
-    _hasPositioned = false;
+    pill.classList.add('is-hidden');
+    ctrl.hasPositioned = false;
     return;
   }
 
-  _applyPillGeometry(left, top, width, height, immediate, target);
+  _applyPillGeometry(ctrl, left, top, width, height, immediate, target);
 }
 
-function _schedulePillSync(immediate = false) {
-  if (immediate) _pendingImmediate = true;
-  if (_rafSyncId) return;
-  _rafSyncId = requestAnimationFrame(() => {
-    _rafSyncId = 0;
-    const imm = _pendingImmediate;
-    _pendingImmediate = false;
-    _syncNavPill(imm);
+function _scheduleControllerSync(ctrl, immediate = false) {
+  if (!ctrl) return;
+  if (immediate) ctrl.pendingImmediate = true;
+  if (ctrl.rafSyncId) return;
+  ctrl.rafSyncId = requestAnimationFrame(() => {
+    ctrl.rafSyncId = 0;
+    const imm = ctrl.pendingImmediate;
+    ctrl.pendingImmediate = false;
+    _syncControllerPill(ctrl, imm);
   });
 }
 
-function _onPillResize() {
-  _schedulePillSync(true);
-}
-
-function _onPillVisibilityChange() {
-  if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
-    _schedulePillSync(true);
+function _syncAllControllers(immediate = false) {
+  for (const container of _activeContainers) {
+    if (!container.isConnected) {
+      _detachContainerPill(container);
+      continue;
+    }
+    const ctrl = _pillControllers.get(container);
+    if (ctrl) _scheduleControllerSync(ctrl, immediate);
   }
 }
 
-function _onNavClickCapture(event) {
-  if (_suppressNextClick && !_isProgrammaticClick) {
-    _suppressNextClick = false;
-    clearTimeout(_suppressTimer);
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }
-}
-
-function _findClosestNavItem(items, centerX) {
+function _findClosestItem(items, centerX) {
   let best = items[0];
   let bestDist = Math.abs(centerX - best.centerX);
   for (let i = 1; i < items.length; i++) {
@@ -458,324 +626,439 @@ function _findClosestNavItem(items, centerX) {
   return best;
 }
 
-function _onPillPointerDown(event) {
-  if (!_nav || !_pill || _drag) return;
-  if (event.pointerType === 'mouse' && event.button !== 0) return;
-
-  const visible = _getVisibleNavItems(_nav);
-  if (visible.length < 2) return;
-
-  const navRect = _nav.getBoundingClientRect();
-  const clientLeft = _nav.clientLeft || 0;
-  const items = visible.map((el) => {
-    const m = _measureNavItem(_nav, el);
-    return {
-      el,
-      left: m.left,
-      top: m.top,
-      width: m.width,
-      height: m.height,
-      centerX: m.left + m.width * 0.5
-    };
+function _bindGlobalPillListeners() {
+  if (_globalPillListenersBound || typeof window === 'undefined') return;
+  window.addEventListener('resize', () => _syncAllControllers(true), { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') _syncAllControllers(true);
   });
+  if (!_themeChangeBound) {
+    document.addEventListener('dfws:themechange', () => {
+      _scheduleAutoDiscover();
+      _syncAllControllers(true);
+    });
+    _themeChangeBound = true;
+  }
+  if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+    document.fonts.ready.then(() => _syncAllControllers(true));
+  }
+  _globalPillListenersBound = true;
+}
 
-  const minLeft = items[0].left;
-  const lastItem = items[items.length - 1];
-  const maxRight = lastItem.left + lastItem.width;
+function _normalizePillOptions(container, options = {}) {
+  const isBottomBar = container.classList.contains('dfws-bottombar');
+  const isSegmented = container.classList.contains('dfws-segmented');
 
-  const activeEntry = items.find((item) => item.el.classList.contains('is-active')) || items[0];
-  const pointerLocalX = event.clientX - navRect.left - clientLeft;
+  const attrItems = container.getAttribute('data-dfws-pill-items');
+  const attrActive = container.getAttribute('data-dfws-pill-active');
+  const attrActiveAttr = container.getAttribute('data-dfws-pill-active-attr');
 
-  const grabOffset =
-    pointerLocalX >= activeEntry.left && pointerLocalX <= activeEntry.left + activeEntry.width
-      ? pointerLocalX - activeEntry.left
-      : activeEntry.width * 0.5;
+  const itemSelector =
+    options.itemSelector ||
+    attrItems ||
+    (isBottomBar ? '.dfws-nav-item' : isSegmented ? '.dfws-segmented-btn' : 'button, a, [role="tab"]');
 
-  _drag = {
-    pointerId: event.pointerId,
-    startX: event.clientX,
-    startY: event.clientY,
-    isDragging: false,
-    items,
-    activeEntry,
-    hoveredEntry: activeEntry,
-    grabOffset,
-    minLeft,
-    maxRight,
-    currentWidth: activeEntry.width,
-    currentLeft: activeEntry.left,
-    currentTop: activeEntry.top,
-    currentHeight: activeEntry.height,
-    lastX: event.clientX,
-    lastTime: performance.now(),
-    velocity: 0
+  const rawActive = options.activeClass || attrActive || 'is-active active';
+  const activeClasses = Array.isArray(rawActive)
+    ? rawActive
+    : String(rawActive).split(/[\s,]+/).filter(Boolean);
+
+  return {
+    itemSelector,
+    activeClasses,
+    activeAttr: options.activeAttr || attrActiveAttr || 'aria-current',
+    pillClass: options.pillClass || (isBottomBar ? 'dfws-nav-pill' : 'dfws-sliding-pill'),
+    enableDrag: options.enableDrag !== false
   };
 }
 
-function _onPillPointerMove(event) {
-  if (!_drag || event.pointerId !== _drag.pointerId || !_nav || !_pill) return;
+function _attachContainerPill(container, options = {}) {
+  if (typeof document === 'undefined' || !container) return null;
+  if (_pillControllers.has(container)) {
+    const existing = _pillControllers.get(container);
+    _scheduleControllerSync(existing, true);
+    return existing;
+  }
 
-  const dx = event.clientX - _drag.startX;
-  if (!_drag.isDragging) {
-    if (Math.abs(dx) <= DRAG_THRESHOLD_PX) return;
+  const opts = _normalizePillOptions(container, options);
+  let pill = container.querySelector(`:scope > .${opts.pillClass}`);
+  if (!pill) {
+    pill = document.createElement('div');
+    pill.className = `${opts.pillClass}${opts.pillClass !== 'dfws-sliding-pill' ? ' dfws-sliding-pill' : ''} is-hidden`;
+    pill.setAttribute('aria-hidden', 'true');
+    container.insertBefore(pill, container.firstChild);
+  }
+  container.classList.add('has-sliding-pill');
 
-    _drag.isDragging = true;
-    clearTimeout(_slideTimer);
-    _pill.classList.remove('is-sliding', 'is-hidden', 'is-immediate');
-    _pill.classList.add('is-dragging');
-    _nav.classList.add('is-dragging');
-    if (_drag.hoveredEntry) {
-      _drag.hoveredEntry.el.classList.add('is-pill-hover');
+  const ctrl = {
+    container,
+    pill,
+    opts,
+    mutationObserver: null,
+    resizeObserver: null,
+    rafSyncId: 0,
+    pendingImmediate: false,
+    slideTimer: 0,
+    suppressTimer: 0,
+    hasPositioned: false,
+    suppressNextClick: false,
+    isProgrammaticClick: false,
+    drag: null,
+    lastLeft: NaN,
+    lastTop: NaN,
+    lastWidth: NaN,
+    lastHeight: NaN,
+    lastTargetEl: null,
+    handlers: null
+  };
+
+  const onClickCapture = (event) => {
+    if (ctrl.suppressNextClick && !ctrl.isProgrammaticClick) {
+      ctrl.suppressNextClick = false;
+      clearTimeout(ctrl.suppressTimer);
+      event.preventDefault();
+      event.stopImmediatePropagation();
     }
+  };
+
+  const onPointerDown = (event) => {
+    if (!ctrl.opts.enableDrag || !ctrl.container || !ctrl.pill || ctrl.drag) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+    const visible = _getVisibleItems(ctrl);
+    if (visible.length < 2) return;
+
+    const navRect = ctrl.container.getBoundingClientRect();
+    const clientLeft = ctrl.container.clientLeft || 0;
+    const scrollLeft = ctrl.container.scrollLeft || 0;
+    const items = visible.map((el) => {
+      const m = _measureItem(ctrl.container, el);
+      return {
+        el,
+        left: m.left,
+        top: m.top,
+        width: m.width,
+        height: m.height,
+        centerX: m.left + m.width * 0.5
+      };
+    });
+
+    const minLeft = items[0].left;
+    const lastItem = items[items.length - 1];
+    const maxRight = lastItem.left + lastItem.width;
+
+    const activeEntry = items.find((item) => _isItemActive(item.el, ctrl.opts)) || items[0];
+    const pointerLocalX = event.clientX - navRect.left - clientLeft + scrollLeft;
+
+    const grabOffset =
+      pointerLocalX >= activeEntry.left && pointerLocalX <= activeEntry.left + activeEntry.width
+        ? pointerLocalX - activeEntry.left
+        : activeEntry.width * 0.5;
+
+    ctrl.drag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      isDragging: false,
+      items,
+      activeEntry,
+      hoveredEntry: activeEntry,
+      grabOffset,
+      minLeft,
+      maxRight,
+      currentWidth: activeEntry.width,
+      currentLeft: activeEntry.left,
+      currentTop: activeEntry.top,
+      currentHeight: activeEntry.height,
+      lastX: event.clientX,
+      lastTime: performance.now(),
+      velocity: 0
+    };
+  };
+
+  const onPointerMove = (event) => {
+    const drag = ctrl.drag;
+    if (!drag || event.pointerId !== drag.pointerId || !ctrl.container || !ctrl.pill) return;
+
+    const dx = event.clientX - drag.startX;
+    if (!drag.isDragging) {
+      if (Math.abs(dx) <= DRAG_THRESHOLD_PX) return;
+
+      drag.isDragging = true;
+      clearTimeout(ctrl.slideTimer);
+      ctrl.pill.classList.remove('is-sliding', 'is-hidden', 'is-immediate');
+      ctrl.pill.classList.add('is-dragging');
+      ctrl.container.classList.add('is-dragging');
+      if (drag.hoveredEntry) {
+        drag.hoveredEntry.el.classList.add('is-pill-hover');
+      }
+      try {
+        if (typeof ctrl.container.setPointerCapture === 'function') {
+          ctrl.container.setPointerCapture(event.pointerId);
+        }
+      } catch (_) {}
+    }
+
+    const navRect = ctrl.container.getBoundingClientRect();
+    const pointerLocalX =
+      event.clientX - navRect.left - (ctrl.container.clientLeft || 0) + (ctrl.container.scrollLeft || 0);
+
+    const now = performance.now();
+    const dt = Math.max(8, now - drag.lastTime);
+    const instVel = (event.clientX - drag.lastX) / dt;
+    drag.velocity = drag.velocity * 0.65 + instVel * 0.35;
+    drag.lastX = event.clientX;
+    drag.lastTime = now;
+
+    const rawLeft = pointerLocalX - drag.grabOffset;
+    const estCenter = rawLeft + drag.currentWidth * 0.5;
+    const estHover = _findClosestItem(drag.items, estCenter);
+
+    drag.currentWidth += (estHover.width - drag.currentWidth) * 0.35;
+    const maxLeft = Math.max(drag.minLeft, drag.maxRight - drag.currentWidth);
+    const clampedLeft = Math.max(drag.minLeft, Math.min(rawLeft, maxLeft));
+
+    const pillCenter = clampedLeft + drag.currentWidth * 0.5;
+    const hovered = _findClosestItem(drag.items, pillCenter);
+
+    if (hovered !== drag.hoveredEntry) {
+      if (drag.hoveredEntry) drag.hoveredEntry.el.classList.remove('is-pill-hover');
+      if (hovered) hovered.el.classList.add('is-pill-hover');
+      drag.hoveredEntry = hovered;
+      _triggerHapticLight();
+    }
+
+    let scaleSuffix = '';
+    if (!_isReducedMotion()) {
+      const stretch = Math.min(0.14, Math.abs(drag.velocity) * 0.085);
+      const scaleX = (1.06 + stretch).toFixed(3);
+      const scaleY = (1.12 - stretch * 0.25).toFixed(3);
+      scaleSuffix = ` scale(${scaleX}, ${scaleY})`;
+    }
+
+    ctrl.pill.style.top = `${Math.round(drag.currentTop)}px`;
+    ctrl.pill.style.height = `${Math.round(drag.currentHeight)}px`;
+    ctrl.pill.style.width = `${Math.round(drag.currentWidth)}px`;
+    ctrl.pill.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0)${scaleSuffix}`;
+    drag.currentLeft = clampedLeft;
+  };
+
+  const finishDrag = (event) => {
+    const drag = ctrl.drag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    ctrl.drag = null;
+
     try {
-      if (typeof _nav.setPointerCapture === 'function') {
-        _nav.setPointerCapture(event.pointerId);
+      if (
+        ctrl.container &&
+        typeof ctrl.container.hasPointerCapture === 'function' &&
+        ctrl.container.hasPointerCapture(event.pointerId)
+      ) {
+        ctrl.container.releasePointerCapture(event.pointerId);
       }
     } catch (_) {}
-  }
 
-  const navRect = _nav.getBoundingClientRect();
-  const pointerLocalX = event.clientX - navRect.left - (_nav.clientLeft || 0);
+    if (!drag.isDragging) return;
 
-  const now = performance.now();
-  const dt = Math.max(8, now - _drag.lastTime);
-  const instVel = (event.clientX - _drag.lastX) / dt;
-  _drag.velocity = _drag.velocity * 0.65 + instVel * 0.35;
-  _drag.lastX = event.clientX;
-  _drag.lastTime = now;
+    ctrl.suppressNextClick = true;
+    clearTimeout(ctrl.suppressTimer);
+    ctrl.suppressTimer = setTimeout(() => {
+      ctrl.suppressNextClick = false;
+    }, 120);
 
-  const rawLeft = pointerLocalX - _drag.grabOffset;
-  const estCenter = rawLeft + _drag.currentWidth * 0.5;
-  const estHover = _findClosestNavItem(_drag.items, estCenter);
-
-  _drag.currentWidth += (estHover.width - _drag.currentWidth) * 0.35;
-  const maxLeft = Math.max(_drag.minLeft, _drag.maxRight - _drag.currentWidth);
-  const clampedLeft = Math.max(_drag.minLeft, Math.min(rawLeft, maxLeft));
-
-  const pillCenter = clampedLeft + _drag.currentWidth * 0.5;
-  const hovered = _findClosestNavItem(_drag.items, pillCenter);
-
-  if (hovered !== _drag.hoveredEntry) {
-    if (_drag.hoveredEntry) _drag.hoveredEntry.el.classList.remove('is-pill-hover');
-    if (hovered) hovered.el.classList.add('is-pill-hover');
-    _drag.hoveredEntry = hovered;
-  }
-
-  let scaleSuffix = '';
-  if (!_isReducedMotion()) {
-    const stretch = Math.min(0.14, Math.abs(_drag.velocity) * 0.085);
-    const scaleX = (1.06 + stretch).toFixed(3);
-    const scaleY = (1.12 - stretch * 0.25).toFixed(3);
-    scaleSuffix = ` scale(${scaleX}, ${scaleY})`;
-  }
-
-  _pill.style.top = `${Math.round(_drag.currentTop)}px`;
-  _pill.style.height = `${Math.round(_drag.currentHeight)}px`;
-  _pill.style.width = `${Math.round(_drag.currentWidth)}px`;
-  _pill.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0)${scaleSuffix}`;
-  _drag.currentLeft = clampedLeft;
-}
-
-function _finishPillDrag(event) {
-  if (!_drag || event.pointerId !== _drag.pointerId) return;
-
-  const drag = _drag;
-  _drag = null;
-
-  try {
-    if (_nav && typeof _nav.hasPointerCapture === 'function' && _nav.hasPointerCapture(event.pointerId)) {
-      _nav.releasePointerCapture(event.pointerId);
+    if (ctrl.pill) ctrl.pill.classList.remove('is-dragging');
+    if (ctrl.container) ctrl.container.classList.remove('is-dragging');
+    for (let i = 0; i < drag.items.length; i++) {
+      drag.items[i].el.classList.remove('is-pill-hover');
     }
-  } catch (_) {}
 
-  if (!drag.isDragging) return;
+    const isCommit = event.type === 'pointerup';
+    const targetEntry = isCommit ? drag.hoveredEntry : drag.activeEntry;
 
-  _suppressNextClick = true;
-  clearTimeout(_suppressTimer);
-  _suppressTimer = setTimeout(() => {
-    _suppressNextClick = false;
-  }, 120);
-
-  if (_pill) _pill.classList.remove('is-dragging');
-  if (_nav) _nav.classList.remove('is-dragging');
-  for (let i = 0; i < drag.items.length; i++) {
-    drag.items[i].el.classList.remove('is-pill-hover');
-  }
-
-  const isCommit = event.type === 'pointerup';
-  const targetEntry = isCommit ? drag.hoveredEntry : drag.activeEntry;
-
-  if (isCommit && targetEntry && targetEntry.el !== drag.activeEntry?.el) {
-    _syncNavPill(false, targetEntry.el);
-    _isProgrammaticClick = true;
-    try {
-      targetEntry.el.click();
-    } finally {
-      _isProgrammaticClick = false;
+    if (isCommit && targetEntry && targetEntry.el !== drag.activeEntry?.el) {
+      _syncControllerPill(ctrl, false, targetEntry.el);
+      ctrl.isProgrammaticClick = true;
+      try {
+        targetEntry.el.click();
+      } finally {
+        ctrl.isProgrammaticClick = false;
+      }
+    } else {
+      _syncControllerPill(ctrl, false);
     }
-  } else {
-    _syncNavPill(false);
-  }
-}
+  };
 
-function _attachPillObservers(nav) {
-  if (typeof MutationObserver === 'function' && !_mutationObserver) {
-    _mutationObserver = new MutationObserver((mutations) => {
-      if (_drag?.isDragging) return;
+  ctrl.handlers = { onClickCapture, onPointerDown, onPointerMove, finishDrag };
+  container.addEventListener('click', onClickCapture, true);
+  container.addEventListener('pointerdown', onPointerDown);
+  container.addEventListener('pointermove', onPointerMove);
+  container.addEventListener('pointerup', finishDrag);
+  container.addEventListener('pointercancel', finishDrag);
+
+  if (typeof MutationObserver === 'function') {
+    ctrl.mutationObserver = new MutationObserver((mutations) => {
+      if (ctrl.drag?.isDragging) return;
       let needsSync = false;
       let needsImmediate = false;
 
       for (let i = 0; i < mutations.length; i++) {
         const m = mutations[i];
         const t = m.target;
-        if (!t || t === _pill) continue;
+        if (!t || t === ctrl.pill) continue;
 
-        if (t === nav) {
+        if (t === container) {
           if (m.type === 'childList') {
             needsSync = true;
             needsImmediate = true;
+            if (ctrl.resizeObserver) {
+              container.querySelectorAll(ctrl.opts.itemSelector).forEach((el) => ctrl.resizeObserver.observe(el));
+            }
           }
           continue;
         }
 
-        if (t.classList && t.classList.contains('dfws-nav-item')) {
+        if (t.matches && t.matches(ctrl.opts.itemSelector)) {
           if (m.attributeName === 'style' || m.attributeName === 'hidden') {
             needsSync = true;
             needsImmediate = true;
-          } else if (m.attributeName === 'class') {
-            const prev = m.oldValue || '';
-            const wasActive = /\bis-active\b/.test(prev);
-            const isActive = t.classList.contains('is-active');
-            if (wasActive !== isActive) {
-              needsSync = true;
-            }
+          } else {
+            needsSync = true;
           }
         }
       }
 
-      if (needsSync) {
-        _schedulePillSync(needsImmediate);
-      }
+      if (needsSync) _scheduleControllerSync(ctrl, needsImmediate);
     });
 
-    _mutationObserver.observe(nav, {
+    ctrl.mutationObserver.observe(container, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeOldValue: true,
-      attributeFilter: ['class', 'style', 'hidden']
+      attributeFilter: ['class', 'style', 'hidden', 'aria-current', 'aria-selected', 'aria-pressed']
     });
   }
 
-  if (typeof ResizeObserver === 'function' && !_resizeObserver) {
-    _resizeObserver = new ResizeObserver(() => {
-      if (!_drag?.isDragging) {
-        _schedulePillSync(true);
-      }
+  if (typeof ResizeObserver === 'function') {
+    ctrl.resizeObserver = new ResizeObserver(() => {
+      if (!ctrl.drag?.isDragging) _scheduleControllerSync(ctrl, true);
     });
-    _resizeObserver.observe(nav);
-    nav.querySelectorAll('.dfws-nav-item').forEach((item) => _resizeObserver.observe(item));
+    ctrl.resizeObserver.observe(container);
+    container.querySelectorAll(ctrl.opts.itemSelector).forEach((el) => ctrl.resizeObserver.observe(el));
   }
 
-  if (!_boundPillListeners && typeof window !== 'undefined') {
-    window.addEventListener('resize', _onPillResize, { passive: true });
-    document.addEventListener('visibilitychange', _onPillVisibilityChange);
-    if (!_themeChangeBound) {
-      document.addEventListener('dfws:themechange', () => _schedulePillSync(true));
-      _themeChangeBound = true;
-    }
-    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
-      document.fonts.ready.then(() => _schedulePillSync(true));
-    }
-    _boundPillListeners = true;
-  }
+  _bindGlobalPillListeners();
+  _pillControllers.set(container, ctrl);
+  _activeContainers.add(container);
+
+  _syncControllerPill(ctrl, true);
+  _scheduleControllerSync(ctrl, true);
+  return ctrl;
 }
 
-function _destroyNavPill() {
-  if (_rafSyncId) {
-    cancelAnimationFrame(_rafSyncId);
-    _rafSyncId = 0;
-  }
-  clearTimeout(_slideTimer);
-  clearTimeout(_suppressTimer);
-  _slideTimer = 0;
-  _suppressTimer = 0;
-  _pendingImmediate = false;
-  _suppressNextClick = false;
-  _isProgrammaticClick = false;
-  _drag = null;
+function _detachContainerPill(container) {
+  if (!container) return;
+  const ctrl = _pillControllers.get(container);
+  if (!ctrl) return;
 
-  if (_mutationObserver) {
-    _mutationObserver.disconnect();
-    _mutationObserver = null;
-  }
-  if (_resizeObserver) {
-    _resizeObserver.disconnect();
-    _resizeObserver = null;
-  }
-  if (_boundPillListeners && typeof window !== 'undefined') {
-    window.removeEventListener('resize', _onPillResize);
-    document.removeEventListener('visibilitychange', _onPillVisibilityChange);
-    _boundPillListeners = false;
+  if (ctrl.rafSyncId) cancelAnimationFrame(ctrl.rafSyncId);
+  clearTimeout(ctrl.slideTimer);
+  clearTimeout(ctrl.suppressTimer);
+  if (ctrl.mutationObserver) ctrl.mutationObserver.disconnect();
+  if (ctrl.resizeObserver) ctrl.resizeObserver.disconnect();
+
+  if (ctrl.handlers) {
+    container.removeEventListener('click', ctrl.handlers.onClickCapture, true);
+    container.removeEventListener('pointerdown', ctrl.handlers.onPointerDown);
+    container.removeEventListener('pointermove', ctrl.handlers.onPointerMove);
+    container.removeEventListener('pointerup', ctrl.handlers.finishDrag);
+    container.removeEventListener('pointercancel', ctrl.handlers.finishDrag);
   }
 
-  if (_nav) {
-    if (_nav.__dfwsPillBound) {
-      _nav.removeEventListener('click', _onNavClickCapture, true);
-      _nav.removeEventListener('pointerdown', _onPillPointerDown);
-      _nav.removeEventListener('pointermove', _onPillPointerMove);
-      _nav.removeEventListener('pointerup', _finishPillDrag);
-      _nav.removeEventListener('pointercancel', _finishPillDrag);
-      delete _nav.__dfwsPillBound;
+  container.classList.remove('has-sliding-pill', 'is-dragging');
+  try {
+    container.querySelectorAll(ctrl.opts.itemSelector).forEach((item) => item.classList.remove('is-pill-hover'));
+  } catch (_) {}
+
+  if (ctrl.pill && ctrl.pill.isConnected) {
+    ctrl.pill.remove();
+  }
+
+  _pillControllers.delete(container);
+  _activeContainers.delete(container);
+  if (_nav === container) _nav = null;
+}
+
+function _discoverSlidingPillBars() {
+  if (typeof document === 'undefined') return;
+  const targets = document.querySelectorAll('.dfws-bottombar, .dfws-segmented, [data-dfws-pill-bar]');
+  for (let i = 0; i < targets.length; i++) {
+    const el = targets[i];
+    if (!el.closest('[hidden]') && !_pillControllers.has(el)) {
+      _attachContainerPill(el);
     }
-    _nav.classList.remove('has-sliding-pill', 'is-dragging');
-    _nav.querySelectorAll('.dfws-nav-item').forEach((item) => item.classList.remove('is-pill-hover'));
   }
+  _refreshLiquidGlass();
+}
 
-  if (_pill) {
-    _pill.remove();
+function _scheduleAutoDiscover() {
+  if (typeof document === 'undefined') return;
+  if (_autoDiscoverRafId) return;
+  _autoDiscoverRafId = requestAnimationFrame(() => {
+    _autoDiscoverRafId = 0;
+    _discoverSlidingPillBars();
+  });
+}
+
+function _ensureAutoDiscoverObserver() {
+  if (_autoDiscoverObserver || typeof MutationObserver !== 'function' || typeof document === 'undefined') return;
+  if (!document.body) {
+    document.addEventListener('DOMContentLoaded', () => _ensureAutoDiscoverObserver(), { once: true });
+    return;
   }
-
-  _nav = null;
-  _pill = null;
-  _hasPositioned = false;
-  _lastLeft = NaN;
-  _lastTop = NaN;
-  _lastWidth = NaN;
-  _lastHeight = NaN;
-  _lastTargetEl = null;
+  _autoDiscoverObserver = new MutationObserver((mutations) => {
+    for (let i = 0; i < mutations.length; i++) {
+      const m = mutations[i];
+      if (m.type !== 'childList') continue;
+      for (let j = 0; j < m.addedNodes.length; j++) {
+        const node = m.addedNodes[j];
+        if (node.nodeType !== 1) continue;
+        if (
+          node.matches?.('.dfws-bottombar, .dfws-segmented, [data-dfws-pill-bar]') ||
+          node.querySelector?.('.dfws-bottombar, .dfws-segmented, [data-dfws-pill-bar]')
+        ) {
+          _scheduleAutoDiscover();
+          return;
+        }
+      }
+    }
+  });
+  _autoDiscoverObserver.observe(document.body, { childList: true, subtree: true });
 }
 
 function _initNavPill(nav) {
   if (!nav) return;
   if (_nav && _nav !== nav) {
-    _destroyNavPill();
+    _detachContainerPill(_nav);
   }
-
   _nav = nav;
-  let pill = nav.querySelector(':scope > .dfws-nav-pill');
-  if (!pill) {
-    pill = document.createElement('div');
-    pill.className = 'dfws-nav-pill is-hidden';
-    pill.setAttribute('aria-hidden', 'true');
-    nav.insertBefore(pill, nav.firstChild);
-  }
-  _pill = pill;
-  nav.classList.add('has-sliding-pill');
+  _attachContainerPill(nav, {
+    itemSelector: '.dfws-nav-item',
+    activeClass: 'is-active',
+    pillClass: 'dfws-nav-pill'
+  });
+}
 
-  if (!nav.__dfwsPillBound) {
-    nav.addEventListener('click', _onNavClickCapture, true);
-    nav.addEventListener('pointerdown', _onPillPointerDown);
-    nav.addEventListener('pointermove', _onPillPointerMove);
-    nav.addEventListener('pointerup', _finishPillDrag);
-    nav.addEventListener('pointercancel', _finishPillDrag);
-    nav.__dfwsPillBound = true;
+function _destroyNavPill() {
+  if (_nav) {
+    _detachContainerPill(_nav);
+    _nav = null;
   }
+}
 
-  _attachPillObservers(nav);
-  _hasPositioned = false;
-  _syncNavPill(true);
-  _schedulePillSync(true);
+function _syncNavPill(immediate = false, overrideItem = null) {
+  if (!_nav) return;
+  const ctrl = _pillControllers.get(_nav);
+  if (ctrl) _syncControllerPill(ctrl, immediate, overrideItem);
 }
 
 /* --------------------------------------------------------------------------
@@ -820,7 +1103,20 @@ function _renderSwitcherGrid(gridEl, apps, filterQuery = '') {
 
     const icon = document.createElement('div');
     icon.className = 'dfws-switcher-icon';
-    icon.textContent = app.icon || '✨';
+    if (app.iconUrl) {
+      const img = document.createElement('img');
+      img.className = 'dfws-switcher-svg';
+      img.src = _resolveCoreIconUrl(app.iconUrl);
+      img.alt = '';
+      img.loading = 'lazy';
+      img.addEventListener('error', () => {
+        img.remove();
+        icon.textContent = app.icon || '✨';
+      });
+      icon.appendChild(img);
+    } else {
+      icon.textContent = app.icon || '✨';
+    }
     if (app.accent) {
       icon.style.borderColor = `color-mix(in srgb, ${app.accent} 45%, transparent)`;
     }
@@ -886,7 +1182,60 @@ export const DFWSShell = {
       this.mountBottomBar(config.bottomBar.target, config.bottomBar);
     }
 
+    _discoverSlidingPillBars();
+    _ensureAutoDiscoverObserver();
+
     return DFWSShell;
+  },
+
+  /**
+   * Attach a sliding + drag-to-scrub glass pill indicator to any segmented bar,
+   * tab bar, or bottom nav container.
+   * @param {HTMLElement|string} target
+   * @param {Object} [options={}]
+   * @returns {Object|null}
+   */
+  attachSlidingPill(target, options = {}) {
+    const container = _resolveTarget(target);
+    if (!container) return null;
+    const ctrl = _attachContainerPill(container, options);
+    _refreshLiquidGlass();
+    return ctrl;
+  },
+
+  /**
+   * Detach a sliding pill indicator from a container.
+   * @param {HTMLElement|string} target
+   */
+  detachSlidingPill(target) {
+    const container = _resolveTarget(target);
+    if (container) _detachContainerPill(container);
+  },
+
+  /**
+   * Re-measure and synchronize all active sliding pills across the document.
+   * @param {boolean} [immediate=false]
+   */
+  syncAllSlidingPills(immediate = false) {
+    _discoverSlidingPillBars();
+    _syncAllControllers(immediate);
+  },
+
+  /**
+   * Legacy alias for attachSlidingPill on a bottom nav container.
+   * @param {HTMLElement|string} target
+   * @param {Object} [options={}]
+   */
+  initNavPill(target, options = {}) {
+    return this.attachSlidingPill(target, options);
+  },
+
+  /**
+   * Legacy alias for syncAllSlidingPills.
+   * @param {boolean} [immediate=false]
+   */
+  syncNavPill(immediate = false) {
+    this.syncAllSlidingPills(immediate);
   },
 
   /**

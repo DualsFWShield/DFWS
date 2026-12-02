@@ -14,6 +14,7 @@
   <meta property="og:description" content="Tokens CSS, Liquid Glass réfractif SVG, Nothing OS OLED, DFWSEngine & App Switcher pour la suite DFWApps.">
   <meta property="og:type" content="website">
   <title>DFWS-Core — ui.dualsfwshield.be</title>
+  <link rel="icon" type="image/svg+xml" href="./DFWS-Core/icons/dualsfwshield-hub.svg">
   <script src="./DFWS-Core/js/dfws-bootstrap.js"></script>
   <link rel="stylesheet" href="./DFWS-Core/css/dfws-core.css">
   <style>
@@ -108,9 +109,21 @@
     }
 
     .hub-app-icon {
-      font-size: 1.4rem;
-      line-height: 1;
+      width: 40px;
+      height: 40px;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .hub-app-icon img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
     }
 
     .hub-app-meta {
@@ -299,8 +312,15 @@
       appId: 'dfws-ui-hub',
       appName: 'DFWS-Core',
       subtitle: 'ui.dualsfwshield.be',
-      logoHtml: '<span aria-hidden="true" style="font-weight:800;">◆</span>',
+      logoHtml: '<img src="./DFWS-Core/icons/dualsfwshield-hub.svg" alt="DFWS">',
       actions: [
+        {
+          id: 'hub-top-downloads',
+          label: 'Downloads',
+          href: 'https://dualsfwshield.be/downloads/',
+          target: '_blank',
+          rel: 'noopener noreferrer'
+        },
         {
           id: 'hub-top-playground',
           label: 'Playground',
@@ -372,9 +392,13 @@
       };
       listEl.innerHTML = apps.map((app) => {
         const meta = badgeMap[app.integration] || badgeMap.planned;
+        const localIcon = app.iconUrl ? `./DFWS-Core/icons/${app.id === 'dfwshare' ? 'dfwshare' : app.id}.svg` : '';
+        const iconHtml = app.iconUrl
+          ? `<img src="${localIcon}" onerror="this.src='${app.iconUrl}'" alt="">`
+          : (app.icon || '◆');
         return `
           <a class="hub-app-tile" href="${app.url}" target="_blank" rel="noopener noreferrer">
-            <span class="hub-app-icon" aria-hidden="true">${app.icon || '◆'}</span>
+            <span class="hub-app-icon" aria-hidden="true">${iconHtml}</span>
             <span class="hub-app-meta">
               <span class="hub-app-name">${app.name}</span>
               <span class="hub-app-tag">${app.tagline || ''}</span>
@@ -388,6 +412,7 @@
     DFWSEngine.onChange(syncStyleButtons);
     document.addEventListener('dfws:syncstatus', updateSyncPill);
     syncStyleButtons(state);
+    DFWSShell.syncAllSlidingPills(true);
     updateSyncPill();
   </script>
 </body>

@@ -13,6 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>DFWS Playground — Système de Design DFWApps</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/dfws-playground.svg">
   <link rel="stylesheet" href="./css/dfws-core.css">
   <style>
     /* Playground-only layout helpers: strictly consuming --dfws-* tokens */
@@ -836,6 +837,10 @@
         el.hidden = el.dataset.view !== viewId;
       });
       DFWSShell.setActiveTab(viewId);
+      requestAnimationFrame(() => {
+        DFWSShell.syncAllSlidingPills(true);
+        DFWSEngine.refreshLiquidGlass();
+      });
       if (viewId === 'tokens') renderTokensInspector();
     }
 
@@ -847,7 +852,7 @@
       appId: 'dfws-playground',
       appName: 'DFWS Playground',
       subtitle: 'Design System v1',
-      logoHtml: '<span aria-hidden="true" style="font-weight:800;">◆</span>',
+      logoHtml: '<img src="./icons/dfws-playground.svg" alt="DFWS">',
       actions: [
         {
           id: 'pg-top-switcher',
@@ -911,6 +916,8 @@
       });
 
       if (overlay) {
+        const ratingSeg = overlay.querySelector('#pg-modal-rating');
+        if (ratingSeg) DFWSShell.attachSlidingPill(ratingSeg);
         overlay.querySelectorAll('#pg-modal-rating .dfws-segmented-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             overlay.querySelectorAll('#pg-modal-rating .dfws-segmented-btn').forEach((b) => b.classList.remove('is-active'));

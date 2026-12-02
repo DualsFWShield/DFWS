@@ -721,12 +721,17 @@ let _lgMutationObserver = null;
 let _lgWindowResizeBound = false;
 const _lgObservedEls = new Set();
 const _lgStyledEls = new Set();
+const _lgCustomTargets = [];
 
 let _supportsRefraction = null;
+let _lgPointerBound = false;
+let _lgPointerRafId = 0;
+let _lgLastPointerX = 50;
+let _lgLastPointerY = 18;
 
 const LG_TARGETS_FULL = [
     {
-        selector: '.dfws-bottombar',
+        selector: '.dfws-bottombar, [data-dfws-glass="bar"], [data-dfws-glass="bottombar"]',
         depth: 11,
         strength: 58,
         chromaticAberration: 3,
@@ -735,7 +740,7 @@ const LG_TARGETS_FULL = [
         brightness: 1.06
     },
     {
-        selector: '.dfws-topbar',
+        selector: '.dfws-topbar, [data-dfws-glass="topbar"], [data-dfws-glass="header"]',
         depth: 11,
         strength: 60,
         chromaticAberration: 3,
@@ -744,7 +749,7 @@ const LG_TARGETS_FULL = [
         brightness: 1.06
     },
     {
-        selector: '.dfws-search--floating:not([hidden])',
+        selector: '.dfws-search--floating:not([hidden]), [data-dfws-glass="floating"]',
         depth: 9,
         strength: 46,
         chromaticAberration: 2,
@@ -753,16 +758,25 @@ const LG_TARGETS_FULL = [
         brightness: 1.05
     },
     {
-        selector: '.dfws-modal',
-        depth: 14,
-        strength: 66,
-        chromaticAberration: 3,
-        blur: 3.5,
-        saturate: 1.8,
+        selector: '.dfws-nav-pill:not(.is-hidden), .dfws-sliding-pill:not(.is-hidden), [data-dfws-glass="pill"]',
+        depth: 7,
+        strength: 34,
+        chromaticAberration: 2,
+        blur: 1.4,
+        saturate: 1.65,
+        brightness: 1.08
+    },
+    {
+        selector: '.dfws-toast, [data-dfws-glass="toast"]',
+        depth: 10,
+        strength: 48,
+        chromaticAberration: 2,
+        blur: 2.5,
+        saturate: 1.75,
         brightness: 1.05
     },
     {
-        selector: '.dfws-switcher',
+        selector: '.dfws-modal, .dfws-switcher, [data-dfws-glass="modal"]',
         depth: 14,
         strength: 66,
         chromaticAberration: 3,
@@ -774,7 +788,7 @@ const LG_TARGETS_FULL = [
 
 const LG_TARGETS_LIGHT = [
     {
-        selector: '.dfws-bottombar',
+        selector: '.dfws-bottombar, [data-dfws-glass="bar"], [data-dfws-glass="bottombar"]',
         depth: 11,
         strength: 52,
         chromaticAberration: 0,
@@ -783,7 +797,7 @@ const LG_TARGETS_LIGHT = [
         brightness: 1.05
     },
     {
-        selector: '.dfws-topbar',
+        selector: '.dfws-topbar, [data-dfws-glass="topbar"], [data-dfws-glass="header"]',
         depth: 11,
         strength: 52,
         chromaticAberration: 0,
@@ -792,12 +806,21 @@ const LG_TARGETS_LIGHT = [
         brightness: 1.05
     },
     {
-        selector: '.dfws-search--floating:not([hidden])',
+        selector: '.dfws-search--floating:not([hidden]), [data-dfws-glass="floating"]',
         depth: 9,
         strength: 44,
         chromaticAberration: 0,
         blur: 3,
         saturate: 1.65,
+        brightness: 1.05
+    },
+    {
+        selector: '.dfws-toast, [data-dfws-glass="toast"]',
+        depth: 9,
+        strength: 40,
+        chromaticAberration: 0,
+        blur: 2.5,
+        saturate: 1.68,
         brightness: 1.05
     }
 ];
@@ -1120,6 +1143,15 @@ function _lgSyncModalBackdrop(el, rect, cs, backdropVal) {
     el.style.removeProperty('--dfws-lg-backdrop-filter');
 }
 
+function _lgIsScrollableModal(el, cs) {
+    if (!el || !el.classList) return false;
+    if (el.classList.contains('dfws-modal') || el.classList.contains('dfws-switcher')) return true;
+    if (el.getAttribute('data-dfws-glass') === 'modal') {
+        return cs.overflowY === 'auto' || cs.overflowY === 'scroll' || el.hasAttribute('data-dfws-glass-backdrop');
+    }
+    return false;
+}
+
 function _lgApplyToElement(el, cfg) {
     if (!el || !el.isConnected) return;
     if (el.closest('[hidden]')) return;
@@ -1135,11 +1167,12 @@ function _lgApplyToElement(el, cfg) {
     if (width < 16 || height < 16) return;
 
     const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return;
     const parsedRadius = parseFloat(cs.borderTopLeftRadius);
     const radius = Number.isFinite(parsedRadius) ? Math.round(parsedRadius) : 16;
     const isLight = document.documentElement?.getAttribute('data-dfws-scheme') === 'light';
     const brightness = isLight ? Math.min(cfg.brightness, 1.05) : cfg.brightness;
-    const isScrollableOverlay = el.classList.contains('dfws-modal') || el.classList.contains('dfws-switcher');
+    const isScrollableOverlay = _lgIsScrollableModal(el, cs);
 
     const qW = Math.round(width / 8) * 8;
     const qH = Math.round(height / 8) * 8;
@@ -1178,15 +1211,32 @@ function _lgApplyToElement(el, cfg) {
     _lgStyledEls.add(el);
 }
 
+function _lgResolvedTargets() {
+    const base = _lgQuality === 'light' ? LG_TARGETS_LIGHT : LG_TARGETS_FULL;
+    if (_lgCustomTargets.length === 0) return base;
+    const extra = _lgQuality === 'light'
+        ? _lgCustomTargets
+            .filter((t) => t.kind !== 'modal' && t.kind !== 'pill')
+            .map((t) => ({ ...t, chromaticAberration: 0 }))
+        : _lgCustomTargets;
+    return [...base, ...extra];
+}
+
 function _lgUpdateAllElements() {
     if (!_lgActive || typeof document === 'undefined') return;
     _ensureLiquidGlassSvg();
 
-    const targets = _lgQuality === 'light' ? LG_TARGETS_LIGHT : LG_TARGETS_FULL;
+    const targets = _lgResolvedTargets();
     const handled = new Set();
 
     for (const cfg of targets) {
-        const nodes = document.querySelectorAll(cfg.selector);
+        if (!cfg || !cfg.selector) continue;
+        let nodes;
+        try {
+            nodes = document.querySelectorAll(cfg.selector);
+        } catch {
+            continue;
+        }
         for (let i = 0; i < nodes.length; i++) {
             const el = nodes[i];
             if (handled.has(el) || el.closest('[hidden]')) continue;
@@ -1224,7 +1274,6 @@ function _lgIsTargetNode(node) {
     if (!cls) return false;
     if (
         cls.contains('dfws-lg-modal-backdrop') ||
-        cls.contains('dfws-nav-pill') ||
         cls.contains('dfws-nav-item')
     ) {
         return false;
@@ -1232,19 +1281,40 @@ function _lgIsTargetNode(node) {
     if (
         cls.contains('dfws-topbar') ||
         cls.contains('dfws-bottombar') ||
+        cls.contains('dfws-nav-pill') ||
+        cls.contains('dfws-sliding-pill') ||
         cls.contains('dfws-search--floating') ||
         cls.contains('dfws-modal') ||
         cls.contains('dfws-switcher') ||
+        cls.contains('dfws-toast') ||
         cls.contains('dfws-modal-overlay') ||
-        cls.contains('dfws-switcher-overlay')
+        cls.contains('dfws-switcher-overlay') ||
+        node.hasAttribute('data-dfws-glass')
     ) {
         return true;
     }
     return Boolean(
         node.querySelector?.(
-            '.dfws-topbar, .dfws-bottombar, .dfws-search--floating, .dfws-modal, .dfws-switcher'
+            '.dfws-topbar, .dfws-bottombar, .dfws-nav-pill, .dfws-sliding-pill, .dfws-search--floating, .dfws-modal, .dfws-switcher, .dfws-toast, [data-dfws-glass]'
         )
     );
+}
+
+function _lgOnPointerMove(event) {
+    if (!_lgActive || typeof document === 'undefined') return;
+    if (document.documentElement.getAttribute('data-dfws-motion') === 'reduced') return;
+    if (document.documentElement.getAttribute('data-dfws-perf') === 'low') return;
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+    _lgLastPointerX = Math.max(0, Math.min(100, (event.clientX / vw) * 100));
+    _lgLastPointerY = Math.max(0, Math.min(100, (event.clientY / vh) * 100));
+    if (_lgPointerRafId || typeof requestAnimationFrame !== 'function') return;
+    _lgPointerRafId = requestAnimationFrame(() => {
+        _lgPointerRafId = 0;
+        const root = document.documentElement;
+        root.style.setProperty('--dfws-lg-px', `${_lgLastPointerX.toFixed(1)}%`);
+        root.style.setProperty('--dfws-lg-py', `${_lgLastPointerY.toFixed(1)}%`);
+    });
 }
 
 function _lgEnsureObservers() {
@@ -1254,6 +1324,10 @@ function _lgEnsureObservers() {
     if (!_lgWindowResizeBound && typeof window !== 'undefined') {
         window.addEventListener('resize', _lgScheduleUpdate, { passive: true });
         _lgWindowResizeBound = true;
+    }
+    if (!_lgPointerBound && typeof window !== 'undefined') {
+        window.addEventListener('pointermove', _lgOnPointerMove, { passive: true });
+        _lgPointerBound = true;
     }
     if (!_lgMutationObserver && typeof MutationObserver === 'function') {
         _lgMutationObserver = new MutationObserver((mutations) => {
@@ -1285,7 +1359,7 @@ function _lgEnsureObservers() {
                 childList: true,
                 subtree: true,
                 attributes: true,
-                attributeFilter: ['hidden', 'class']
+                attributeFilter: ['hidden', 'class', 'data-dfws-glass']
             });
         }
     }
@@ -1307,6 +1381,10 @@ function _lgDisable() {
         cancelAnimationFrame(_lgRafId);
         _lgRafId = 0;
     }
+    if (_lgPointerRafId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(_lgPointerRafId);
+        _lgPointerRafId = 0;
+    }
     if (_lgResizeObserver) {
         _lgResizeObserver.disconnect();
         _lgResizeObserver = null;
@@ -1318,6 +1396,14 @@ function _lgDisable() {
     if (_lgWindowResizeBound && typeof window !== 'undefined') {
         window.removeEventListener('resize', _lgScheduleUpdate);
         _lgWindowResizeBound = false;
+    }
+    if (_lgPointerBound && typeof window !== 'undefined') {
+        window.removeEventListener('pointermove', _lgOnPointerMove);
+        _lgPointerBound = false;
+    }
+    if (typeof document !== 'undefined') {
+        document.documentElement.style.removeProperty('--dfws-lg-px');
+        document.documentElement.style.removeProperty('--dfws-lg-py');
     }
     _lgObservedEls.clear();
     for (const el of _lgStyledEls) {
@@ -1662,11 +1748,11 @@ function _applyStateToDOM({ notify = true } = {}) {
 
     // 8. Embedded Liquid Glass Engine synchronization
     _ensureLiquidGlassSvg();
+    // Honor explicit Liquid Glass selection unless the user switched perfMode to 'low'
+    // ("Don't make choices for the user that cannot be changed").
     const shouldEnableGlass =
         state.style === 'liquid-glass' &&
-        state.perfMode !== 'low' &&
-        !state.reducedTransparency &&
-        !state.highContrast;
+        state.perfMode !== 'low';
 
     if (shouldEnableGlass) {
         _lgEnable(state.effectiveGlassQuality);
@@ -2684,6 +2770,34 @@ export const DFWSEngine = {
      * Force recalculation of dynamic Liquid Glass displacement maps and backdrops.
      */
     refreshLiquidGlass() {
+        _lgRefresh();
+    },
+
+    /**
+     * Register custom app selectors for SVG Liquid Glass optical refraction.
+     * @param {Array<{ selector: string, kind?: 'bar'|'topbar'|'modal'|'pill'|'floating', depth?: number, strength?: number, chromaticAberration?: number, blur?: number, saturate?: number, brightness?: number }>} targets
+     */
+    registerGlassTargets(targets = []) {
+        if (!Array.isArray(targets)) return;
+        for (const item of targets) {
+            if (!item || typeof item.selector !== 'string' || !item.selector.trim()) continue;
+            const cfg = {
+                selector: item.selector.trim(),
+                kind: item.kind || 'bar',
+                depth: Number.isFinite(item.depth) ? item.depth : 11,
+                strength: Number.isFinite(item.strength) ? item.strength : 56,
+                chromaticAberration: Number.isFinite(item.chromaticAberration) ? item.chromaticAberration : 3,
+                blur: Number.isFinite(item.blur) ? item.blur : 2.5,
+                saturate: Number.isFinite(item.saturate) ? item.saturate : 1.78,
+                brightness: Number.isFinite(item.brightness) ? item.brightness : 1.06
+            };
+            const existingIdx = _lgCustomTargets.findIndex((t) => t.selector === cfg.selector);
+            if (existingIdx >= 0) {
+                _lgCustomTargets[existingIdx] = cfg;
+            } else {
+                _lgCustomTargets.push(cfg);
+            }
+        }
         _lgRefresh();
     },
 

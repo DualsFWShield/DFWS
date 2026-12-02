@@ -3,10 +3,10 @@
     <mask id="dfws-mono-cut-dfwspotify">
       <rect width="1024" height="1024" fill="black" />
       <g fill="white">
-        <circle cx="512" cy="512" r="244" />
+        <path fill-rule="evenodd" d="M 462,264 A 206,206 0 1,0 462.1,264 Z M 462,432 A 38,38 0 1,0 462.1,432 Z" />
       </g>
       <g fill="black" stroke="black" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M 358,432 C 462,396 588,406 678,454" fill="none" stroke="black" stroke-width="44" stroke-linecap="round" /><path d="M 384,514 C 468,486 574,494 646,534" fill="none" stroke="black" stroke-width="38" stroke-linecap="round" /><path d="M 412,594 C 474,574 556,580 612,610" fill="none" stroke="black" stroke-width="32" stroke-linecap="round" />
+        <rect x="444" y="546" width="54" height="170" rx="27" /><rect x="524" y="454" width="54" height="262" rx="27" /><rect x="604" y="502" width="54" height="214" rx="27" /><rect x="684" y="408" width="54" height="308" rx="27" />
       </g>
     </mask>
   </defs>
@@ -14,6 +14,6 @@
     <rect width="1024" height="1024" />
   </g>
   <g fill="#FFFFFF">
-    
+    <rect x="444" y="546" width="54" height="170" rx="27" /><rect x="524" y="454" width="54" height="262" rx="27" /><rect x="604" y="502" width="54" height="214" rx="27" /><rect x="684" y="408" width="54" height="308" rx="27" />
   </g>
 </svg>

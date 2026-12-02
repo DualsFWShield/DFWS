@@ -13,25 +13,28 @@
       <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.28" />
     </filter>
         <linearGradient id="sp-back" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2CE06B" />
-      <stop offset="100%" stop-color="#17AA4B" />
+      <stop offset="0%" stop-color="#2AD182" />
+      <stop offset="100%" stop-color="#18A362" />
     </linearGradient>
     <linearGradient id="sp-front" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#D4F9E1" />
+      <stop offset="100%" stop-color="#D7F9E8" />
     </linearGradient>
   </defs>
   <!-- Layer 1: Matte Graphite Squircle Base + 2px 8% Top Bevel -->
   <path d="M 256,12 H 768 C 940,12 1012,84 1012,256 V 768 C 1012,940 940,1012 768,1012 H 256 C 84,1012 12,940 12,768 V 256 C 12,84 84,12 256,12 Z" fill="url(#dfws-base-dfwspotify)" stroke="url(#dfws-bevel-dfwspotify)" stroke-width="2" />
   <!-- Layer 2: Symbol Back Plane (10% satin gradient, zero neon stroke) -->
   <g>
-        <circle cx="512" cy="512" r="244" fill="url(#sp-back)" />
-    <path d="M 332,350 A 238,238 0 0,1 692,350" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="3" stroke-linecap="round" />
+        <circle cx="462" cy="470" r="206" fill="url(#sp-back)" />
+    <circle cx="462" cy="470" r="144" fill="none" stroke="#111318" stroke-opacity="0.16" stroke-width="10" />
+    <circle cx="462" cy="470" r="92" fill="none" stroke="#111318" stroke-opacity="0.14" stroke-width="8" />
+    <circle cx="462" cy="470" r="34" fill="#15181E" />
   </g>
   <!-- Layer 3: Symbol Foreground Plane (2.5D overlap + soft shadow dy=+8 blur=16 28% black + 12% top highlight) -->
   <g filter="url(#dfws-fg-shadow-dfwspotify)">
-        <path d="M 358,432 C 462,396 588,406 678,454" fill="none" stroke="url(#sp-front)" stroke-width="40" stroke-linecap="round" />
-    <path d="M 384,514 C 468,486 574,494 646,534" fill="none" stroke="url(#sp-front)" stroke-width="34" stroke-linecap="round" />
-    <path d="M 412,594 C 474,574 556,580 612,610" fill="none" stroke="url(#sp-front)" stroke-width="28" stroke-linecap="round" />
+        <rect x="444" y="546" width="54" height="170" rx="27" fill="url(#sp-front)" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2" />
+    <rect x="524" y="454" width="54" height="262" rx="27" fill="url(#sp-front)" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2" />
+    <rect x="604" y="502" width="54" height="214" rx="27" fill="url(#sp-front)" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2" />
+    <rect x="684" y="408" width="54" height="308" rx="27" fill="url(#sp-front)" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2" />
   </g>
 </svg>

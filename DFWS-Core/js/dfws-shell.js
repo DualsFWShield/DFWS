@@ -1149,10 +1149,19 @@ function _renderSwitcherGrid(gridEl, apps, filterQuery = '') {
   }
 }
 
+export const SWITCHER_ICON_SVG =
+  '<svg class="dfws-launcher-glyph" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' +
+  '<rect x="3" y="3" width="7.5" height="7.5" rx="2.4"/>' +
+  '<rect x="3" y="13.5" width="7.5" height="7.5" rx="2.4"/>' +
+  '<rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.4"/>' +
+  '<rect x="14.2" y="3.7" width="6.2" height="6.2" rx="1.8" transform="rotate(45 17.3 6.8)" opacity="0.88"/>' +
+  '</svg>';
+
 /* --------------------------------------------------------------------------
    Public DFWSShell API
    -------------------------------------------------------------------------- */
 export const DFWSShell = {
+  SWITCHER_ICON_SVG,
   /**
    * Initialize the DFWS application shell.
    * @param {Object} [config={}]

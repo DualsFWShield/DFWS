@@ -1215,6 +1215,14 @@ html[data-dfws-modal-open="true"] .dfws-toast-stack {
   border-radius: 20%;
 }
 
+.dfws-launcher-glyph {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
 .dfws-switcher-meta {
   display: flex;
   flex-direction: column;

@@ -20,15 +20,14 @@
         rgba(255, 255, 255, 0.06) 100%
     );
     --dfws-lg-nested-surface: rgba(255, 255, 255, 0.055);
-    --dfws-lg-border: rgba(255, 255, 255, 0.14);
-    --dfws-lg-border-chrome: rgba(255, 255, 255, 0.28);
-    --dfws-lg-border-strong: rgba(255, 255, 255, 0.38);
+    --dfws-lg-border: rgba(255, 255, 255, 0.06);
+    --dfws-lg-border-chrome: rgba(255, 255, 255, 0.11);
+    --dfws-lg-border-strong: rgba(255, 255, 255, 0.16);
     --dfws-lg-specular:
-        inset 0 1px 0 rgba(255, 255, 255, 0.44),
-        inset 1px 1px 0 rgba(255, 255, 255, 0.16),
-        inset -1px -1px 0 rgba(255, 255, 255, 0.08),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.16);
-    --dfws-lg-card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 1px 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+    --dfws-lg-card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.10);
     --dfws-lg-shadow: 0 14px 36px rgba(0, 0, 0, 0.44), 0 2px 8px rgba(0, 0, 0, 0.22);
     --dfws-lg-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.26);
     --dfws-lg-blur: blur(22px) saturate(185%) brightness(1.05);
@@ -51,9 +50,9 @@
         rgba(255, 255, 255, 0.72) 100%
     );
     --dfws-lg-nested-surface: rgba(0, 0, 0, 0.036);
-    --dfws-lg-border: rgba(0, 0, 0, 0.09);
-    --dfws-lg-border-chrome: rgba(255, 255, 255, 0.88);
-    --dfws-lg-border-strong: rgba(255, 255, 255, 0.96);
+    --dfws-lg-border: rgba(0, 0, 0, 0.05);
+    --dfws-lg-border-chrome: rgba(255, 255, 255, 0.55);
+    --dfws-lg-border-strong: rgba(255, 255, 255, 0.72);
     --dfws-lg-specular:
         inset 0 1px 0 rgba(255, 255, 255, 0.96),
         inset 1px 1px 0 rgba(255, 255, 255, 0.68),

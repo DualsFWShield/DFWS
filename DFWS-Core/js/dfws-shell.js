@@ -1994,6 +1994,15 @@ export const DFWSShell = {
   },
 
   /**
+   * Close all open modal overlays.
+   */
+  closeAllModals() {
+    while (_openModals.length > 0) {
+      this.closeModal(_openModals[_openModals.length - 1]);
+    }
+  },
+
+  /**
    * Display a non-blocking toast notification.
    * @param {string} message
    * @param {Object} [options={}]

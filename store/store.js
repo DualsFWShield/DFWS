@@ -290,15 +290,19 @@ async function handleInstallOrUpdate(app) {
   }
 
   if (!state.canInstallPackages) {
-    DFWSShell.openModal({
+    const overlay = DFWSShell.openModal({
       title: 'Autorisation requise',
       content: '<p class="store-muted">Activez <strong>Autoriser depuis cette source</strong> dans les paramètres Android pour installer des APK depuis DFWApps Store.</p>',
       footer: '<button type="button" class="dfws-btn dfws-btn--ghost dfws-btn--sm" data-dfws-modal-close>Annuler</button><button type="button" class="dfws-btn dfws-btn--primary dfws-btn--sm" id="modal-perm-go">Ouvrir Paramètres</button>',
       size: 'sm'
     });
-    document.getElementById('modal-perm-go')?.addEventListener('click', async () => {
-      DFWSShell.closeAllModals();
-      await plugin.openInstallPermissionSettings();
+    overlay?.querySelector('#modal-perm-go')?.addEventListener('click', async () => {
+      DFWSShell.closeModal(overlay);
+      try {
+        await plugin.openInstallPermissionSettings();
+      } catch (err) {
+        DFWSShell.toast(err?.message || 'Impossible d’ouvrir les paramètres Android.', { type: 'danger' });
+      }
     });
     return;
   }
@@ -329,9 +333,10 @@ async function handleInstallOrUpdate(app) {
       });
 
       overlay?.querySelector('#modal-reinstall-go')?.addEventListener('click', async () => {
-        DFWSShell.closeAllModals();
+        DFWSShell.closeModal(overlay);
         try {
           await plugin.uninstallPackage({ packageId: inspected.installedPackageName || inspected.packageName || app.packageId });
+          await new Promise((r) => setTimeout(r, 400));
           await refreshInstalledState();
           await plugin.installApk({ apkPath: inspected.apkPath });
           await refreshInstalledState();
@@ -435,7 +440,7 @@ function openAppDetails(app) {
   });
 
   overlay?.querySelector('#modal-detail-install')?.addEventListener('click', () => {
-    DFWSShell.closeAllModals();
+    DFWSShell.closeModal(overlay);
     handleInstallOrUpdate(app);
   });
 }
@@ -475,7 +480,13 @@ function renderPlatformBanner(updatesCount) {
     titleEl.textContent = 'Autorisation d’installation requise';
     descEl.textContent = 'Autorisez DFWApps Store à installer des paquets APK dans les paramètres Android.';
     actionsEl.innerHTML = '<button type="button" class="dfws-btn dfws-btn--primary dfws-btn--sm" id="banner-perm-btn">Autoriser</button>';
-    document.getElementById('banner-perm-btn')?.addEventListener('click', () => getNativeStorePlugin()?.openInstallPermissionSettings());
+    document.getElementById('banner-perm-btn')?.addEventListener('click', async () => {
+      try {
+        await getNativeStorePlugin()?.openInstallPermissionSettings();
+      } catch (err) {
+        DFWSShell.toast(err?.message || 'Impossible d’ouvrir les paramètres Android.', { type: 'danger' });
+      }
+    });
     return;
   }
 
@@ -733,7 +744,13 @@ async function init() {
   });
 
   document.getElementById('btn-force-refresh')?.addEventListener('click', () => fetchAllReleases(true));
-  document.getElementById('btn-open-install-perm')?.addEventListener('click', () => getNativeStorePlugin()?.openInstallPermissionSettings());
+  document.getElementById('btn-open-install-perm')?.addEventListener('click', async () => {
+    try {
+      await getNativeStorePlugin()?.openInstallPermissionSettings();
+    } catch (err) {
+      DFWSShell.toast(err?.message || 'Impossible d’ouvrir les paramètres Android.', { type: 'danger' });
+    }
+  });
   document.getElementById('btn-save-token')?.addEventListener('click', () => {
     const val = document.getElementById('store-github-token')?.value?.trim() || '';
     try {
@@ -778,6 +795,7 @@ async function init() {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshInstalledState();
   });
+  window.addEventListener('focus', () => refreshInstalledState());
 
   await loadRegistry();
   render();

@@ -175,6 +175,19 @@ public class DFWSLauncherPlugin extends Plugin {
   'utf8'
 );
 
+// 2b. DFWStoreFileProvider.java (dedicated FileProvider avoiding collision with Capacitor's default FileProvider)
+fs.writeFileSync(
+  path.join(JAVA_DIR, 'DFWStoreFileProvider.java'),
+  `package be.dualsfwshield.dfwstore;
+
+import androidx.core.content.FileProvider;
+
+public class DFWStoreFileProvider extends FileProvider {
+}
+`,
+  'utf8'
+);
+
 // 3. DFWStorePlugin.java
 fs.writeFileSync(
   path.join(JAVA_DIR, 'DFWStorePlugin.java'),
@@ -212,6 +225,8 @@ import org.json.JSONObject;
 
 @CapacitorPlugin(name = "DFWStore")
 public class DFWStorePlugin extends Plugin {
+
+    private String pendingUninstallPkg = null;
 
     @PluginMethod
     public void getInstalledApps(PluginCall call) {
@@ -267,9 +282,38 @@ public class DFWStorePlugin extends Plugin {
 
     @PluginMethod
     public void openInstallPermissionSettings(PluginCall call) {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Activity act = getActivity();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
                 Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getContext().getPackageName()));
+                if (act != null) {
+                    act.startActivity(i);
+                } else {
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    getContext().startActivity(i);
+                }
+                call.resolve();
+                return;
+            } catch (Throwable ignored) {}
+
+            try {
+                Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                if (act != null) {
+                    act.startActivity(i);
+                } else {
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    getContext().startActivity(i);
+                }
+                call.resolve();
+                return;
+            } catch (Throwable ignored) {}
+        }
+
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
+            if (act != null) {
+                act.startActivity(i);
+            } else {
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 getContext().startActivity(i);
             }
@@ -415,13 +459,19 @@ public class DFWStorePlugin extends Plugin {
         try {
             Uri contentUri = FileProvider.getUriForFile(
                 getContext(),
-                getContext().getPackageName() + ".fileprovider",
+                getContext().getPackageName() + ".dfwstore.fileprovider",
                 file
             );
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setDataAndType(contentUri, "application/vnd.android.package-archive");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(intent);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Activity act = getActivity();
+            if (act != null) {
+                act.startActivity(intent);
+            } else {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(intent);
+            }
             call.resolve();
         } catch (Throwable err) {
             call.reject("Failed to launch installer", err.getMessage());
@@ -436,18 +486,23 @@ public class DFWStorePlugin extends Plugin {
             return;
         }
         try {
+            pendingUninstallPkg = pkg;
             Intent intent = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg));
             intent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
             startActivityForResult(call, intent, "onUninstallResult");
         } catch (Throwable err) {
+            pendingUninstallPkg = null;
             call.reject("Uninstall launch failed", err.getMessage());
         }
     }
 
     @ActivityCallback
     private void onUninstallResult(PluginCall call, ActivityResult result) {
+        String pkg = pendingUninstallPkg;
+        pendingUninstallPkg = null;
         if (call == null) return;
-        if (result.getResultCode() == Activity.RESULT_OK) {
+        boolean stillInstalled = pkg != null && !pkg.isEmpty() && getPkgInfo(getContext().getPackageManager(), pkg) != null;
+        if (result.getResultCode() == Activity.RESULT_OK || !stillInstalled) {
             call.resolve();
         } else {
             call.reject("Désinstallation annulée par l'utilisateur");
@@ -565,11 +620,11 @@ if (fs.existsSync(MANIFEST_PATH)) {
     }
   }
 
-  if (!manifest.includes('dfwstore_file_paths')) {
+  if (!manifest.includes('dfwstore.fileprovider')) {
     const provider = `
         <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="\${applicationId}.fileprovider"
+            android:name="be.dualsfwshield.dfwstore.DFWStoreFileProvider"
+            android:authorities="\${applicationId}.dfwstore.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
@@ -577,6 +632,15 @@ if (fs.existsSync(MANIFEST_PATH)) {
                 android:resource="@xml/dfwstore_file_paths" />
         </provider>`;
     manifest = manifest.replace('</application>', `${provider}\n    </application>`);
+  }
+
+  const defaultFilePaths = path.join(RES_XML_DIR, 'file_paths.xml');
+  if (fs.existsSync(defaultFilePaths)) {
+    let fp = fs.readFileSync(defaultFilePaths, 'utf8');
+    if (!fp.includes('path="apks/"')) {
+      fp = fp.replace('</paths>', '    <cache-path name="apks" path="apks/" />\n</paths>');
+      fs.writeFileSync(defaultFilePaths, fp, 'utf8');
+    }
   }
 
   if (!manifest.includes('android:scheme="dfws-dfwstore"')) {

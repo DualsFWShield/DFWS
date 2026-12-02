@@ -123,18 +123,20 @@
 
 ## 6. JavaScript Module Contract (`DFWSEngine` & `DFWSShell`)
 
-### 6.1 Required HTML Import Order
+### 6.1 Required HTML Import Order (Live CDN `ui.dualsfwshield.be`)
 
 ```html
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="stylesheet" href="./css/dfws-core.css">
+  <!-- Synchronous anti-FOUC bootstrap (zero flash before first paint) -->
+  <script src="https://ui.dualsfwshield.be/DFWS-Core/js/dfws-bootstrap.js"></script>
+  <link rel="stylesheet" href="https://ui.dualsfwshield.be/DFWS-Core/css/dfws-core.css" crossorigin="anonymous">
 </head>
 <body class="dfws-app">
   <!-- App containers -->
   <script type="module">
-    import { DFWSEngine } from './js/dfws-engine.js';
-    import { DFWSShell } from './js/dfws-shell.js';
+    import { DFWSEngine } from 'https://ui.dualsfwshield.be/DFWS-Core/js/dfws-engine.js';
+    import { DFWSShell } from 'https://ui.dualsfwshield.be/DFWS-Core/js/dfws-shell.js';
 
     DFWSEngine.init({
       appId: 'my-dfw-app',
@@ -146,10 +148,19 @@
 </body>
 ```
 
+> **Inline Anti-FOUC Alternative (6 lines, zero extra blocking request):**
+> ```html
+> <script>(function(){try{var r=document.documentElement,id=r.getAttribute('data-dfws-app')||'dfws-app',s=JSON.parse(localStorage.getItem('dfws_theme_v1_'+id)||localStorage.getItem('dfws_theme_v1_shared')||'{}');r.setAttribute('data-dfws-style',s.style||r.getAttribute('data-dfws-default-style')||'standard');r.setAttribute('data-dfws-preset',s.preset||r.getAttribute('data-dfws-default-preset')||'dark-gold');if(s.preset==='light')r.setAttribute('data-dfws-scheme','light');}catch(_){}})();</script>
+> ```
+
+> **Independent Apps Policy:** `Beerdex` (`beerdex.be`) and `ADExploit` (`adexploit.dualsfwshield.be`) remain independent applications outside `DFWS-Core` while staying listed in `apps-registry.json` for ecosystem navigation.
+
 ### 6.2 Key Methods
 
-- **`DFWSEngine`**: `init(opts)`, `getState()`, `setStyle(id)`, `setPreset(id)`, `setCustomColor(varName, hex)`, `setFont(id)`, `setScale(id)`, `setRadius(id)`, `setDensity(id)`, `setGlassQuality(id)`, `setReducedMotion(bool)`, `setPerfMode(mode)`, `reset()`, `exportThemeJSON()`, `downloadThemeFile(filename)`, `importThemeJSON(input)`, `copyThemeToClipboard()`, `pasteThemeFromClipboard()`, `refreshLiquidGlass()`, `onChange(fn)`, `renderSettingsPanel(selector, opts)`.
+- **`DFWSEngine`**: `init(opts)`, `getState()`, `setStyle(id)`, `setPreset(id)`, `setCustomColor(varName, hex)`, `setFont(id)`, `setScale(id)`, `setRadius(id)`, `setDensity(id)`, `setGlassQuality(id)`, `setReducedMotion(bool)`, `setPerfMode(mode)`, `reset()`, `exportThemeJSON()`, `downloadThemeFile(filename)`, `importThemeJSON(input)`, `copyThemeToClipboard()`, `pasteThemeFromClipboard()`, `isCrossAppSyncEnabled()`, `getCrossAppSyncStatus()`, `setCrossAppSync(bool)`, `syncNow()`, `refreshLiquidGlass()`, `onChange(fn)`, `renderSettingsPanel(selector, opts)`.
 - **`DFWSShell`**: `init(config)`, `mountTopBar(target, opts)`, `mountBottomBar(target, opts)`, `setActiveTab(tabId)`, `loadAppsRegistry(url)`, `openAppSwitcher()`, `closeAppSwitcher()`, `openModal(opts)`, `closeModal(overlay)`, `toast(message, opts)`.
+
+> **Cross-App Opt-In Sync (`sync-hub.html`):** When the user enables the sync toggle in the Appearance panel, `DFWSEngine` connects a hidden iframe to `https://ui.dualsfwshield.be/DFWS-Core/sync-hub.html` and reconciles theme overrides across `*.dualsfwshield.be` apps via allowlisted `postMessage` + `BroadcastChannel('dfws-theme-sync-v1')`.
 
 ---
 

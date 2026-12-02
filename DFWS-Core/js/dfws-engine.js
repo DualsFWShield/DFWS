@@ -515,7 +515,12 @@ const DFWS_PERF_MODES = {
 };
 
 const STORAGE_PREFIX = 'dfws_theme_v1_';
+const META_STORAGE_PREFIX = 'dfws_theme_meta_v1_';
+const SYNC_PREF_PREFIX = 'dfws_sync_pref_v1_';
 const SHARED_STORAGE_KEY = 'dfws_theme_v1_shared';
+const DEFAULT_SYNC_HUB_URL = 'https://ui.dualsfwshield.be/DFWS-Core/sync-hub.html';
+const SYNC_CHANNEL = 'dfws-sync-v1';
+const SYNC_BC_NAME = 'dfws-theme-sync-v1';
 const SVG_CONTAINER_ID = 'dfws-liquid-glass-svg';
 const SVG_FILTER_ID = 'dfws-lg-refract';
 
@@ -1369,6 +1374,14 @@ function _storageKey(appId = _defaults.appId) {
     return `${STORAGE_PREFIX}${appId}`;
 }
 
+function _metaStorageKey(appId = _defaults.appId) {
+    return `${META_STORAGE_PREFIX}${appId}`;
+}
+
+function _syncPrefKey(appId = _defaults.appId) {
+    return `${SYNC_PREF_PREFIX}${appId}`;
+}
+
 function _readStorage(key) {
     if (typeof localStorage === 'undefined') return null;
     try {
@@ -1381,16 +1394,35 @@ function _readStorage(key) {
     }
 }
 
-function _writeStorage(overrides) {
+function _getLocalUpdatedAt() {
+    const meta = _readStorage(_metaStorageKey());
+    return Number(meta?.updatedAt) || 0;
+}
+
+function _writeLocalMeta(updatedAt) {
     if (typeof localStorage === 'undefined') return;
     try {
-        if (!overrides || Object.keys(overrides).length === 0) {
-            localStorage.removeItem(_storageKey());
-        } else {
-            localStorage.setItem(_storageKey(), JSON.stringify(overrides));
-        }
+        localStorage.setItem(_metaStorageKey(), JSON.stringify({ updatedAt }));
     } catch {
         // Ignore storage quota or private mode failures
+    }
+}
+
+function _writeStorage(overrides, { updatedAt = Date.now(), fromSync = false } = {}) {
+    if (typeof localStorage !== 'undefined') {
+        try {
+            if (!overrides || Object.keys(overrides).length === 0) {
+                localStorage.removeItem(_storageKey());
+            } else {
+                localStorage.setItem(_storageKey(), JSON.stringify(overrides));
+            }
+            _writeLocalMeta(updatedAt);
+        } catch {
+            // Ignore storage quota or private mode failures
+        }
+    }
+    if (!fromSync && _syncState.enabled && !_isApplyingRemoteSync) {
+        _pushOverridesToSync(overrides, updatedAt);
     }
 }
 
@@ -1695,6 +1727,305 @@ function _bindMediaWatchers() {
     }
 }
 
+// ============================================================================
+// Opt-In Cross-App Theme Sync (`ui.dualsfwshield.be/DFWS-Core/sync-hub.html`)
+// ============================================================================
+
+const _syncState = {
+    enabled: false,
+    connected: false,
+    mode: 'off', // 'off' | 'connecting' | 'hub' | 'local-channel' | 'offline'
+    hubUrl: DEFAULT_SYNC_HUB_URL,
+    lastSyncAt: 0
+};
+
+let _syncHubOrigin = '';
+let _syncIframe = null;
+let _syncBc = null;
+let _syncMessageBound = false;
+let _syncReadyTimer = 0;
+let _syncReqCounter = 0;
+const _syncPending = new Map();
+let _isApplyingRemoteSync = false;
+
+function _emitSyncStatus() {
+    if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
+        document.dispatchEvent(new CustomEvent('dfws:syncstatus', { detail: { ..._syncState } }));
+    }
+}
+
+function _readSyncEnabledPref() {
+    if (typeof localStorage === 'undefined') return false;
+    try {
+        return localStorage.getItem(_syncPrefKey()) === '1';
+    } catch {
+        return false;
+    }
+}
+
+function _writeSyncEnabledPref(enabled) {
+    if (typeof localStorage === 'undefined') return;
+    try {
+        localStorage.setItem(_syncPrefKey(), enabled ? '1' : '0');
+    } catch {
+        // Ignore storage errors
+    }
+}
+
+function _applyRemotePayload(payload) {
+    if (!payload || typeof payload !== 'object') return false;
+    const remoteTs = Number(payload.updatedAt) || 0;
+    const localTs = _getLocalUpdatedAt();
+    if (remoteTs && localTs && remoteTs <= localTs) return false;
+
+    const nextOverrides = _sanitizeOverrides(payload.overrides || {});
+    _isApplyingRemoteSync = true;
+    try {
+        _overrides = nextOverrides;
+        _writeStorage(_overrides, { updatedAt: remoteTs || Date.now(), fromSync: true });
+        _syncState.lastSyncAt = Date.now();
+        _applyStateToDOM({ notify: true });
+    } finally {
+        _isApplyingRemoteSync = false;
+    }
+    _emitSyncStatus();
+    return true;
+}
+
+function _postToSyncHub(msg, expectReply = false) {
+    if (!_syncIframe || !_syncIframe.contentWindow || !_syncHubOrigin) {
+        return expectReply ? Promise.resolve(null) : undefined;
+    }
+    const requestId = expectReply ? `req_${++_syncReqCounter}` : null;
+    const packet = { ...msg, channel: SYNC_CHANNEL, requestId };
+
+    if (!expectReply) {
+        try {
+            _syncIframe.contentWindow.postMessage(packet, _syncHubOrigin);
+        } catch {
+            // Ignore cross-origin post failures
+        }
+        return undefined;
+    }
+
+    return new Promise((resolve) => {
+        const timer = setTimeout(() => {
+            _syncPending.delete(requestId);
+            resolve(null);
+        }, 2500);
+        _syncPending.set(requestId, (response) => {
+            clearTimeout(timer);
+            resolve(response);
+        });
+        try {
+            _syncIframe.contentWindow.postMessage(packet, _syncHubOrigin);
+        } catch {
+            clearTimeout(timer);
+            _syncPending.delete(requestId);
+            resolve(null);
+        }
+    });
+}
+
+function _pushOverridesToSync(overrides, updatedAt) {
+    const payload = {
+        overrides: _sanitizeOverrides(overrides || {}),
+        updatedAt: Number(updatedAt) || Date.now(),
+        sourceApp: _defaults.appId
+    };
+    if (_syncBc) {
+        try {
+            _syncBc.postMessage({ type: 'remote-update', payload });
+        } catch {
+            // Ignore channel errors
+        }
+    }
+    if (_syncState.connected && _syncState.mode === 'hub') {
+        _postToSyncHub({ type: 'set', payload }, false);
+        _syncState.lastSyncAt = Date.now();
+        _emitSyncStatus();
+    }
+}
+
+async function _reconcileWithSyncHub() {
+    if (!_syncState.enabled) {
+        return { success: false, message: 'Synchronisation désactivée.', status: { ..._syncState } };
+    }
+    if (!_syncState.connected || _syncState.mode !== 'hub') {
+        return {
+            success: false,
+            message: _syncState.mode === 'local-channel'
+                ? 'Hub distant hors-ligne ; canal local actif.'
+                : 'Hub de synchronisation indisponible (hors-ligne ou bloqué).',
+            status: { ..._syncState }
+        };
+    }
+
+    const res = await _postToSyncHub({ type: 'get' }, true);
+    if (!res) {
+        return { success: false, message: 'Délai dépassé lors de la synchronisation.', status: { ..._syncState } };
+    }
+
+    const remotePayload = res.payload;
+    const remoteTs = Number(remotePayload?.updatedAt) || 0;
+    const localTs = _getLocalUpdatedAt();
+    const hasLocal = Object.keys(_overrides).length > 0;
+
+    if (remotePayload && remoteTs > localTs) {
+        _applyRemotePayload(remotePayload);
+        return { success: true, message: 'Thème synchronisé depuis la suite DFWApps.', status: { ..._syncState } };
+    }
+
+    if (hasLocal && (!remotePayload || localTs >= remoteTs)) {
+        const ts = localTs || Date.now();
+        _writeLocalMeta(ts);
+        await _postToSyncHub({
+            type: 'set',
+            payload: { overrides: _overrides, updatedAt: ts, sourceApp: _defaults.appId }
+        }, true);
+        _syncState.lastSyncAt = Date.now();
+        _emitSyncStatus();
+        return { success: true, message: 'Thème local envoyé vers le hub DFWApps.', status: { ..._syncState } };
+    }
+
+    _syncState.lastSyncAt = Date.now();
+    _emitSyncStatus();
+    return { success: true, message: 'Thème déjà à jour.', status: { ..._syncState } };
+}
+
+function _onSyncWindowMessage(event) {
+    if (!_syncState.enabled || event.origin !== _syncHubOrigin) return;
+    const data = event.data;
+    if (!data || typeof data !== 'object' || data.channel !== SYNC_CHANNEL) return;
+
+    if (data.type === 'ready') {
+        clearTimeout(_syncReadyTimer);
+        _syncState.connected = true;
+        _syncState.mode = 'hub';
+        _emitSyncStatus();
+        _reconcileWithSyncHub();
+        return;
+    }
+
+    if (data.requestId && _syncPending.has(data.requestId)) {
+        const resolver = _syncPending.get(data.requestId);
+        _syncPending.delete(data.requestId);
+        resolver(data);
+        return;
+    }
+
+    if (data.type === 'remote-update' && data.payload) {
+        if (data.payload.sourceApp && data.payload.sourceApp === _defaults.appId) return;
+        _applyRemotePayload(data.payload);
+    } else if (data.type === 'remote-clear') {
+        _applyRemotePayload({ overrides: {}, updatedAt: Date.now() });
+    }
+}
+
+function _connectSyncHub() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    _syncState.enabled = true;
+    _syncState.connected = false;
+    _syncState.mode = 'connecting';
+    _emitSyncStatus();
+
+    if (typeof BroadcastChannel === 'function' && !_syncBc) {
+        try {
+            _syncBc = new BroadcastChannel(SYNC_BC_NAME);
+            _syncBc.onmessage = (ev) => {
+                if (!_syncState.enabled || !ev?.data) return;
+                if (ev.data.type === 'remote-update' && ev.data.payload) {
+                    if (ev.data.payload.sourceApp === _defaults.appId) return;
+                    _applyRemotePayload(ev.data.payload);
+                }
+            };
+        } catch {
+            _syncBc = null;
+        }
+    }
+
+    if (!_syncMessageBound) {
+        window.addEventListener('message', _onSyncWindowMessage);
+        _syncMessageBound = true;
+    }
+
+    try {
+        _syncHubOrigin = new URL(_syncState.hubUrl, window.location.href).origin;
+    } catch {
+        _syncState.mode = _syncBc ? 'local-channel' : 'offline';
+        _emitSyncStatus();
+        return;
+    }
+
+    if (_syncIframe && _syncIframe.isConnected) {
+        clearTimeout(_syncReadyTimer);
+        _syncReadyTimer = setTimeout(() => {
+            if (_syncState.enabled && !_syncState.connected) {
+                _syncState.mode = _syncBc ? 'local-channel' : 'offline';
+                _emitSyncStatus();
+            }
+        }, 3000);
+        _postToSyncHub({ type: 'get' }, true).then((res) => {
+            if (res) {
+                clearTimeout(_syncReadyTimer);
+                _syncState.connected = true;
+                _syncState.mode = 'hub';
+                _emitSyncStatus();
+                _reconcileWithSyncHub();
+            }
+        });
+        return;
+    }
+
+    const mountIframe = () => {
+        if (!_syncState.enabled || _syncIframe || !document.body) return;
+        const iframe = document.createElement('iframe');
+        iframe.id = 'dfws-sync-hub-frame';
+        iframe.src = _syncState.hubUrl;
+        iframe.setAttribute('aria-hidden', 'true');
+        iframe.tabIndex = -1;
+        iframe.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none;';
+        _syncIframe = iframe;
+        document.body.appendChild(iframe);
+
+        clearTimeout(_syncReadyTimer);
+        _syncReadyTimer = setTimeout(() => {
+            if (_syncState.enabled && !_syncState.connected) {
+                _syncState.mode = _syncBc ? 'local-channel' : 'offline';
+                _emitSyncStatus();
+            }
+        }, 3000);
+    };
+
+    if (document.body) {
+        mountIframe();
+    } else {
+        document.addEventListener('DOMContentLoaded', mountIframe, { once: true });
+    }
+}
+
+function _disconnectSyncHub() {
+    clearTimeout(_syncReadyTimer);
+    _syncState.enabled = false;
+    _syncState.connected = false;
+    _syncState.mode = 'off';
+    if (_syncIframe) {
+        _syncIframe.remove();
+        _syncIframe = null;
+    }
+    if (_syncBc) {
+        try {
+            _syncBc.close();
+        } catch {
+            // Ignore close errors
+        }
+        _syncBc = null;
+    }
+    _syncPending.clear();
+    _emitSyncStatus();
+}
+
 function _ensureInitialized() {
     if (!_initialized) {
         DFWSEngine.init();
@@ -1871,6 +2202,9 @@ const DEFAULT_LABELS = {
     btn_copy_json: 'Copier JSON',
     btn_paste_json: 'Coller JSON / THEME_',
     btn_reset: 'Réinitialiser',
+    sync_title: 'Synchronisation inter-apps (ui.dualsfwshield.be)',
+    sync_desc_off: 'Désactivée : votre thème reste strictement local à cette application.',
+    sync_btn_now: 'Synchroniser',
     paste_prompt: 'Collez votre JSON .dfwstheme ou code THEME_... :'
 };
 
@@ -1942,10 +2276,63 @@ export const DFWSEngine = {
         const sharedStored = appStored ? null : _readStorage(SHARED_STORAGE_KEY);
         _overrides = _sanitizeOverrides(appStored || sharedStored);
 
+        const htmlSyncHub = root?.getAttribute('data-dfws-sync-hub');
+        _syncState.hubUrl = (config.syncHubUrl || htmlSyncHub || DEFAULT_SYNC_HUB_URL).trim();
+
         _initialized = true;
         _bindMediaWatchers();
 
-        return _applyStateToDOM({ notify: true });
+        const resolvedState = _applyStateToDOM({ notify: true });
+
+        if (_readSyncEnabledPref() || config.crossAppSync === true) {
+            _connectSyncHub();
+        }
+
+        return resolvedState;
+    },
+
+    /**
+     * Return whether cross-app theme sync via `ui.dualsfwshield.be` is enabled.
+     * @returns {boolean}
+     */
+    isCrossAppSyncEnabled() {
+        _ensureInitialized();
+        return _syncState.enabled;
+    },
+
+    /**
+     * Get the current cross-app sync connection status.
+     * @returns {{ enabled: boolean, connected: boolean, mode: string, hubUrl: string, lastSyncAt: number }}
+     */
+    getCrossAppSyncStatus() {
+        _ensureInitialized();
+        return { ..._syncState };
+    },
+
+    /**
+     * Enable or disable opt-in cross-app theme synchronization.
+     * @param {boolean} enabled
+     * @returns {object} Sync status snapshot
+     */
+    setCrossAppSync(enabled) {
+        _ensureInitialized();
+        const next = Boolean(enabled);
+        _writeSyncEnabledPref(next);
+        if (next) {
+            _connectSyncHub();
+        } else {
+            _disconnectSyncHub();
+        }
+        return { ..._syncState };
+    },
+
+    /**
+     * Trigger an immediate sync handshake with `sync-hub.html`.
+     * @returns {Promise<{ success: boolean, message: string, status: object }>}
+     */
+    async syncNow() {
+        _ensureInitialized();
+        return _reconcileWithSyncHub();
     },
 
     /**
@@ -2521,6 +2908,18 @@ export const DFWSEngine = {
 
                 <section class="dfws-settings-section">
                     <h3 class="dfws-settings-section-title">${_escapeHtml(label('section_portability'))}</h3>
+
+                    <div class="dfws-settings-row">
+                        <div class="dfws-settings-info">
+                            <span class="dfws-settings-label">${_escapeHtml(label('sync_title'))}</span>
+                            <span class="dfws-settings-desc" data-dfws-sync-status>${_escapeHtml(label('sync_desc_off'))}</span>
+                        </div>
+                        <div class="dfws-settings-control" style="display:flex;align-items:center;gap:8px;">
+                            <button type="button" class="dfws-btn dfws-btn--ghost dfws-btn--sm" data-dfws-action="sync-now" style="display:none;">🔄 ${_escapeHtml(label('sync_btn_now'))}</button>
+                            <input type="checkbox" class="dfws-toggle" data-dfws-control="crossAppSync" aria-label="${_escapeHtml(label('sync_title'))}">
+                        </div>
+                    </div>
+
                     <div class="dfws-settings-actions">
                         <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" data-dfws-action="export-file">📤 ${_escapeHtml(label('btn_export_file'))}</button>
                         <label class="dfws-btn dfws-btn--secondary dfws-btn--sm" style="cursor:pointer;">
@@ -2549,7 +2948,30 @@ export const DFWSEngine = {
         const motionToggle = rootEl.querySelector('[data-dfws-control="reducedMotion"]');
         const perfSel = rootEl.querySelector('[data-dfws-control="perfMode"]');
         const perfStatusEl = rootEl.querySelector('[data-dfws-perf-status]');
+        const syncToggle = rootEl.querySelector('[data-dfws-control="crossAppSync"]');
+        const syncStatusEl = rootEl.querySelector('[data-dfws-sync-status]');
+        const syncNowBtn = rootEl.querySelector('[data-dfws-action="sync-now"]');
         const fileInput = rootEl.querySelector('[data-dfws-action="import-file"]');
+
+        const syncStatusUI = () => {
+            if (!rootEl.isConnected) return;
+            const st = this.getCrossAppSyncStatus();
+            if (syncToggle) syncToggle.checked = st.enabled;
+            if (syncNowBtn) syncNowBtn.style.display = st.enabled ? '' : 'none';
+            if (syncStatusEl) {
+                if (!st.enabled) {
+                    syncStatusEl.textContent = label('sync_desc_off');
+                } else if (st.mode === 'hub') {
+                    syncStatusEl.textContent = 'Connectée au hub ui.dualsfwshield.be (synchronisation active).';
+                } else if (st.mode === 'connecting') {
+                    syncStatusEl.textContent = 'Connexion au hub ui.dualsfwshield.be…';
+                } else if (st.mode === 'local-channel') {
+                    syncStatusEl.textContent = 'Canal local actif (hub distant hors-ligne ou bloqué).';
+                } else {
+                    syncStatusEl.textContent = 'Mode hors-ligne (synchronisation en attente de réseau).';
+                }
+            }
+        };
 
         const syncUI = (snapshot) => {
             if (!rootEl.isConnected) return;
@@ -2587,6 +3009,8 @@ export const DFWSEngine = {
                     perfStatusEl.textContent = `${label('perf_desc_auto')} (${hw})`;
                 }
             }
+
+            syncStatusUI();
         };
 
         // Initial UI sync
@@ -2680,9 +3104,26 @@ export const DFWSEngine = {
             notifyToast('Thème réinitialisé aux valeurs par défaut', 'info');
         });
 
+        syncToggle?.addEventListener('change', (e) => {
+            this.setCrossAppSync(e.target.checked);
+            notifyToast(
+                e.target.checked ? 'Synchronisation inter-apps activée' : 'Synchronisation inter-apps désactivée',
+                'info'
+            );
+        });
+
+        syncNowBtn?.addEventListener('click', async () => {
+            const res = await this.syncNow();
+            notifyToast(res.message, res.success ? 'success' : 'info');
+        });
+
+        const onSyncStatusEvt = () => syncStatusUI();
+        document.addEventListener('dfws:syncstatus', onSyncStatusEvt);
+
         const unsubscribe = this.onChange(syncUI);
         const cleanup = () => {
             unsubscribe();
+            document.removeEventListener('dfws:syncstatus', onSyncStatusEvt);
             _panelCleanups.delete(container);
         };
         _panelCleanups.set(container, cleanup);

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DFWS-Core Theme Sync Hub</title>
+</head>
+<body>
+  <script>
+    /**
+     * sync-hub.html — Zero-UI Cross-Origin Theme Sync Bridge for DFWS-Core.
+     * Hosted on https://ui.dualsfwshield.be/DFWS-Core/sync-hub.html.
+     * Stores shared user overrides under `dfws_shared_theme_v1` and relays updates
+     * across tabs/apps via BroadcastChannel('dfws-theme-sync-v1') + storage events.
+     */
+    (function () {
+      'use strict';
+
+      var CHANNEL = 'dfws-sync-v1';
+      var STORAGE_KEY = 'dfws_shared_theme_v1';
+      var BC_NAME = 'dfws-theme-sync-v1';
+
+      var ALLOWED_STYLES = { standard: 1, 'liquid-glass': 1, nothing: 1, flat: 1, neon: 1 };
+      var ALLOWED_PRESETS = {
+        'dark-gold': 1, 'deep-ocean': 1, oled: 1, cyberpunk: 1, forest: 1, blood: 1,
+        sunset: 1, light: 1, trappist: 1, ipa: 1, nord: 1, stout: 1, nothing: 1,
+        'iris-void': 1, custom: 1
+      };
+      var ALLOWED_FONTS = {
+        outfit: 1, inter: 1, system: 1, roboto: 1, poppins: 1,
+        'space-grotesk': 1, montserrat: 1, 'jetbrains-mono': 1, 'nothing-dot': 1
+      };
+      var ALLOWED_SCALES = { sm: 1, md: 1, lg: 1 };
+      var ALLOWED_RADII = { sharp: 1, default: 1, round: 1 };
+      var ALLOWED_DENSITIES = { compact: 1, normal: 1, comfortable: 1 };
+      var ALLOWED_QUALITY = { full: 1, light: 1 };
+      var ALLOWED_PERF = { auto: 1, low: 1, high: 1 };
+
+      var parentOrigin = null;
+      var bc = typeof BroadcastChannel === 'function' ? new BroadcastChannel(BC_NAME) : null;
+
+      function isAllowedOrigin(origin) {
+        if (!origin || typeof origin !== 'string') return false;
+        return /^https:\/\/([a-z0-9-]+\.)?dualsfwshield\.be$/i.test(origin) ||
+               /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+      }
+
+      function sanitizeOverrides(raw) {
+        if (!raw || typeof raw !== 'object') return {};
+        var out = {};
+        if (typeof raw.style === 'string' && ALLOWED_STYLES[raw.style]) out.style = raw.style;
+        if (typeof raw.preset === 'string' && ALLOWED_PRESETS[raw.preset]) out.preset = raw.preset;
+        if (typeof raw.font === 'string' && ALLOWED_FONTS[raw.font]) out.font = raw.font;
+        if (typeof raw.scale === 'string' && ALLOWED_SCALES[raw.scale]) out.scale = raw.scale;
+        if (typeof raw.radius === 'string' && ALLOWED_RADII[raw.radius]) out.radius = raw.radius;
+        if (typeof raw.density === 'string' && ALLOWED_DENSITIES[raw.density]) out.density = raw.density;
+        if (typeof raw.glassQuality === 'string' && ALLOWED_QUALITY[raw.glassQuality]) out.glassQuality = raw.glassQuality;
+        if (typeof raw.reducedMotion === 'boolean') out.reducedMotion = raw.reducedMotion;
+        if (typeof raw.perfMode === 'string' && ALLOWED_PERF[raw.perfMode]) out.perfMode = raw.perfMode;
+        if (raw.customColors && typeof raw.customColors === 'object') {
+          var cleanColors = {};
+          var keys = Object.keys(raw.customColors);
+          for (var i = 0; i < keys.length; i++) {
+            var k = keys[i];
+            var val = raw.customColors[k];
+            if (k.indexOf('--dfws-') === 0 && typeof val === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(val.trim())) {
+              cleanColors[k] = val.trim();
+            }
+          }
+          if (Object.keys(cleanColors).length > 0) out.customColors = cleanColors;
+        }
+        return out;
+      }
+
+      function readStored() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return null;
+          return {
+            overrides: sanitizeOverrides(parsed.overrides),
+            updatedAt: Number(parsed.updatedAt) || 0,
+            sourceApp: typeof parsed.sourceApp === 'string' ? parsed.sourceApp.slice(0, 64) : ''
+          };
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function writeStored(payload) {
+        try {
+          if (!payload) {
+            localStorage.removeItem(STORAGE_KEY);
+            return true;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function replyToParent(msg, targetOrigin) {
+        var dest = targetOrigin || parentOrigin;
+        if (!dest || !isAllowedOrigin(dest) || window.parent === window) return;
+        window.parent.postMessage(msg, dest);
+      }
+
+      window.addEventListener('message', function (event) {
+        if (!isAllowedOrigin(event.origin)) return;
+        var data = event.data;
+        if (!data || typeof data !== 'object' || data.channel !== CHANNEL) return;
+
+        parentOrigin = event.origin;
+
+        if (data.type === 'get') {
+          replyToParent({
+            channel: CHANNEL,
+            type: 'state',
+            requestId: data.requestId || null,
+            payload: readStored()
+          }, event.origin);
+          return;
+        }
+
+        if (data.type === 'set') {
+          var incoming = data.payload && typeof data.payload === 'object' ? data.payload : {};
+          var nextPayload = {
+            overrides: sanitizeOverrides(incoming.overrides),
+            updatedAt: Number(incoming.updatedAt) || Date.now(),
+            sourceApp: typeof incoming.sourceApp === 'string' ? incoming.sourceApp.slice(0, 64) : ''
+          };
+          var existing = readStored();
+          if (existing && existing.updatedAt > nextPayload.updatedAt) {
+            replyToParent({
+              channel: CHANNEL,
+              type: 'state',
+              requestId: data.requestId || null,
+              payload: existing
+            }, event.origin);
+            return;
+          }
+          writeStored(nextPayload);
+          if (bc) {
+            try {
+              bc.postMessage({ type: 'remote-update', payload: nextPayload });
+            } catch (_) {}
+          }
+          replyToParent({
+            channel: CHANNEL,
+            type: 'ack',
+            requestId: data.requestId || null,
+            payload: nextPayload
+          }, event.origin);
+          return;
+        }
+
+        if (data.type === 'clear') {
+          writeStored(null);
+          if (bc) {
+            try {
+              bc.postMessage({ type: 'remote-clear' });
+            } catch (_) {}
+          }
+          replyToParent({
+            channel: CHANNEL,
+            type: 'ack',
+            requestId: data.requestId || null,
+            payload: null
+          }, event.origin);
+        }
+      });
+
+      if (bc) {
+        bc.onmessage = function (ev) {
+          if (!parentOrigin || !ev || !ev.data) return;
+          if (ev.data.type === 'remote-update') {
+            replyToParent({
+              channel: CHANNEL,
+              type: 'remote-update',
+              payload: ev.data.payload || null
+            });
+          } else if (ev.data.type === 'remote-clear') {
+            replyToParent({
+              channel: CHANNEL,
+              type: 'remote-clear',
+              payload: null
+            });
+          }
+        };
+      }
+
+      window.addEventListener('storage', function (ev) {
+        if (ev.key !== STORAGE_KEY || !parentOrigin) return;
+        var next = readStored();
+        replyToParent({
+          channel: CHANNEL,
+          type: next ? 'remote-update' : 'remote-clear',
+          payload: next
+        });
+      });
+
+      // Notify parent frame that the sync bridge is ready (no user data in ready ping)
+      if (window.parent && window.parent !== window) {
+        var readyTarget = '*';
+        try {
+          if (document.referrer) {
+            var refOrigin = new URL(document.referrer).origin;
+            if (isAllowedOrigin(refOrigin)) readyTarget = refOrigin;
+          }
+        } catch (_) {}
+        window.parent.postMessage({ channel: CHANNEL, type: 'ready' }, readyTarget);
+      }
+    })();
+  </script>
+</body>
+</html>

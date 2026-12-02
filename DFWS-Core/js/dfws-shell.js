@@ -18,6 +18,7 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '🛡️',
     accent: '#00F0FF',
     defaultStyle: 'neon',
+    integration: 'independent',
     status: 'live'
   },
   {
@@ -29,6 +30,7 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '🍺',
     accent: '#FFC000',
     defaultStyle: 'liquid-glass',
+    integration: 'independent',
     status: 'live'
   },
   {
@@ -40,6 +42,7 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '🌦️',
     accent: '#D71920',
     defaultStyle: 'nothing',
+    integration: 'independent',
     status: 'live'
   },
   {
@@ -51,6 +54,7 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '📅',
     accent: '#38BDF8',
     defaultStyle: 'standard',
+    integration: 'independent',
     status: 'live'
   },
   {
@@ -62,6 +66,7 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '🎬',
     accent: '#818CF8',
     defaultStyle: 'liquid-glass',
+    integration: 'dfws-core',
     status: 'live'
   },
   {
@@ -73,6 +78,7 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '📖',
     accent: '#4A6DA7',
     defaultStyle: 'liquid-glass',
+    integration: 'dfws-core',
     status: 'live'
   },
   {
@@ -84,6 +90,7 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '☁️',
     accent: '#A3E635',
     defaultStyle: 'standard',
+    integration: 'planned',
     status: 'live'
   },
   {
@@ -95,6 +102,7 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '🌌',
     accent: '#00F0FF',
     defaultStyle: 'liquid-glass',
+    integration: 'dfws-core',
     status: 'live'
   },
   {
@@ -106,6 +114,7 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '🗺️',
     accent: '#3B82F6',
     defaultStyle: 'liquid-glass',
+    integration: 'dfws-core',
     status: 'live'
   },
   {
@@ -117,6 +126,7 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '📱',
     accent: '#20C20E',
     defaultStyle: 'standard',
+    integration: 'planned',
     status: 'live'
   },
   {
@@ -128,6 +138,7 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '🎛️',
     accent: '#FF2A85',
     defaultStyle: 'neon',
+    integration: 'dfws-core',
     status: 'live'
   },
   {
@@ -139,17 +150,19 @@ const FALLBACK_APPS_REGISTRY = [
     icon: '🃏',
     accent: '#6366F1',
     defaultStyle: 'standard',
+    integration: 'dfws-core',
     status: 'live'
   },
   {
     id: 'dfws-playground',
     name: 'DFWS Playground',
     tagline: 'Interactive DFWS-Core token, style & component sandbox',
-    url: './playground.html',
+    url: 'https://ui.dualsfwshield.be/DFWS-Core/playground.html',
     category: 'system',
     icon: '✨',
     accent: '#FFC000',
     defaultStyle: 'liquid-glass',
+    integration: 'dfws-core',
     status: 'system'
   }
 ];

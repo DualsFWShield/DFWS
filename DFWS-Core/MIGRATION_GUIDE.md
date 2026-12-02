@@ -1,45 +1,45 @@
 # DFWS-Core — 15-Minute Migration Guide for Existing DFWApps
 
-This guide explains how to wire **DFWS-Core** into an existing zero-build DFWApp (**ADExploit**, **DFWatch**, **DFWMeteo**, etc.) **without rewriting business logic or breaking existing CSS layouts**.
+This guide explains how to wire **DFWS-Core** (hosted at `https://ui.dualsfwshield.be/DFWS-Core/`) into an existing zero-build DFWApp (**DFWatch**, **DFWMeteo**, **DFWol**, etc.) **without rewriting business logic or breaking existing CSS layouts**.
 
-The strategy uses **CSS Variable Aliasing** + **Progressive Shell Adoption**: existing app variables (`--bg-primary`, `--void`, `--surface-1`, `--text-primary`, etc.) are mapped to `--dfws-*` tokens so all 5 UI styles (`Standard`, `Liquid Glass`, `Nothing OS`, `Flat`, `Neon`) and all 14+ presets work immediately.
+> **Note:** `Beerdex` (`beerdex.be`) and `ADExploit` (`adexploit.dualsfwshield.be`) are intentionally kept independent and are not required to migrate.
+
+The strategy uses **CSS Variable Aliasing** + **Progressive Shell Adoption**: existing app variables (`--void`, `--surface-1`, `--bg`, `--text-primary`, etc.) are mapped to `--dfws-*` tokens so all 5 UI styles (`Standard`, `Liquid Glass`, `Nothing OS`, `Flat`, `Neon`) and all 14+ presets work immediately.
 
 ---
 
 ## Step 1 — Link `DFWS-Core` & Declare App Defaults (2 min)
 
-Copy or vendor `DFWS-Core/` into your app (or reference it from a shared `/dfws-core/` path), then update `index.html`:
+Link the live CDN stylesheets and scripts from `https://ui.dualsfwshield.be/DFWS-Core/` (or vendor `./dfws-core/` locally):
 
 1. Add `data-dfws-app`, `data-dfws-default-style`, and `data-dfws-default-preset` on `<html>`.
 2. Ensure `viewport-fit=cover` is in the viewport `<meta>` tag.
-3. Load `./dfws-core/css/dfws-core.css` **before** your existing app CSS.
+3. Add the anti-FOUC `<script>` (or `dfws-bootstrap.js`) and load `https://ui.dualsfwshield.be/DFWS-Core/css/dfws-core.css` **before** your existing app CSS.
 4. Remove any legacy `class="theme-dark"` on `<body>` and any hardcoded `<svg><filter>` Liquid Glass blocks (`DFWSEngine` injects `#dfws-liquid-glass-svg` dynamically).
 
-### Before (`ADExploit/companion/index.html`)
+### Before (`DFWatch/index.html`)
 ```html
 <html lang="fr">
 <head>
-  <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/grid.css">
+  <link rel="stylesheet" href="app/css/style.css">
 </head>
-<body class="theme-dark">
 ```
 
 ### After
 ```html
 <html
   lang="fr"
-  data-dfws-app="adexploit"
-  data-dfws-default-style="standard"
-  data-dfws-default-preset="deep-ocean"
+  data-dfws-app="dfwatch"
+  data-dfws-default-style="liquid-glass"
+  data-dfws-default-preset="iris-void"
 >
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="stylesheet" href="./dfws-core/css/dfws-core.css">
-  <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/grid.css">
+  <script>(function(){try{var r=document.documentElement,id=r.getAttribute('data-dfws-app')||'dfws-app',s=JSON.parse(localStorage.getItem('dfws_theme_v1_'+id)||localStorage.getItem('dfws_theme_v1_shared')||'{}');r.setAttribute('data-dfws-style',s.style||r.getAttribute('data-dfws-default-style')||'standard');r.setAttribute('data-dfws-preset',s.preset||r.getAttribute('data-dfws-default-preset')||'dark-gold');if(s.preset==='light')r.setAttribute('data-dfws-scheme','light');}catch(_){}})();</script>
+  <link rel="stylesheet" href="https://ui.dualsfwshield.be/DFWS-Core/css/dfws-core.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="app/css/style.css">
+  <link rel="stylesheet" href="app/css/dfws-adapter.css">
 </head>
-<body class="dfws-app">
 ```
 
 ---
@@ -164,16 +164,16 @@ DFWMeteo defaults to `data-dfws-default-style="nothing"` and `data-dfws-default-
 
 ## Step 3 — Initialize `DFWSEngine` & `DFWSShell` in JS (4 min)
 
-Import `DFWSEngine` and `DFWSShell` at the very top of your app's entry ES module (`js/app.js`):
+Import `DFWSEngine` and `DFWSShell` in a dedicated ES module bridge (or at the top of `js/app.js`):
 
 ```js
-import { DFWSEngine } from './dfws-core/js/dfws-engine.js';
-import { DFWSShell } from './dfws-core/js/dfws-shell.js';
+import { DFWSEngine } from 'https://ui.dualsfwshield.be/DFWS-Core/js/dfws-engine.js';
+import { DFWSShell } from 'https://ui.dualsfwshield.be/DFWS-Core/js/dfws-shell.js';
 
 // 1. Initialize theme engine (applies saved user override or HTML default)
 DFWSEngine.init({
   appId: 'dfwatch',                 // matches data-dfws-app
-  defaultStyle: 'standard',         // matches data-dfws-default-style
+  defaultStyle: 'liquid-glass',     // matches data-dfws-default-style
   defaultPreset: 'iris-void'        // matches data-dfws-default-preset
 });
 

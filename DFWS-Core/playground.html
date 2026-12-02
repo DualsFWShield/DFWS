@@ -810,10 +810,14 @@
     import { DFWSEngine } from './js/dfws-engine.js';
     import { DFWSShell } from './js/dfws-shell.js';
 
+    const urlSyncHub = new URLSearchParams(window.location.search).get('syncHub');
+    const localHubUrl = new URL('./sync-hub.html', window.location.href).href;
+
     const state = DFWSEngine.init({
       appId: 'dfws-playground',
       defaultStyle: 'liquid-glass',
-      defaultPreset: 'dark-gold'
+      defaultPreset: 'dark-gold',
+      syncHubUrl: urlSyncHub || localHubUrl
     });
 
     const VIEWS = [

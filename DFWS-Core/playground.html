@@ -14,6 +14,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>DFWS Playground — Système de Design DFWApps</title>
   <link rel="icon" type="image/svg+xml" href="./icons/dfws-playground.svg">
+  <script src="./js/dfws-bootstrap.js"></script>
   <link rel="stylesheet" href="./css/dfws-core.css">
   <style>
     /* Playground-only layout helpers: strictly consuming --dfws-* tokens */
@@ -342,6 +343,155 @@
     .pg-fallback-banner {
       border-left: 4px solid var(--dfws-warning);
     }
+
+    /* Sliding Pill Lab */
+    .pg-pillbar {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-radius: var(--dfws-radius-pill);
+      background: var(--dfws-surface-2);
+      border: 1px solid var(--dfws-border);
+    }
+
+    .pg-pillbar-btn {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: var(--dfws-space-xs) var(--dfws-space-sm);
+      border: none;
+      border-radius: var(--dfws-radius-pill);
+      background: transparent;
+      color: var(--dfws-text-secondary);
+      font-family: var(--dfws-font-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pg-pillbar-btn.is-active,
+    .pg-pillbar-btn.is-pill-hover {
+      color: var(--dfws-accent);
+    }
+
+    /* Switcher Glyph Sizes & Icon Gallery */
+    .pg-glyph-sizes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--dfws-space-sm);
+    }
+
+    .pg-glyph-sample {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--dfws-space-xs);
+      padding: var(--dfws-space-xs) var(--dfws-space-sm);
+      border-radius: var(--dfws-radius-md);
+      background: var(--dfws-surface-2);
+      border: 1px solid var(--dfws-border);
+      color: var(--dfws-text);
+      font-family: var(--dfws-font-mono);
+      font-size: 0.72rem;
+    }
+
+    .pg-icon-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: var(--dfws-space-xs);
+    }
+
+    .pg-icon-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: var(--dfws-space-sm) var(--dfws-space-xs);
+      border-radius: var(--dfws-radius-md);
+      background: var(--dfws-surface-2);
+      border: 1px solid var(--dfws-border);
+      text-align: center;
+      text-decoration: none;
+      color: var(--dfws-text);
+      transition: border-color var(--dfws-duration-fast) var(--dfws-ease);
+    }
+
+    .pg-icon-tile:hover {
+      border-color: var(--dfws-accent);
+    }
+
+    .pg-icon-tile img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      display: block;
+      border-radius: var(--dfws-radius-sm);
+    }
+
+    .pg-icon-tile span {
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* DFWCode Studio Preview */
+    .pg-qr-stage {
+      display: flex;
+      align-items: center;
+      gap: var(--dfws-space-md);
+      padding: var(--dfws-space-sm);
+      border-radius: var(--dfws-radius-md);
+      background: var(--dfws-surface-2);
+      border: 1px solid var(--dfws-border);
+    }
+
+    .pg-qr-box {
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+      padding: 6px;
+      border-radius: var(--dfws-radius-sm);
+      background: var(--dfws-surface);
+      border: 1px solid var(--dfws-border-strong);
+      color: var(--dfws-accent);
+    }
+
+    .pg-swatch--copy,
+    .pg-kv--copy {
+      cursor: pointer;
+      transition: border-color var(--dfws-duration-fast) var(--dfws-ease);
+    }
+
+    .pg-swatch--copy:hover,
+    .pg-kv--copy:hover {
+      border-color: var(--dfws-accent);
+    }
+
+    .pg-json-pre {
+      margin: 0;
+      padding: var(--dfws-space-sm);
+      border-radius: var(--dfws-radius-md);
+      background: var(--dfws-surface-2);
+      border: 1px solid var(--dfws-border);
+      font-family: var(--dfws-font-mono);
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--dfws-text-secondary);
+      max-height: 220px;
+      overflow: auto;
+    }
   </style>
 </head>
 <body class="dfws-app">
@@ -454,7 +604,7 @@
               <div class="pg-row">
                 <button type="button" class="dfws-btn dfws-btn--primary" id="pg-btn-toast-success">Principal</button>
                 <button type="button" class="dfws-btn dfws-btn--secondary" id="pg-btn-toast-info">Secondaire</button>
-                <button type="button" class="dfws-btn dfws-btn--ghost">Fantôme</button>
+                <button type="button" class="dfws-btn dfws-btn--ghost" id="pg-btn-toast-warn">Alerte</button>
                 <button type="button" class="dfws-btn dfws-btn--danger" id="pg-btn-toast-danger">Danger</button>
               </div>
               <div class="pg-row">
@@ -558,6 +708,60 @@
                 <button type="button" class="dfws-btn dfws-btn--primary dfws-btn--sm" id="pg-btn-modal-card">
                   Ouvrir la fiche
                 </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 5: Sliding Pill Lab -->
+          <article class="dfws-card">
+            <div class="dfws-card-header">
+              <div>
+                <span class="dfws-card-eyebrow">Drag-to-Scrub · Tactile</span>
+                <h2 class="dfws-card-title">Laboratoire Pilules Glissantes</h2>
+              </div>
+              <span class="dfws-badge dfws-badge--accent" id="pg-lab-pill-status">Vue : Tous</span>
+            </div>
+            <div class="dfws-card-body pg-stack">
+              <p class="pg-section-sub">
+                Cliquez ou faites glisser le doigt/curseur sur les barres ci-dessous pour tester la pilule magnétique sans double fond.
+              </p>
+              <div class="dfws-segmented" id="pg-lab-segmented" role="group" aria-label="Sélecteur segmenté laboratoire">
+                <button type="button" class="dfws-segmented-btn is-active" data-lab="Tous">Tous</button>
+                <button type="button" class="dfws-segmented-btn" data-lab="Favoris">Favoris</button>
+                <button type="button" class="dfws-segmented-btn" data-lab="Récents">Récents</button>
+                <button type="button" class="dfws-segmented-btn" data-lab="Archives">Archives</button>
+              </div>
+              <div class="pg-pillbar" id="pg-lab-pillbar" data-dfws-pill-bar data-dfws-pill-items=".pg-pillbar-btn" data-dfws-pill-active="is-active" role="tablist" aria-label="Filtre rapide">
+                <button type="button" class="pg-pillbar-btn is-active" data-filter="Jour">☀ Jour</button>
+                <button type="button" class="pg-pillbar-btn" data-filter="Semaine">◫ Semaine</button>
+                <button type="button" class="pg-pillbar-btn" data-filter="Mois">◈ Mois</button>
+                <button type="button" class="pg-pillbar-btn" data-filter="Année">★ Année</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 6: Cross-App Sync Diagnostic -->
+          <article class="dfws-card">
+            <div class="dfws-card-header">
+              <div>
+                <span class="dfws-card-eyebrow">sync-hub.html · Broadcast + Relai</span>
+                <h2 class="dfws-card-title">Diagnostic Synchro Inter-Apps</h2>
+              </div>
+              <span class="dfws-badge dfws-badge--dot" id="pg-sync-badge">Vérification…</span>
+            </div>
+            <div class="dfws-card-body pg-stack">
+              <p class="pg-section-sub" id="pg-sync-desc">
+                Synchronisation activée par défaut sur la suite DFWApps (BroadcastChannel, iframe Hub et relai App Switcher).
+              </p>
+              <div class="pg-row pg-row--between">
+                <label class="pg-row" style="cursor:pointer;">
+                  <input type="checkbox" class="dfws-toggle" id="pg-sync-toggle" checked>
+                  <span class="pg-label">Synchro active</span>
+                </label>
+                <div class="pg-row">
+                  <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" id="pg-sync-now">↻ Synchroniser</button>
+                  <a class="dfws-btn dfws-btn--ghost dfws-btn--sm" href="../index.html" target="_blank" rel="noopener noreferrer">Tester 2e onglet</a>
+                </div>
               </div>
             </div>
           </article>
@@ -759,6 +963,53 @@
               </div>
             </div>
           </article>
+          <!-- Demo 4: DFWCode Studio Preview -->
+          <article class="dfws-card">
+            <div class="dfws-card-header">
+              <div>
+                <span class="dfws-card-eyebrow">DFWCode · QR &amp; Barcode Studio</span>
+                <h3 class="dfws-card-title">Aperçu Vectoriel Dynamique</h3>
+              </div>
+              <span class="dfws-badge dfws-badge--success">dfwcode.dualsfwshield.be</span>
+            </div>
+            <div class="dfws-card-body pg-stack">
+              <div class="pg-qr-stage">
+                <div class="pg-qr-box" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="100%" height="100%" fill="currentColor">
+                    <rect x="4" y="4" width="20" height="20" rx="5"/>
+                    <rect x="9" y="9" width="10" height="10" rx="2" fill="var(--dfws-surface)"/>
+                    <rect x="40" y="4" width="20" height="20" rx="5"/>
+                    <rect x="45" y="9" width="10" height="10" rx="2" fill="var(--dfws-surface)"/>
+                    <rect x="4" y="40" width="20" height="20" rx="5"/>
+                    <rect x="9" y="45" width="10" height="10" rx="2" fill="var(--dfws-surface)"/>
+                    <rect x="30" y="30" width="12" height="12" rx="3"/>
+                    <rect x="46" y="34" width="14" height="14" rx="4"/>
+                    <rect x="30" y="48" width="12" height="12" rx="3"/>
+                    <rect x="48" y="52" width="8" height="8" rx="2"/>
+                  </svg>
+                </div>
+                <div class="pg-stack" style="gap:4px;">
+                  <strong>dfwcode.dualsfwshield.be</strong>
+                  <span class="pg-section-sub">Modules SVG adaptatifs colorés via <code>--dfws-accent</code> et export PNG/SVG haute précision.</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Demo 5: Switcher Glyph & Icon Gallery -->
+          <article class="dfws-card" style="grid-column: 1 / -1;">
+            <div class="dfws-card-header">
+              <div>
+                <span class="dfws-card-eyebrow">Identité Universelle · 18 Applications</span>
+                <h3 class="dfws-card-title">Glyphe Switcher &amp; Galerie Icônes 2.5D</h3>
+              </div>
+              <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" id="pg-gallery-mode-btn" aria-pressed="false">Mode : Couleur 2.5D</button>
+            </div>
+            <div class="dfws-card-body pg-stack">
+              <div class="pg-glyph-sizes" id="pg-glyph-sizes"></div>
+              <div class="pg-icon-gallery" id="pg-icon-gallery"></div>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -786,8 +1037,16 @@
             </div>
 
             <div>
-              <h3 class="pg-label" style="margin:0 0 var(--dfws-space-xs) 0;">Tokens Géométrie, Grille &amp; Liquid Glass</h3>
+              <h3 class="pg-label" style="margin:0 0 var(--dfws-space-xs) 0;">Tokens Géométrie, Grille &amp; Liquid Glass (cliquez pour copier)</h3>
               <div class="pg-kv-list" id="pg-metric-tokens"></div>
+            </div>
+
+            <div>
+              <div class="pg-row pg-row--between" style="margin-bottom:var(--dfws-space-xs);">
+                <h3 class="pg-label" style="margin:0;">Moteur Liquid Glass &amp; Export <code>.dfwstheme</code></h3>
+                <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" id="pg-copy-theme-json">Copier JSON</button>
+              </div>
+              <pre class="pg-json-pre" id="pg-theme-json-preview"></pre>
             </div>
           </div>
         </article>
@@ -1023,7 +1282,7 @@
           .map((token) => {
             const val = cs.getPropertyValue(token).trim() || '—';
             return `
-              <div class="pg-swatch">
+              <div class="pg-swatch pg-swatch--copy" data-copy-token="var(${token})" title="Cliquer pour copier var(${token})">
                 <span class="pg-swatch-chip" style="background:var(${token});"></span>
                 <div class="pg-swatch-meta">
                   <span class="pg-swatch-name">${token}</span>
@@ -1052,14 +1311,134 @@
 
       const metricList = document.getElementById('pg-metric-tokens');
       if (metricList) {
-        metricList.innerHTML = metricVars
-          .map((token) => {
+        const lgSvgActive = Boolean(document.getElementById('dfws-liquid-glass-svg'));
+        const refractSupport = DFWSEngine.supportsLiquidGlassRefraction();
+        metricList.innerHTML = [
+          `<div class="pg-kv"><span>SVG #dfws-liquid-glass-svg</span><strong>${lgSvgActive ? 'Injecté' : 'Absent'}</strong></div>`,
+          `<div class="pg-kv"><span>Réfraction backdrop-filter</span><strong>${refractSupport ? 'Supportée' : 'Fallback GPU'}</strong></div>`,
+          ...metricVars.map((token) => {
             const val = cs.getPropertyValue(token).trim() || '—';
-            return `<div class="pg-kv"><span>${token}</span><strong>${val}</strong></div>`;
+            return `<div class="pg-kv pg-kv--copy" data-copy-token="var(${token})" title="Cliquer pour copier var(${token})"><span>${token}</span><strong>${val}</strong></div>`;
           })
-          .join('');
+        ].join('');
+      }
+
+      const jsonPre = document.getElementById('pg-theme-json-preview');
+      if (jsonPre) {
+        jsonPre.textContent = DFWSEngine.exportThemeJSON();
       }
     }
+
+    document.getElementById('dfws-main')?.addEventListener('click', async (e) => {
+      const target = e.target.closest('[data-copy-token]');
+      if (!target) return;
+      const val = target.getAttribute('data-copy-token') || '';
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        DFWSShell.toast(`Copié : ${val}`, { type: 'success', duration: 1600 });
+      } catch {
+        DFWSShell.toast(val, { type: 'info', duration: 2000 });
+      }
+    });
+
+    document.getElementById('pg-copy-theme-json')?.addEventListener('click', async () => {
+      const res = await DFWSEngine.copyThemeToClipboard();
+      DFWSShell.toast(res.message, { type: res.success ? 'success' : 'danger' });
+    });
+
+    // Sliding Pill Lab bindings
+    document.querySelectorAll('#pg-lab-segmented .dfws-segmented-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pg-lab-segmented .dfws-segmented-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        const st = document.getElementById('pg-lab-pill-status');
+        if (st) st.textContent = `Vue : ${btn.dataset.lab || btn.textContent.trim()}`;
+      });
+    });
+
+    document.querySelectorAll('#pg-lab-pillbar .pg-pillbar-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pg-lab-pillbar .pg-pillbar-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        const st = document.getElementById('pg-lab-pill-status');
+        if (st) st.textContent = `Période : ${btn.dataset.filter || btn.textContent.trim()}`;
+      });
+    });
+
+    // Cross-App Sync Diagnostic bindings
+    function refreshSyncDiagnostic() {
+      const st = DFWSEngine.getCrossAppSyncStatus();
+      const badge = document.getElementById('pg-sync-badge');
+      const toggle = document.getElementById('pg-sync-toggle');
+      const desc = document.getElementById('pg-sync-desc');
+      if (toggle) toggle.checked = st.enabled;
+      if (badge) {
+        badge.className = `dfws-badge dfws-badge--dot ${st.enabled && st.mode === 'hub' ? 'dfws-badge--success' : st.enabled ? 'dfws-badge--accent' : ''}`;
+        badge.textContent = !st.enabled
+          ? 'Désactivée'
+          : st.mode === 'hub'
+            ? (st.partitioned ? 'Hub + Relai' : 'Hub Connecté')
+            : st.mode;
+      }
+      if (desc && st.lastSyncAt) {
+        desc.textContent = `Mode : ${st.mode} · Dernière synchro à ${new Date(st.lastSyncAt).toLocaleTimeString('fr-FR')}`;
+      }
+    }
+
+    document.getElementById('pg-sync-toggle')?.addEventListener('change', (e) => {
+      DFWSEngine.setCrossAppSync(e.target.checked);
+      refreshSyncDiagnostic();
+    });
+
+    document.getElementById('pg-sync-now')?.addEventListener('click', async () => {
+      const res = await DFWSEngine.syncNow();
+      DFWSShell.toast(res.message, { type: res.success ? 'success' : 'info' });
+      refreshSyncDiagnostic();
+    });
+
+    document.addEventListener('dfws:syncstatus', refreshSyncDiagnostic);
+    refreshSyncDiagnostic();
+
+    // Switcher Glyph & Icon Gallery
+    const glyphWrap = document.getElementById('pg-glyph-sizes');
+    if (glyphWrap) {
+      glyphWrap.innerHTML = [16, 24, 40].map((sz) => {
+        const svgScaled = DFWSShell.SWITCHER_ICON_SVG.replace('width="18" height="18"', `width="${sz}" height="${sz}"`);
+        return `<span class="pg-glyph-sample">${svgScaled}<span>${sz}px</span></span>`;
+      }).join('');
+    }
+
+    let _pgGalleryApps = [];
+    let _pgGalleryMode = 'color';
+
+    function renderIconGallery() {
+      const gallery = document.getElementById('pg-icon-gallery');
+      if (!gallery || !Array.isArray(_pgGalleryApps)) return;
+      gallery.innerHTML = _pgGalleryApps.map((app) => {
+        const target = (_pgGalleryMode === 'mono' && app.monochromeIconUrl) ? app.monochromeIconUrl : (app.iconUrl || '');
+        const file = target ? target.split('/').pop() : '';
+        const localSrc = target ? (_pgGalleryMode === 'mono' && app.monochromeIconUrl ? `./icons/monochrome/${file}` : `./icons/${file}`) : '';
+        return `
+          <a class="pg-icon-tile" href="${app.url}" target="_blank" rel="noopener noreferrer" title="${app.name}">
+            ${localSrc ? `<img src="${localSrc}" onerror="this.src='${target}'" alt="">` : `<span>${app.icon || '◆'}</span>`}
+            <span>${app.name}</span>
+          </a>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('pg-gallery-mode-btn')?.addEventListener('click', (e) => {
+      _pgGalleryMode = _pgGalleryMode === 'color' ? 'mono' : 'color';
+      e.currentTarget.setAttribute('aria-pressed', _pgGalleryMode === 'mono' ? 'true' : 'false');
+      e.currentTarget.textContent = _pgGalleryMode === 'mono' ? 'Mode : Monochrome' : 'Mode : Couleur 2.5D';
+      renderIconGallery();
+    });
+
+    DFWSShell.loadAppsRegistry('./apps-registry.json').then((apps) => {
+      _pgGalleryApps = apps || [];
+      renderIconGallery();
+    });
 
     // Quick style / quality / preset bindings
     document.querySelectorAll('#pg-quick-styles [data-style]').forEach((btn) => {
@@ -1097,6 +1476,9 @@
     });
     document.getElementById('pg-btn-toast-info')?.addEventListener('click', () => {
       DFWSShell.toast('Notification informative DFWS-Core.', { type: 'info' });
+    });
+    document.getElementById('pg-btn-toast-warn')?.addEventListener('click', () => {
+      DFWSShell.toast('Avertissement : vérifiez vos paramètres.', { type: 'warning' });
     });
     document.getElementById('pg-btn-toast-danger')?.addEventListener('click', () => {
       DFWSShell.toast('Alerte critique simulée.', { type: 'danger' });

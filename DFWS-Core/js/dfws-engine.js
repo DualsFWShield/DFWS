@@ -697,6 +697,25 @@ function _decodeBase64Utf8(b64) {
     return decodeURIComponent(escape(binary));
 }
 
+function _encodeBase64UrlUtf8(str) {
+    let binary = '';
+    if (typeof TextEncoder === 'function') {
+        const bytes = new TextEncoder().encode(str);
+        for (let i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+    } else {
+        binary = unescape(encodeURIComponent(str));
+    }
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function _decodeBase64UrlUtf8(token) {
+    let b64 = String(token || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    return _decodeBase64Utf8(b64);
+}
+
 // ============================================================================
 // Embedded Dynamic Liquid Glass Engine
 // Adapted from nikdelvin/liquid-glass (MIT License) & rustdex/js/liquid-glass.js
@@ -756,15 +775,6 @@ const LG_TARGETS_FULL = [
         blur: 3,
         saturate: 1.68,
         brightness: 1.05
-    },
-    {
-        selector: '.dfws-nav-pill:not(.is-hidden), .dfws-sliding-pill:not(.is-hidden), [data-dfws-glass="pill"]',
-        depth: 7,
-        strength: 34,
-        chromaticAberration: 2,
-        blur: 1.4,
-        saturate: 1.65,
-        brightness: 1.08
     },
     {
         selector: '.dfws-toast, [data-dfws-glass="toast"]',
@@ -1814,12 +1824,17 @@ function _bindMediaWatchers() {
 }
 
 // ============================================================================
-// Opt-In Cross-App Theme Sync (`ui.dualsfwshield.be/DFWS-Core/sync-hub.html`)
+// Cross-App Theme Sync (`ui.dualsfwshield.be/DFWS-Core/sync-hub.html`)
 // ============================================================================
 
+const SYNC_INSTANCE_ID = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+    ? crypto.randomUUID()
+    : `inst_${Math.random().toString(36).slice(2)}_${Date.now().toString(36)}`;
+
 const _syncState = {
-    enabled: false,
+    enabled: true,
     connected: false,
+    partitioned: false,
     mode: 'off', // 'off' | 'connecting' | 'hub' | 'local-channel' | 'offline'
     hubUrl: DEFAULT_SYNC_HUB_URL,
     lastSyncAt: 0
@@ -1829,6 +1844,7 @@ let _syncHubOrigin = '';
 let _syncIframe = null;
 let _syncBc = null;
 let _syncMessageBound = false;
+let _syncLifecycleBound = false;
 let _syncReadyTimer = 0;
 let _syncReqCounter = 0;
 const _syncPending = new Map();
@@ -1841,11 +1857,11 @@ function _emitSyncStatus() {
 }
 
 function _readSyncEnabledPref() {
-    if (typeof localStorage === 'undefined') return false;
+    if (typeof localStorage === 'undefined') return true;
     try {
-        return localStorage.getItem(_syncPrefKey()) === '1';
+        return localStorage.getItem(_syncPrefKey()) !== '0';
     } catch {
-        return false;
+        return true;
     }
 }
 
@@ -1860,6 +1876,7 @@ function _writeSyncEnabledPref(enabled) {
 
 function _applyRemotePayload(payload) {
     if (!payload || typeof payload !== 'object') return false;
+    if (payload.sourceInstance && payload.sourceInstance === SYNC_INSTANCE_ID) return false;
     const remoteTs = Number(payload.updatedAt) || 0;
     const localTs = _getLocalUpdatedAt();
     if (remoteTs && localTs && remoteTs <= localTs) return false;
@@ -1917,7 +1934,8 @@ function _pushOverridesToSync(overrides, updatedAt) {
     const payload = {
         overrides: _sanitizeOverrides(overrides || {}),
         updatedAt: Number(updatedAt) || Date.now(),
-        sourceApp: _defaults.appId
+        sourceApp: _defaults.appId,
+        sourceInstance: SYNC_INSTANCE_ID
     };
     if (_syncBc) {
         try {
@@ -1938,11 +1956,27 @@ async function _reconcileWithSyncHub() {
         return { success: false, message: 'Synchronisation désactivée.', status: { ..._syncState } };
     }
     if (!_syncState.connected || _syncState.mode !== 'hub') {
+        if (_syncState.mode !== 'connecting') {
+            _connectSyncHub();
+        }
+        await new Promise((resolve) => {
+            const start = Date.now();
+            const tick = () => {
+                if ((_syncState.connected && _syncState.mode === 'hub') || Date.now() - start >= 1200) {
+                    resolve();
+                    return;
+                }
+                setTimeout(tick, 60);
+            };
+            tick();
+        });
+    }
+    if (!_syncState.connected || _syncState.mode !== 'hub') {
         return {
             success: false,
             message: _syncState.mode === 'local-channel'
-                ? 'Hub distant hors-ligne ; canal local actif.'
-                : 'Hub de synchronisation indisponible (hors-ligne ou bloqué).',
+                ? 'Hub distant hors-ligne ; canal local + relai App Switcher actifs.'
+                : 'Hub de synchronisation indisponible (relai App Switcher actif).',
             status: { ..._syncState }
         };
     }
@@ -1950,6 +1984,10 @@ async function _reconcileWithSyncHub() {
     const res = await _postToSyncHub({ type: 'get' }, true);
     if (!res) {
         return { success: false, message: 'Délai dépassé lors de la synchronisation.', status: { ..._syncState } };
+    }
+
+    if (typeof res.partitioned === 'boolean') {
+        _syncState.partitioned = res.partitioned;
     }
 
     const remotePayload = res.payload;
@@ -1967,7 +2005,12 @@ async function _reconcileWithSyncHub() {
         _writeLocalMeta(ts);
         await _postToSyncHub({
             type: 'set',
-            payload: { overrides: _overrides, updatedAt: ts, sourceApp: _defaults.appId }
+            payload: {
+                overrides: _overrides,
+                updatedAt: ts,
+                sourceApp: _defaults.appId,
+                sourceInstance: SYNC_INSTANCE_ID
+            }
         }, true);
         _syncState.lastSyncAt = Date.now();
         _emitSyncStatus();
@@ -1983,6 +2026,10 @@ function _onSyncWindowMessage(event) {
     if (!_syncState.enabled || event.origin !== _syncHubOrigin) return;
     const data = event.data;
     if (!data || typeof data !== 'object' || data.channel !== SYNC_CHANNEL) return;
+
+    if (typeof data.partitioned === 'boolean') {
+        _syncState.partitioned = data.partitioned;
+    }
 
     if (data.type === 'ready') {
         clearTimeout(_syncReadyTimer);
@@ -2001,11 +2048,39 @@ function _onSyncWindowMessage(event) {
     }
 
     if (data.type === 'remote-update' && data.payload) {
-        if (data.payload.sourceApp && data.payload.sourceApp === _defaults.appId) return;
+        if (data.payload.sourceInstance && data.payload.sourceInstance === SYNC_INSTANCE_ID) return;
         _applyRemotePayload(data.payload);
     } else if (data.type === 'remote-clear') {
         _applyRemotePayload({ overrides: {}, updatedAt: Date.now() });
     }
+}
+
+function _bindSyncLifecycle() {
+    if (_syncLifecycleBound || typeof window === 'undefined' || typeof document === 'undefined') return;
+    _syncLifecycleBound = true;
+
+    const handleReturn = () => {
+        if (!_syncState.enabled) return;
+        if (document.visibilityState === 'visible') {
+            _reconcileWithSyncHub();
+        }
+    };
+
+    document.addEventListener('visibilitychange', handleReturn);
+    window.addEventListener('focus', () => {
+        if (_syncState.enabled) _reconcileWithSyncHub();
+    });
+
+    window.addEventListener('storage', (ev) => {
+        if (!_syncState.enabled) return;
+        if (ev.key === _storageKey(_defaults.appId)) {
+            const stored = _readStorage(_storageKey(_defaults.appId));
+            _overrides = _sanitizeOverrides(stored || {});
+            _applyStateToDOM({ notify: true });
+            _syncState.lastSyncAt = Date.now();
+            _emitSyncStatus();
+        }
+    });
 }
 
 function _connectSyncHub() {
@@ -2015,6 +2090,7 @@ function _connectSyncHub() {
     _syncState.connected = false;
     _syncState.mode = 'connecting';
     _emitSyncStatus();
+    _bindSyncLifecycle();
 
     if (typeof BroadcastChannel === 'function' && !_syncBc) {
         try {
@@ -2022,7 +2098,7 @@ function _connectSyncHub() {
             _syncBc.onmessage = (ev) => {
                 if (!_syncState.enabled || !ev?.data) return;
                 if (ev.data.type === 'remote-update' && ev.data.payload) {
-                    if (ev.data.payload.sourceApp === _defaults.appId) return;
+                    if (ev.data.payload.sourceInstance && ev.data.payload.sourceInstance === SYNC_INSTANCE_ID) return;
                     _applyRemotePayload(ev.data.payload);
                 }
             };
@@ -2052,11 +2128,12 @@ function _connectSyncHub() {
                 _emitSyncStatus();
             }
         }, 3000);
-        _postToSyncHub({ type: 'get' }, true).then((res) => {
+        _postToSyncHub({ type: 'ping' }, true).then((res) => {
             if (res) {
                 clearTimeout(_syncReadyTimer);
                 _syncState.connected = true;
                 _syncState.mode = 'hub';
+                if (typeof res.partitioned === 'boolean') _syncState.partitioned = res.partitioned;
                 _emitSyncStatus();
                 _reconcileWithSyncHub();
             }
@@ -2073,6 +2150,21 @@ function _connectSyncHub() {
         iframe.tabIndex = -1;
         iframe.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none;';
         _syncIframe = iframe;
+
+        iframe.addEventListener('load', () => {
+            if (!_syncState.enabled || _syncState.connected) return;
+            _postToSyncHub({ type: 'ping' }, true).then((res) => {
+                if (res && !_syncState.connected) {
+                    clearTimeout(_syncReadyTimer);
+                    _syncState.connected = true;
+                    _syncState.mode = 'hub';
+                    if (typeof res.partitioned === 'boolean') _syncState.partitioned = res.partitioned;
+                    _emitSyncStatus();
+                    _reconcileWithSyncHub();
+                }
+            });
+        });
+
         document.body.appendChild(iframe);
 
         clearTimeout(_syncReadyTimer);
@@ -2095,6 +2187,7 @@ function _disconnectSyncHub() {
     clearTimeout(_syncReadyTimer);
     _syncState.enabled = false;
     _syncState.connected = false;
+    _syncState.partitioned = false;
     _syncState.mode = 'off';
     if (_syncIframe) {
         _syncIframe.remove();
@@ -2357,6 +2450,9 @@ export const DFWSEngine = {
         const resolvedGlass = config.defaultGlassQuality || htmlGlassQuality || 'full';
         _defaults.glassQuality = DFWS_GLASS_QUALITIES[resolvedGlass] ? resolvedGlass : 'full';
 
+        // Consume optional ?dfws_sync=<base64url> relay token from App Switcher
+        this.applySyncTokenFromUrl({ applyDom: false });
+
         // Load app-scoped overrides, falling back to optional shared key if empty
         const appStored = _readStorage(_storageKey(_defaults.appId));
         const sharedStored = appStored ? null : _readStorage(SHARED_STORAGE_KEY);
@@ -2370,11 +2466,111 @@ export const DFWSEngine = {
 
         const resolvedState = _applyStateToDOM({ notify: true });
 
-        if (_readSyncEnabledPref() || config.crossAppSync === true) {
+        const syncWanted = config.crossAppSync === false ? false : _readSyncEnabledPref();
+        if (syncWanted) {
             _connectSyncHub();
+        } else {
+            _syncState.enabled = false;
+            _syncState.mode = 'off';
+            _emitSyncStatus();
         }
 
         return resolvedState;
+    },
+
+    /**
+     * Encode current overrides + timestamp into a compact base64url token for App Switcher URL relay.
+     * Returns null if cross-app sync is disabled.
+     * @returns {string|null}
+     */
+    encodeSyncToken() {
+        _ensureInitialized();
+        if (!_syncState.enabled) return null;
+        try {
+            const payload = {
+                o: _sanitizeOverrides(_overrides),
+                t: _getLocalUpdatedAt() || Date.now()
+            };
+            return _encodeBase64UrlUtf8(JSON.stringify(payload));
+        } catch {
+            return null;
+        }
+    },
+
+    /**
+     * Decode and apply a base64url sync token directly (e.g., from Android deep-links).
+     * @param {string} token
+     * @param {{ applyDom?: boolean }} [opts]
+     * @returns {boolean}
+     */
+    applySyncToken(token, { applyDom = true } = {}) {
+        if (!token || typeof token !== 'string') return false;
+        try {
+            if (!_readSyncEnabledPref()) return false;
+            const parsed = JSON.parse(_decodeBase64UrlUtf8(token.trim()));
+            if (!parsed || typeof parsed !== 'object') return false;
+            const remoteTs = Number(parsed.t) || 0;
+            const localTs = _getLocalUpdatedAt();
+            if (localTs && remoteTs && remoteTs <= localTs) return false;
+
+            const nextOverrides = _sanitizeOverrides(parsed.o || {});
+            _isApplyingRemoteSync = true;
+            try {
+                _overrides = nextOverrides;
+                _writeStorage(_overrides, { updatedAt: remoteTs || Date.now(), fromSync: true });
+                _syncState.lastSyncAt = Date.now();
+                if (applyDom && _initialized) {
+                    _applyStateToDOM({ notify: true });
+                }
+            } finally {
+                _isApplyingRemoteSync = false;
+            }
+            return true;
+        } catch {
+            return false;
+        }
+    },
+
+    /**
+     * Read and apply `?dfws_sync=<token>` from the current URL, then clean the query parameter.
+     * @param {{ applyDom?: boolean }} [opts]
+     * @returns {boolean}
+     */
+    applySyncTokenFromUrl({ applyDom = true } = {}) {
+        if (typeof window === 'undefined' || !window.location?.search?.includes('dfws_sync=')) {
+            return false;
+        }
+        try {
+            const url = new URL(window.location.href);
+            const token = url.searchParams.get('dfws_sync');
+            if (!token) return false;
+            url.searchParams.delete('dfws_sync');
+            window.history?.replaceState?.(null, '', url.pathname + (url.search || '') + (url.hash || ''));
+
+            if (!_readSyncEnabledPref()) return false;
+
+            const parsed = JSON.parse(_decodeBase64UrlUtf8(token));
+            if (!parsed || typeof parsed !== 'object') return false;
+            const remoteTs = Number(parsed.t) || 0;
+            const localTs = _getLocalUpdatedAt();
+            if (localTs && remoteTs && remoteTs <= localTs) return false;
+
+            const nextOverrides = _sanitizeOverrides(parsed.o || {});
+            _isApplyingRemoteSync = true;
+            try {
+                _overrides = nextOverrides;
+                _writeStorage(_overrides, { updatedAt: remoteTs || Date.now(), fromSync: true });
+                _syncState.lastSyncAt = Date.now();
+                if (applyDom && _initialized) {
+                    _applyStateToDOM({ notify: true });
+                }
+            } finally {
+                _isApplyingRemoteSync = false;
+            }
+            return true;
+        } catch {
+            return false;
+        }
     },
 
     /**
@@ -3073,16 +3269,20 @@ export const DFWSEngine = {
             if (syncToggle) syncToggle.checked = st.enabled;
             if (syncNowBtn) syncNowBtn.style.display = st.enabled ? '' : 'none';
             if (syncStatusEl) {
+                const timeNote = st.lastSyncAt
+                    ? ` · Dernière synchro ${new Date(st.lastSyncAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+                    : '';
                 if (!st.enabled) {
                     syncStatusEl.textContent = label('sync_desc_off');
                 } else if (st.mode === 'hub') {
-                    syncStatusEl.textContent = 'Connectée au hub ui.dualsfwshield.be (synchronisation active).';
+                    const partNote = st.partitioned ? ' (relai App Switcher actif pour domaines tiers)' : '';
+                    syncStatusEl.textContent = `Connectée au hub ui.dualsfwshield.be${partNote}${timeNote}`;
                 } else if (st.mode === 'connecting') {
                     syncStatusEl.textContent = 'Connexion au hub ui.dualsfwshield.be…';
                 } else if (st.mode === 'local-channel') {
-                    syncStatusEl.textContent = 'Canal local actif (hub distant hors-ligne ou bloqué).';
+                    syncStatusEl.textContent = `Canal local + relai App Switcher actifs${timeNote}`;
                 } else {
-                    syncStatusEl.textContent = 'Mode hors-ligne (synchronisation en attente de réseau).';
+                    syncStatusEl.textContent = 'Relai App Switcher actif (hub distant hors-ligne).';
                 }
             }
         };

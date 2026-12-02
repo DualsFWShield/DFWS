@@ -26,10 +26,18 @@
     box-shadow: var(--dfws-shadow-md);
 }
 
-:root[data-dfws-style="standard"] .dfws-nav-pill {
+:root[data-dfws-style="standard"] .dfws-nav-pill,
+:root[data-dfws-style="standard"] .dfws-sliding-pill {
     background: var(--dfws-accent-soft);
     border: 1px solid color-mix(in srgb, var(--dfws-accent) 32%, transparent);
     border-radius: var(--dfws-radius-pill);
+}
+
+:root[data-dfws-style="standard"] .dfws-segmented .dfws-sliding-pill {
+    background: var(--dfws-accent);
+    border: none;
+    border-radius: calc(var(--dfws-radius-md) - 3px);
+    box-shadow: var(--dfws-shadow-sm);
 }
 
 :root[data-dfws-style="standard"] .dfws-nav-item {
@@ -193,8 +201,16 @@
     color: var(--dfws-text-secondary);
 }
 
-:root[data-dfws-style="standard"] .dfws-segmented-btn.is-active {
+:root[data-dfws-style="standard"] .dfws-segmented:not(.has-sliding-pill) .dfws-segmented-btn.is-active {
     background: var(--dfws-accent);
+    color: var(--dfws-accent-contrast);
+}
+
+:root[data-dfws-style="standard"] .dfws-segmented.has-sliding-pill .dfws-segmented-btn.is-active,
+:root[data-dfws-style="standard"] .dfws-segmented.has-sliding-pill .dfws-segmented-btn.is-pill-hover {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
     color: var(--dfws-accent-contrast);
 }
 

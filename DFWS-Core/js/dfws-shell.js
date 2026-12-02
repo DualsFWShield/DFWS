@@ -10,6 +10,28 @@ const LONG_PRESS_MS = 450;
 
 const FALLBACK_APPS_REGISTRY = [
   {
+    id: 'dfwstore',
+    name: 'DFWApps Store',
+    tagline: 'Install, update & launch Android APKs and Web PWAs across the DFWApps suite',
+    url: 'https://ui.dualsfwshield.be/store/',
+    repo: 'DualsFWShield/DFWS',
+    category: 'system',
+    flagship: false,
+    icon: '🛍️',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/dfwstore.svg',
+    monochromeIconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwstore.svg',
+    accent: '#10B981',
+    defaultStyle: 'liquid-glass',
+    integration: 'dfws-core',
+    platforms: ['web', 'android'],
+    packageId: 'be.dualsfwshield.dfwstore',
+    androidScheme: 'dfws-dfwstore',
+    hasAndroidRelease: true,
+    showInLauncher: true,
+    showInStore: true,
+    status: 'live'
+  },
+  {
     id: 'dualsfwshield-hub',
     name: 'DualsFWShield Hub',
     tagline: 'Interactive portfolio hub, accessible desktop launcher & DFWApps downloads center',
@@ -23,7 +45,11 @@ const FALLBACK_APPS_REGISTRY = [
     defaultStyle: 'neon',
     integration: 'independent',
     platforms: ['web'],
+    packageId: null,
+    androidScheme: null,
     hasAndroidRelease: false,
+    showInLauncher: true,
+    showInStore: true,
     status: 'live'
   },
   {
@@ -40,7 +66,12 @@ const FALLBACK_APPS_REGISTRY = [
     defaultStyle: 'liquid-glass',
     integration: 'independent',
     platforms: ['web', 'android'],
+    packageId: 'be.beerdex.app.online',
+    packageIds: ['be.beerdex.app.online', 'be.beerdex.app.offline', 'co.median.android.yeenpjz'],
+    androidScheme: null,
     hasAndroidRelease: true,
+    showInLauncher: true,
+    showInStore: true,
     status: 'live'
   },
   {
@@ -48,7 +79,7 @@ const FALLBACK_APPS_REGISTRY = [
     name: 'ADExploit',
     tagline: 'Hourly auditorium schedule grid & mobile field checklist',
     url: 'https://adexploit.dualsfwshield.be',
-    repo: 'DualsFWShield/DFWAde',
+    repo: 'DualsFWShield/ADExploit',
     category: 'productivity',
     flagship: true,
     icon: '📅',
@@ -57,14 +88,18 @@ const FALLBACK_APPS_REGISTRY = [
     defaultStyle: 'standard',
     integration: 'independent',
     platforms: ['web'],
+    packageId: null,
+    androidScheme: null,
     hasAndroidRelease: false,
+    showInLauncher: false,
+    showInStore: false,
     status: 'live'
   },
   {
     id: 'dfwmeteo',
     name: 'DFWMeteo',
     tagline: 'Twelve numerical weather models resolved into one forecast',
-    url: 'https://dualsfwshield.github.io/DFWMeteo/',
+    url: 'https://dfwmeteo.dualsfwshield.be',
     repo: 'DualsFWShield/DFWMeteo',
     category: 'utility',
     flagship: false,
@@ -75,7 +110,8 @@ const FALLBACK_APPS_REGISTRY = [
     integration: 'independent',
     platforms: ['web'],
     hasAndroidRelease: false,
-    status: 'live'
+    status: 'live',
+    monochromeIconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwmeteo.svg'
   },
   {
     id: 'dfwatch',
@@ -92,13 +128,14 @@ const FALLBACK_APPS_REGISTRY = [
     integration: 'dfws-core',
     platforms: ['web', 'android'],
     hasAndroidRelease: true,
-    status: 'live'
+    status: 'live',
+    monochromeIconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwatch.svg'
   },
   {
     id: 'dfwol',
     name: 'DFWol',
     tagline: 'Modernized study workspace, Bible reader & media tools',
-    url: 'https://dualsfwshield.github.io/DFWol/',
+    url: 'https://dfwol.dualsfwshield.be',
     repo: 'DualsFWShield/DFWol',
     category: 'productivity',
     flagship: false,
@@ -109,7 +146,8 @@ const FALLBACK_APPS_REGISTRY = [
     integration: 'dfws-core',
     platforms: ['web', 'android'],
     hasAndroidRelease: true,
-    status: 'live'
+    status: 'live',
+    monochromeIconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwol.svg'
   },
   {
     id: 'dfwshare',
@@ -183,8 +221,8 @@ const FALLBACK_APPS_REGISTRY = [
     id: 'dfwcode',
     name: 'DFWCode',
     tagline: 'Custom vector QR code studio, SVG branding & batch encoding engine',
-    url: 'https://dualsfwshield.github.io/DFWCode/',
-    repo: 'DualsFWShield/DFWCode',
+    url: 'https://dfwcode.dualsfwshield.be',
+    repo: 'DualsFWShield/DFWCode-web',
     category: 'utility',
     flagship: false,
     icon: '📱',
@@ -193,8 +231,11 @@ const FALLBACK_APPS_REGISTRY = [
     defaultStyle: 'standard',
     integration: 'dfws-core',
     platforms: ['web', 'android'],
+    packageId: 'be.dualsfwshield.dfwcode',
+    androidScheme: 'dfws-dfwcode',
     hasAndroidRelease: true,
-    status: 'live'
+    status: 'live',
+    monochromeIconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwcode.svg'
   },
   {
     id: 'dfwblur',
@@ -467,6 +508,10 @@ function _isItemActive(el, opts) {
     const attrVal = el.getAttribute(opts.activeAttr);
     if (attrVal === 'true' || attrVal === 'page') return true;
   }
+  for (const attr of ['aria-current', 'aria-selected', 'aria-pressed']) {
+    const v = el.getAttribute(attr);
+    if (v === 'true' || v === 'page') return true;
+  }
   return opts.activeClasses.some((cls) => el.classList.contains(cls));
 }
 
@@ -541,10 +586,11 @@ function _applyPillGeometry(ctrl, left, top, width, height, immediate, targetEl)
     }, 360);
   }
 
-  pill.style.top = `${Math.round(top)}px`;
+  pill.style.top = '0px';
+  pill.style.left = '0px';
   pill.style.height = `${Math.round(height)}px`;
   pill.style.width = `${Math.round(width)}px`;
-  pill.style.transform = `translate3d(${Math.round(left)}px, 0, 0)`;
+  pill.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
   pill.classList.remove('is-hidden');
 
   if (noAnim) {
@@ -781,7 +827,12 @@ function _attachContainerPill(container, options = {}) {
     if (!drag || event.pointerId !== drag.pointerId || !ctrl.container || !ctrl.pill) return;
 
     const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
     if (!drag.isDragging) {
+      if (Math.abs(dy) > Math.abs(dx) * 1.4 && Math.abs(dy) > DRAG_THRESHOLD_PX) {
+        ctrl.drag = null;
+        return;
+      }
       if (Math.abs(dx) <= DRAG_THRESHOLD_PX) return;
 
       drag.isDragging = true;
@@ -815,6 +866,8 @@ function _attachContainerPill(container, options = {}) {
     const estHover = _findClosestItem(drag.items, estCenter);
 
     drag.currentWidth += (estHover.width - drag.currentWidth) * 0.35;
+    drag.currentTop += (estHover.top - drag.currentTop) * 0.35;
+    drag.currentHeight += (estHover.height - drag.currentHeight) * 0.35;
     const maxLeft = Math.max(drag.minLeft, drag.maxRight - drag.currentWidth);
     const clampedLeft = Math.max(drag.minLeft, Math.min(rawLeft, maxLeft));
 
@@ -836,10 +889,11 @@ function _attachContainerPill(container, options = {}) {
       scaleSuffix = ` scale(${scaleX}, ${scaleY})`;
     }
 
-    ctrl.pill.style.top = `${Math.round(drag.currentTop)}px`;
+    ctrl.pill.style.top = '0px';
+    ctrl.pill.style.left = '0px';
     ctrl.pill.style.height = `${Math.round(drag.currentHeight)}px`;
     ctrl.pill.style.width = `${Math.round(drag.currentWidth)}px`;
-    ctrl.pill.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0)${scaleSuffix}`;
+    ctrl.pill.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, ${Math.round(drag.currentTop)}px, 0)${scaleSuffix}`;
     drag.currentLeft = clampedLeft;
   };
 
@@ -1018,6 +1072,18 @@ function _ensureAutoDiscoverObserver() {
   _autoDiscoverObserver = new MutationObserver((mutations) => {
     for (let i = 0; i < mutations.length; i++) {
       const m = mutations[i];
+      if (m.type === 'attributes') {
+        const target = m.target;
+        if (target?.nodeType === 1 && (
+          target.matches?.('.dfws-bottombar, .dfws-segmented, [data-dfws-pill-bar]') ||
+          target.querySelector?.('.dfws-bottombar, .dfws-segmented, [data-dfws-pill-bar]')
+        )) {
+          _scheduleAutoDiscover();
+          _syncAllControllers(true);
+          return;
+        }
+        continue;
+      }
       if (m.type !== 'childList') continue;
       for (let j = 0; j < m.addedNodes.length; j++) {
         const node = m.addedNodes[j];
@@ -1032,7 +1098,12 @@ function _ensureAutoDiscoverObserver() {
       }
     }
   });
-  _autoDiscoverObserver.observe(document.body, { childList: true, subtree: true });
+  _autoDiscoverObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['hidden', 'class', 'style']
+  });
 }
 
 function _initNavPill(nav) {
@@ -1064,14 +1135,84 @@ function _syncNavPill(immediate = false, overrideItem = null) {
 /* --------------------------------------------------------------------------
    App Switcher Rendering
    -------------------------------------------------------------------------- */
+function _getSyncRelayToken() {
+  try {
+    const eng = typeof window !== 'undefined' ? window.DFWSEngine : null;
+    if (!eng?.isCrossAppSyncEnabled?.() || typeof eng.encodeSyncToken !== 'function') {
+      return '';
+    }
+    return eng.encodeSyncToken() || '';
+  } catch (_) {
+    return '';
+  }
+}
+
+function _buildSyncRelayUrl(rawUrl, token = _getSyncRelayToken()) {
+  if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) return rawUrl || '#';
+  if (!token) return rawUrl;
+  try {
+    const nextUrl = new URL(rawUrl);
+    nextUrl.searchParams.set('dfws_sync', token);
+    return nextUrl.toString();
+  } catch (_) {
+    return rawUrl;
+  }
+}
+
+function _launchEcosystemApp(app, event) {
+  const token = _getSyncRelayToken();
+  const webUrl = _buildSyncRelayUrl(app?.url || '#', token);
+  const cap = typeof window !== 'undefined' ? window.Capacitor : null;
+  const isNative = Boolean(cap && (cap.isNativePlatform?.() || cap.isNative));
+
+  if (isNative) {
+    const launcher = cap?.Plugins?.DFWSLauncher || cap?.Plugins?.DFWStore;
+    if (launcher && (typeof launcher.openApp === 'function' || typeof launcher.launchApp === 'function')) {
+      event?.preventDefault();
+      const payload = {
+        appId: app.id,
+        packageIds: Array.isArray(app.packageIds) && app.packageIds.length > 0
+          ? app.packageIds
+          : (app.packageId ? [app.packageId] : []),
+        scheme: app.androidScheme || '',
+        syncToken: token || '',
+        url: webUrl
+      };
+      const fn = typeof launcher.openApp === 'function' ? launcher.openApp.bind(launcher) : launcher.launchApp.bind(launcher);
+      Promise.resolve(fn(payload)).catch(() => {
+        window.open(webUrl, '_blank', 'noopener,noreferrer');
+      });
+      DFWSShell.closeAppSwitcher();
+      return true;
+    }
+  }
+
+  const isAndroidBrowser = !isNative && typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent || '');
+  if (isAndroidBrowser && app?.packageId && app?.androidScheme) {
+    event?.preventDefault();
+    const syncPart = token ? `?dfws_sync=${encodeURIComponent(token)}` : '';
+    const intentUrl =
+      `intent://open${syncPart}#Intent;scheme=${app.androidScheme};package=${app.packageId};` +
+      `S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+    DFWSShell.closeAppSwitcher();
+    window.location.href = intentUrl;
+    return true;
+  }
+
+  return false;
+}
+
 function _renderSwitcherGrid(gridEl, apps, filterQuery = '') {
   const currentAppId = _appId || document.documentElement.getAttribute('data-dfws-app') || '';
+  const visibleApps = (Array.isArray(apps) ? apps : []).filter(
+    (app) => app && app.showInLauncher !== false && app.id !== 'adexploit'
+  );
   const query = filterQuery.trim().toLowerCase();
   const filtered = query
-    ? apps.filter((app) =>
+    ? visibleApps.filter((app) =>
         `${app.name} ${app.tagline} ${app.category} ${app.id}`.toLowerCase().includes(query)
       )
-    : apps;
+    : visibleApps;
 
   gridEl.innerHTML = '';
 
@@ -1092,6 +1233,16 @@ function _renderSwitcherGrid(gridEl, apps, filterQuery = '') {
     if (!isCurrent && /^https?:\/\//i.test(app.url || '')) {
       item.target = '_blank';
       item.rel = 'noopener noreferrer';
+      const attachSyncRelay = () => {
+        item.href = _buildSyncRelayUrl(app.url);
+      };
+      attachSyncRelay();
+      item.addEventListener('click', (e) => {
+        attachSyncRelay();
+        _launchEcosystemApp(app, e);
+      });
+      item.addEventListener('auxclick', attachSyncRelay);
+      item.addEventListener('contextmenu', attachSyncRelay);
     }
     if (isCurrent) {
       item.setAttribute('aria-current', 'page');
@@ -1151,10 +1302,10 @@ function _renderSwitcherGrid(gridEl, apps, filterQuery = '') {
 
 export const SWITCHER_ICON_SVG =
   '<svg class="dfws-launcher-glyph" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' +
-  '<rect x="3" y="3" width="7.5" height="7.5" rx="2.4"/>' +
-  '<rect x="3" y="13.5" width="7.5" height="7.5" rx="2.4"/>' +
-  '<rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.4"/>' +
-  '<rect x="14.2" y="3.7" width="6.2" height="6.2" rx="1.8" transform="rotate(45 17.3 6.8)" opacity="0.88"/>' +
+  '<path d="M 11 3.2 C 11 2.85 10.7 2.65 10.35 2.75 L 4.6 4.45 C 3.9 4.66 3.5 5.28 3.5 6.0 V 9.8 C 3.5 10.46 4.04 11 4.7 11 H 9.8 C 10.46 11 11 10.46 11 9.8 Z"/>' +
+  '<path d="M 13 3.2 C 13 2.85 13.3 2.65 13.65 2.75 L 19.4 4.45 C 20.1 4.66 20.5 5.28 20.5 6.0 V 9.8 C 20.5 10.46 19.96 11 19.3 11 H 14.2 C 13.54 11 13 10.46 13 9.8 Z" opacity="0.72"/>' +
+  '<path d="M 3.5 14.2 C 3.5 13.54 4.04 13 4.7 13 H 9.8 C 10.46 13 11 13.54 11 14.2 V 20.2 C 11 20.85 10.32 21.24 9.75 20.92 C 5.85 18.72 3.5 16.45 3.5 14.2 Z" opacity="0.72"/>' +
+  '<path d="M 20.5 14.2 C 20.5 13.54 19.96 13 19.3 13 H 14.2 C 13.54 13 13 13.54 13 14.2 V 20.2 C 13 20.85 13.68 21.24 14.25 20.92 C 18.15 18.72 20.5 16.45 20.5 14.2 Z"/>' +
   '</svg>';
 
 /* --------------------------------------------------------------------------
@@ -1162,6 +1313,23 @@ export const SWITCHER_ICON_SVG =
    -------------------------------------------------------------------------- */
 export const DFWSShell = {
   SWITCHER_ICON_SVG,
+  /**
+   * Replace legacy `⊞` text glyphs inside switcher triggers with the universal Shield Grid SVG.
+   * @param {ParentNode} [root=document]
+   */
+  hydrateSwitcherButtons(root = typeof document !== 'undefined' ? document : null) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    const candidates = root.querySelectorAll('[data-dfws-switcher], [id$="-switcher"], [id$="-switcher-mobile"]');
+    candidates.forEach((btn) => {
+      if (btn.querySelector('.dfws-launcher-glyph')) return;
+      const rawText = btn.textContent || '';
+      if (!rawText.includes('⊞')) return;
+      const cleanLabel = rawText.replace(/⊞/g, '').trim();
+      btn.innerHTML = cleanLabel
+        ? `${SWITCHER_ICON_SVG}<span>${_escapeHtml(cleanLabel)}</span>`
+        : SWITCHER_ICON_SVG;
+    });
+  },
   /**
    * Initialize the DFWS application shell.
    * @param {Object} [config={}]
@@ -1191,6 +1359,7 @@ export const DFWSShell = {
       this.mountBottomBar(config.bottomBar.target, config.bottomBar);
     }
 
+    this.hydrateSwitcherButtons();
     _discoverSlidingPillBars();
     _ensureAutoDiscoverObserver();
 
@@ -1313,7 +1482,12 @@ export const DFWSShell = {
     hintSpan.className = 'dfws-brand-hint';
     hintSpan.setAttribute('aria-hidden', 'true');
     hintSpan.innerHTML =
-      '<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="3.5" r="1.5"/><circle cx="8" cy="3.5" r="1.5"/><circle cx="12.5" cy="3.5" r="1.5"/><circle cx="3.5" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="12.5" cy="8" r="1.5"/><circle cx="3.5" cy="12.5" r="1.5"/><circle cx="8" cy="12.5" r="1.5"/><circle cx="12.5" cy="12.5" r="1.5"/></svg>';
+      '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">' +
+      '<path d="M 11 3.2 C 11 2.85 10.7 2.65 10.35 2.75 L 4.6 4.45 C 3.9 4.66 3.5 5.28 3.5 6.0 V 9.8 C 3.5 10.46 4.04 11 4.7 11 H 9.8 C 10.46 11 11 10.46 11 9.8 Z"/>' +
+      '<path d="M 13 3.2 C 13 2.85 13.3 2.65 13.65 2.75 L 19.4 4.45 C 20.1 4.66 20.5 5.28 20.5 6.0 V 9.8 C 20.5 10.46 19.96 11 19.3 11 H 14.2 C 13.54 11 13 10.46 13 9.8 Z" opacity="0.72"/>' +
+      '<path d="M 3.5 14.2 C 3.5 13.54 4.04 13 4.7 13 H 9.8 C 10.46 13 11 13.54 11 14.2 V 20.2 C 11 20.85 10.32 21.24 9.75 20.92 C 5.85 18.72 3.5 16.45 3.5 14.2 Z" opacity="0.72"/>' +
+      '<path d="M 20.5 14.2 C 20.5 13.54 19.96 13 19.3 13 H 14.2 C 13.54 13 13 13.54 13 14.2 V 20.2 C 13 20.85 13.68 21.24 14.25 20.92 C 18.15 18.72 20.5 16.45 20.5 14.2 Z"/>' +
+      '</svg>';
 
     titleRow.appendChild(titleSpan);
     titleRow.appendChild(hintSpan);
@@ -1629,15 +1803,37 @@ export const DFWSShell = {
       titleWrap.innerHTML =
         '<h2 class="dfws-switcher-title">Écosystème DFW</h2><p class="dfws-switcher-subtitle">Basculer vers une application DualsFWShield</p>';
 
+      const headerActions = document.createElement('div');
+      headerActions.className = 'dfws-switcher-header-actions';
+
+      const storeApp = (apps || FALLBACK_APPS_REGISTRY).find((a) => a.id === 'dfwstore') || FALLBACK_APPS_REGISTRY[0];
+      const currentAppId = _appId || document.documentElement.getAttribute('data-dfws-app') || '';
+      if (storeApp && currentAppId !== 'dfwstore') {
+        const storeBtn = document.createElement('a');
+        storeBtn.className = 'dfws-btn dfws-btn--secondary dfws-btn--sm';
+        storeBtn.href = _buildSyncRelayUrl(storeApp.url);
+        storeBtn.target = '_blank';
+        storeBtn.rel = 'noopener noreferrer';
+        storeBtn.setAttribute('data-dfws-switcher-store', '');
+        storeBtn.innerHTML = '<span>Store</span>';
+        storeBtn.addEventListener('click', (e) => {
+          storeBtn.href = _buildSyncRelayUrl(storeApp.url);
+          _launchEcosystemApp(storeApp, e);
+        });
+        headerActions.appendChild(storeBtn);
+      }
+
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
       closeBtn.className = 'dfws-btn dfws-btn--ghost dfws-btn--icon dfws-btn--sm';
+      closeBtn.setAttribute('data-dfws-switcher-close', '');
       closeBtn.setAttribute('aria-label', 'Fermer le sélecteur');
       closeBtn.innerHTML = '✕';
       closeBtn.addEventListener('click', () => this.closeAppSwitcher());
 
+      headerActions.appendChild(closeBtn);
       header.appendChild(titleWrap);
-      header.appendChild(closeBtn);
+      header.appendChild(headerActions);
 
       const searchWrap = document.createElement('label');
       searchWrap.className = 'dfws-search dfws-switcher-search';
@@ -1680,7 +1876,7 @@ export const DFWSShell = {
     _syncModalOpenAttribute();
     _refreshLiquidGlass();
 
-    if (searchInput) {
+    if (searchInput && typeof window !== 'undefined' && window.innerWidth > 640 && window.matchMedia?.('(pointer: fine)').matches && !window.matchMedia?.('(pointer: coarse)').matches) {
       requestAnimationFrame(() => searchInput.focus());
     }
 
@@ -1752,7 +1948,7 @@ export const DFWSShell = {
 
     overlay.appendChild(modal);
     overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) {
+      if (event.target === overlay || event.target.closest('[data-dfws-modal-close]')) {
         this.closeModal(overlay);
       }
     });

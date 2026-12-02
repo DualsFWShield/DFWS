@@ -36,6 +36,7 @@
 :root[data-dfws-style="flat"] .dfws-pill,
 :root[data-dfws-style="flat"] .dfws-badge,
 :root[data-dfws-style="flat"] .dfws-segmented,
+:root[data-dfws-style="flat"] .dfws-sliding-pill,
 :root[data-dfws-style="flat"] .dfws-preset-btn,
 :root[data-dfws-style="flat"] .dfws-color-chip {
     box-shadow: none !important;
@@ -51,11 +52,16 @@
     border: 1.5px solid var(--dfws-border);
 }
 
-:root[data-dfws-style="flat"] .dfws-nav-pill {
+:root[data-dfws-style="flat"] .dfws-nav-pill,
+:root[data-dfws-style="flat"] .dfws-sliding-pill {
     background: var(--dfws-accent);
     border: none;
     border-radius: var(--dfws-radius-pill);
     box-shadow: none !important;
+}
+
+:root[data-dfws-style="flat"] .dfws-segmented .dfws-sliding-pill {
+    border-radius: calc(var(--dfws-radius-sm) - 2px);
 }
 
 :root[data-dfws-style="flat"] .dfws-nav-item {
@@ -208,8 +214,16 @@
     color: var(--dfws-text-secondary);
 }
 
-:root[data-dfws-style="flat"] .dfws-segmented-btn.is-active {
+:root[data-dfws-style="flat"] .dfws-segmented:not(.has-sliding-pill) .dfws-segmented-btn.is-active {
     background: var(--dfws-accent);
+    color: var(--dfws-accent-contrast);
+}
+
+:root[data-dfws-style="flat"] .dfws-segmented.has-sliding-pill .dfws-segmented-btn.is-active,
+:root[data-dfws-style="flat"] .dfws-segmented.has-sliding-pill .dfws-segmented-btn.is-pill-hover {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
     color: var(--dfws-accent-contrast);
 }
 

@@ -36,12 +36,31 @@
       var ALLOWED_PERF = { auto: 1, low: 1, high: 1 };
 
       var parentOrigin = null;
+      var storagePartitioned = false;
       var bc = typeof BroadcastChannel === 'function' ? new BroadcastChannel(BC_NAME) : null;
 
       function isAllowedOrigin(origin) {
         if (!origin || typeof origin !== 'string') return false;
         return /^https:\/\/([a-z0-9-]+\.)?dualsfwshield\.be$/i.test(origin) ||
-               /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+               /^https:\/\/dualsfwshield\.github\.io$/i.test(origin) ||
+               /^https:\/\/([a-z0-9-]+\.)?beerdex\.be$/i.test(origin) ||
+               /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin) ||
+               /^(capacitor|ionic):\/\/localhost$/i.test(origin);
+      }
+
+      function detectPartitioning(refOrigin) {
+        var crossSite = Boolean(refOrigin && refOrigin !== window.location.origin && !refOrigin.endsWith('.dualsfwshield.be') && refOrigin !== 'https://dualsfwshield.be');
+        if (typeof document.hasStorageAccess === 'function') {
+          return document.hasStorageAccess().then(function (hasAccess) {
+            storagePartitioned = crossSite && !hasAccess;
+            return storagePartitioned;
+          }).catch(function () {
+            storagePartitioned = crossSite;
+            return storagePartitioned;
+          });
+        }
+        storagePartitioned = crossSite;
+        return Promise.resolve(storagePartitioned);
       }
 
       function sanitizeOverrides(raw) {
@@ -80,7 +99,8 @@
           return {
             overrides: sanitizeOverrides(parsed.overrides),
             updatedAt: Number(parsed.updatedAt) || 0,
-            sourceApp: typeof parsed.sourceApp === 'string' ? parsed.sourceApp.slice(0, 64) : ''
+            sourceApp: typeof parsed.sourceApp === 'string' ? parsed.sourceApp.slice(0, 64) : '',
+            sourceInstance: typeof parsed.sourceInstance === 'string' ? parsed.sourceInstance.slice(0, 64) : ''
           };
         } catch (_) {
           return null;
@@ -112,12 +132,24 @@
         if (!data || typeof data !== 'object' || data.channel !== CHANNEL) return;
 
         parentOrigin = event.origin;
+        detectPartitioning(event.origin);
+
+        if (data.type === 'ping') {
+          replyToParent({
+            channel: CHANNEL,
+            type: 'ready',
+            requestId: data.requestId || null,
+            partitioned: storagePartitioned
+          }, event.origin);
+          return;
+        }
 
         if (data.type === 'get') {
           replyToParent({
             channel: CHANNEL,
             type: 'state',
             requestId: data.requestId || null,
+            partitioned: storagePartitioned,
             payload: readStored()
           }, event.origin);
           return;
@@ -128,7 +160,8 @@
           var nextPayload = {
             overrides: sanitizeOverrides(incoming.overrides),
             updatedAt: Number(incoming.updatedAt) || Date.now(),
-            sourceApp: typeof incoming.sourceApp === 'string' ? incoming.sourceApp.slice(0, 64) : ''
+            sourceApp: typeof incoming.sourceApp === 'string' ? incoming.sourceApp.slice(0, 64) : '',
+            sourceInstance: typeof incoming.sourceInstance === 'string' ? incoming.sourceInstance.slice(0, 64) : ''
           };
           var existing = readStored();
           if (existing && existing.updatedAt > nextPayload.updatedAt) {
@@ -136,6 +169,7 @@
               channel: CHANNEL,
               type: 'state',
               requestId: data.requestId || null,
+              partitioned: storagePartitioned,
               payload: existing
             }, event.origin);
             return;
@@ -150,23 +184,32 @@
             channel: CHANNEL,
             type: 'ack',
             requestId: data.requestId || null,
+            partitioned: storagePartitioned,
             payload: nextPayload
           }, event.origin);
           return;
         }
 
         if (data.type === 'clear') {
-          writeStored(null);
+          var clearTs = Number(data.updatedAt) || Date.now();
+          var clearPayload = {
+            overrides: {},
+            updatedAt: clearTs,
+            sourceApp: typeof data.sourceApp === 'string' ? data.sourceApp.slice(0, 64) : '',
+            sourceInstance: typeof data.sourceInstance === 'string' ? data.sourceInstance.slice(0, 64) : ''
+          };
+          writeStored(clearPayload);
           if (bc) {
             try {
-              bc.postMessage({ type: 'remote-clear' });
+              bc.postMessage({ type: 'remote-update', payload: clearPayload });
             } catch (_) {}
           }
           replyToParent({
             channel: CHANNEL,
             type: 'ack',
             requestId: data.requestId || null,
-            payload: null
+            partitioned: storagePartitioned,
+            payload: clearPayload
           }, event.origin);
         }
       });
@@ -178,12 +221,14 @@
             replyToParent({
               channel: CHANNEL,
               type: 'remote-update',
+              partitioned: storagePartitioned,
               payload: ev.data.payload || null
             });
           } else if (ev.data.type === 'remote-clear') {
             replyToParent({
               channel: CHANNEL,
               type: 'remote-clear',
+              partitioned: storagePartitioned,
               payload: null
             });
           }
@@ -196,6 +241,7 @@
         replyToParent({
           channel: CHANNEL,
           type: next ? 'remote-update' : 'remote-clear',
+          partitioned: storagePartitioned,
           payload: next
         });
       });
@@ -203,13 +249,16 @@
       // Notify parent frame that the sync bridge is ready (no user data in ready ping)
       if (window.parent && window.parent !== window) {
         var readyTarget = '*';
+        var refOrigin = '';
         try {
           if (document.referrer) {
-            var refOrigin = new URL(document.referrer).origin;
+            refOrigin = new URL(document.referrer).origin;
             if (isAllowedOrigin(refOrigin)) readyTarget = refOrigin;
           }
         } catch (_) {}
-        window.parent.postMessage({ channel: CHANNEL, type: 'ready' }, readyTarget);
+        detectPartitioning(refOrigin).then(function (part) {
+          window.parent.postMessage({ channel: CHANNEL, type: 'ready', partitioned: part }, readyTarget);
+        });
       }
     })();
   </script>

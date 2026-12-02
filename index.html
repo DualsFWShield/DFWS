@@ -115,8 +115,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 12px;
-      background: #14171d;
+      border-radius: var(--dfws-radius-md);
+      background: var(--dfws-surface-2);
       overflow: hidden;
     }
 
@@ -174,7 +174,8 @@
               <button type="button" class="dfws-segmented-btn" data-style="neon">Néon</button>
             </div>
             <div class="hub-row">
-              <a class="dfws-btn dfws-btn--primary dfws-btn--sm" href="./DFWS-Core/playground.html">Ouvrir le Playground</a>
+              <a class="dfws-btn dfws-btn--primary dfws-btn--sm" href="./store/">DFWApps Store</a>
+              <a class="dfws-btn dfws-btn--secondary dfws-btn--sm" href="./DFWS-Core/playground.html">Playground</a>
               <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" id="hub-open-switcher">App Switcher</button>
             </div>
           </div>
@@ -283,6 +284,7 @@
           </div>
           <div class="hub-row">
             <button type="button" class="dfws-btn dfws-btn--ghost dfws-btn--sm" id="hub-icon-mode-btn" aria-pressed="false">Icônes : Couleur 2.5D</button>
+            <button type="button" class="dfws-btn dfws-btn--ghost dfws-btn--sm" id="hub-sync-now-btn">↻ Synchroniser</button>
             <span class="dfws-badge" id="hub-sync-pill">Sync : vérification…</span>
           </div>
         </div>
@@ -345,11 +347,13 @@
       if (!pill || typeof DFWSEngine.getCrossAppSyncStatus !== 'function') return;
       const status = DFWSEngine.getCrossAppSyncStatus();
       if (!status.enabled) {
-        pill.textContent = 'Sync inter-apps : désactivée (opt-in)';
+        pill.textContent = 'Sync : désactivée';
       } else if (status.mode === 'hub') {
-        pill.textContent = 'Sync inter-apps : connectée';
+        pill.textContent = status.partitioned ? 'Sync : hub + relai Switcher' : 'Sync : connectée';
+      } else if (status.mode === 'local-channel') {
+        pill.textContent = 'Sync : canal local + relai';
       } else {
-        pill.textContent = `Sync inter-apps : ${status.mode}`;
+        pill.textContent = `Sync : ${status.mode}`;
       }
     }
 
@@ -360,8 +364,18 @@
       });
     });
 
-    document.getElementById('hub-open-switcher')?.addEventListener('click', () => {
-      DFWSShell.openAppSwitcher();
+    const openSwitcherBtn = document.getElementById('hub-open-switcher');
+    if (openSwitcherBtn) {
+      openSwitcherBtn.innerHTML = `${DFWSShell.SWITCHER_ICON_SVG}<span>App Switcher</span>`;
+      openSwitcherBtn.addEventListener('click', () => {
+        DFWSShell.openAppSwitcher();
+      });
+    }
+
+    document.getElementById('hub-sync-now-btn')?.addEventListener('click', async () => {
+      const res = await DFWSEngine.syncNow();
+      DFWSShell.toast(res.message, { type: res.success ? 'success' : 'info', duration: 2200 });
+      updateSyncPill();
     });
 
     document.querySelectorAll('[data-copy]').forEach((btn) => {
@@ -397,7 +411,7 @@
         'independent': { label: 'Indépendant', cls: 'dfws-badge--accent' },
         'planned': { label: 'À migrer', cls: '' }
       };
-      listEl.innerHTML = _hubAppsCache.map((app) => {
+      listEl.innerHTML = _hubAppsCache.filter((app) => app.showInLauncher !== false && app.id !== 'adexploit').map((app) => {
         const meta = badgeMap[app.integration] || badgeMap.planned;
         const targetUrl = (_hubIconMode === 'mono' && app.monochromeIconUrl) ? app.monochromeIconUrl : (app.iconUrl || '');
         const iconFile = targetUrl ? targetUrl.split('/').pop() : `${app.id}.svg`;

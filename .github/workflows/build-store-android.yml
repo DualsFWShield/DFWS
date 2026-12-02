@@ -1,0 +1,153 @@
+name: Build DFWApps Store Android APK
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "store/**"
+      - "DFWS-Core/**"
+      - "scripts/**"
+      - "capacitor.config.json"
+      - "package.json"
+      - ".github/workflows/build-store-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-store:
+    name: Build Signed DFWApps Store APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$(ls -1 "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build Store Web Bundle
+        run: node scripts/build-store-web.js
+
+      - name: Generate Adaptive Icons from SVG
+        run: |
+          mkdir -p assets
+          node -e '
+            const fs = require("fs");
+            const sharp = require("sharp");
+            (async () => {
+              const svg = fs.readFileSync("store/icon.svg");
+              const mono = fs.readFileSync("store/icon-monochrome.svg");
+              await sharp(svg).resize(1024, 1024).png().toFile("assets/icon-only.png");
+              await sharp(svg).resize(1024, 1024).png().toFile("assets/icon-foreground.png");
+              await sharp(mono).resize(1024, 1024).png().toFile("assets/icon-monochrome.png");
+              await sharp({ create: { width: 1024, height: 1024, channels: 4, background: "#111318" } }).png().toFile("assets/icon-background.png");
+              const centered = await sharp(svg).resize(640, 640).png().toBuffer();
+              await sharp({ create: { width: 2732, height: 2732, channels: 4, background: "#0A0A0A" } })
+                .composite([{ input: centered, gravity: "center" }])
+                .png()
+                .toFile("assets/splash.png");
+            })().catch((err) => { console.error(err); process.exit(1); });
+          '
+
+      - name: Prepare Capacitor Android Project
+        env:
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx @capacitor/assets generate --android || true
+          npx cap sync android
+          node scripts/apply-store-android.js
+
+      - name: Build & Sign Release APK
+        env:
+          SECRET_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SECRET_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SECRET_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          (cd android && ./gradlew assembleRelease --no-daemon)
+          EPHEMERAL="false"
+          if [ -n "$SECRET_KEYSTORE_B64" ]; then
+            printf '%s' "$SECRET_KEYSTORE_B64" | base64 --decode > release.keystore
+            KS_PASS="$SECRET_KEYSTORE_PASSWORD"
+            KS_ALIAS="$SECRET_KEY_ALIAS"
+            KEY_PASS="$SECRET_KEY_PASSWORD"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 non configuré ! Signature éphémère utilisée."
+            EPHEMERAL="true"
+            keytool -genkeypair -v -keystore release.keystore -storetype PKCS12 \
+              -storepass dfws-ci-release -keypass dfws-ci-release -alias dfws-release \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -dname "CN=DFWStore, OU=DFWS, O=DualsFWShield, L=Brussels, C=BE"
+            KS_PASS="dfws-ci-release"
+            KS_ALIAS="dfws-release"
+            KEY_PASS="dfws-ci-release"
+          fi
+          mkdir -p dist-android
+          RAW_APK="$(ls -1 android/app/build/outputs/apk/release/*.apk | head -n 1)"
+          ZIPALIGN="$(ls -1 "$ANDROID_HOME"/build-tools/*/zipalign | sort -V | tail -n 1)"
+          APKSIGNER="$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          "$ZIPALIGN" -f -p 4 "$RAW_APK" dist-android/aligned.apk
+          APK_NAME="DFWStore-v1.0.${{ github.run_number }}.apk"
+          OUT_APK="dist-android/$APK_NAME"
+          "$APKSIGNER" sign --ks release.keystore --ks-pass "pass:$KS_PASS" --ks-key-alias "$KS_ALIAS" --key-pass "pass:$KEY_PASS" --out "$OUT_APK" dist-android/aligned.apk
+          "$APKSIGNER" verify "$OUT_APK"
+          CERT_SHA256=$("$APKSIGNER" verify --print-certs "$OUT_APK" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+          VCODE=$((100 + ${{ github.run_number }}))
+          node -e "
+            const fs = require('fs');
+            fs.writeFileSync('dist-android/release-meta.json', JSON.stringify({
+              appId: 'dfwstore',
+              packageId: 'be.dualsfwshield.dfwstore',
+              versionCode: $VCODE,
+              versionName: '1.0.${{ github.run_number }}',
+              apkName: '$APK_NAME',
+              certSha256: '$CERT_SHA256',
+              ephemeralSignature: $EPHEMERAL,
+              builtAt: new Date().toISOString()
+            }, null, 2));
+          "
+          rm -f dist-android/aligned.apk release.keystore
+
+      - name: Upload Store APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFWStore-android-apk
+          path: dist-android/*
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: store-v1.0.${{ github.run_number }}
+          name: DFWApps Store v1.0.${{ github.run_number }}
+          make_latest: true
+          files: |
+            dist-android/*.apk
+            dist-android/release-meta.json
+          generate_release_notes: true

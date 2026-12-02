@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="dfws-base-dfwstore" x1="0" y1="0" x2="0" y2="1" gradientTransform="rotate(15 0.5 0.5)">
+      <stop offset="0%" stop-color="#1A1D24" />
+      <stop offset="100%" stop-color="#111318" />
+    </linearGradient>
+    <linearGradient id="dfws-bevel-dfwstore" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+      <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <filter id="dfws-fg-shadow-dfwstore" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.28" />
+    </filter>
+    <linearGradient id="st-back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="st-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E6E9F0" />
+    </linearGradient>
+  </defs>
+  <!-- Layer 1: Matte Graphite Squircle Base + 2px 8% Top Bevel -->
+  <path d="M 256,12 H 768 C 940,12 1012,84 1012,256 V 768 C 1012,940 940,1012 768,1012 H 256 C 84,1012 12,940 12,768 V 256 C 12,84 84,12 256,12 Z" fill="url(#dfws-base-dfwstore)" stroke="url(#dfws-bevel-dfwstore)" stroke-width="2" />
+  <!-- Layer 2: Emerald Satin Store Bag / Shield Plane -->
+  <g>
+    <path d="M 382,312 V 272 C 382,226 420,192 468,192 H 556 C 604,192 642,226 642,272 V 312" fill="none" stroke="#10B981" stroke-width="40" stroke-linecap="round" opacity="0.88" />
+    <path d="M 262,332 C 262,298 290,272 324,272 H 700 C 734,272 762,298 762,332 L 786,706 C 790,774 736,832 668,832 H 356 C 288,832 234,774 238,706 Z" fill="url(#st-back)" />
+    <path d="M 326,276 H 698" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="3" stroke-linecap="round" />
+  </g>
+  <!-- Layer 3: Crisp White Download Arrow Foreground -->
+  <g filter="url(#dfws-fg-shadow-dfwstore)">
+    <path d="M 512,386 C 530,386 544,400 544,418 V 568 L 598,514 C 610,502 630,502 642,514 C 654,526 654,546 642,558 L 534,666 C 522,678 502,678 490,666 L 382,558 C 370,546 370,526 382,514 C 394,502 414,502 426,514 L 480,568 V 418 C 480,400 494,386 512,386 Z" fill="url(#st-front)" />
+    <rect x="378" y="704" width="268" height="44" rx="22" fill="url(#st-front)" />
+  </g>
+</svg>

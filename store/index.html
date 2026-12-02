@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html
+  lang="fr"
+  data-dfws-app="dfwstore"
+  data-dfws-default-style="liquid-glass"
+  data-dfws-default-preset="dark-gold"
+  data-dfws-default-accent="#10B981"
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DFWApps Store — Installer &amp; Mettre à jour</title>
+  <meta name="description" content="Catalogue officiel DFWApps : installation, vérification des mises à jour APK Android et lancement des applications." />
+  <meta name="theme-color" content="#0a0a0a" id="meta-theme-color" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="../DFWS-Core/js/dfws-bootstrap.js"></script>
+  <link rel="stylesheet" href="../DFWS-Core/css/dfws-core.css" />
+  <link rel="stylesheet" href="./store.css" />
+</head>
+<body class="dfws-app">
+  <div id="store-topbar-mount"></div>
+
+  <main class="dfws-main">
+    <div class="store-stack">
+      <!-- Hero / Native Status Banner -->
+      <section class="dfws-card store-hero">
+        <div class="dfws-card-header">
+          <div class="store-hero-brand">
+            <img src="./icon.svg" alt="" class="store-hero-icon" />
+            <div>
+              <span class="dfws-card-eyebrow" id="store-mode-eyebrow">DFWApps Store · Écosystème</span>
+              <h1 class="dfws-card-title">Centre d'Apps &amp; Mises à jour</h1>
+            </div>
+          </div>
+          <span class="dfws-badge dfws-badge--success dfws-badge--dot" id="store-status-badge">Chargement…</span>
+        </div>
+        <div class="dfws-card-body store-stack">
+          <div class="store-stats-row">
+            <div class="store-stat-pill">
+              <strong id="stat-total">--</strong>
+              <span>Apps</span>
+            </div>
+            <div class="store-stat-pill">
+              <strong id="stat-android">--</strong>
+              <span>Android APK</span>
+            </div>
+            <div class="store-stat-pill store-stat-pill--accent">
+              <strong id="stat-updates">--</strong>
+              <span>Mises à jour</span>
+            </div>
+            <div class="store-stat-pill">
+              <strong id="stat-installed">--</strong>
+              <span>Installées</span>
+            </div>
+          </div>
+
+          <div id="store-platform-banner" class="store-banner" hidden>
+            <div class="store-banner-text">
+              <strong id="store-banner-title"></strong>
+              <span id="store-banner-desc"></span>
+            </div>
+            <div class="store-banner-actions" id="store-banner-actions"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: DISCOVER / UPDATES / INSTALLED -->
+      <section id="view-catalog" class="store-stack">
+        <div class="store-toolbar">
+          <div class="dfws-segmented" id="store-filter-bar" role="tablist" aria-label="Filtrer les applications">
+            <button type="button" class="dfws-segmented-btn is-active" data-filter="all">Toutes</button>
+            <button type="button" class="dfws-segmented-btn" data-filter="android">Android APK</button>
+            <button type="button" class="dfws-segmented-btn" data-filter="updates">Mises à jour</button>
+            <button type="button" class="dfws-segmented-btn" data-filter="installed">Installées</button>
+            <button type="button" class="dfws-segmented-btn" data-filter="web">Web PWA</button>
+          </div>
+          <div class="store-toolbar-right">
+            <label class="dfws-search store-search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="store-search" class="dfws-input" placeholder="Rechercher une app, un package…" aria-label="Rechercher une application" />
+            </label>
+            <button type="button" id="btn-update-all" class="dfws-btn dfws-btn--primary dfws-btn--sm" hidden>
+              Tout mettre à jour
+            </button>
+          </div>
+        </div>
+
+        <div id="store-apps-grid" class="store-grid"></div>
+
+        <div id="store-empty" class="dfws-card" hidden>
+          <div class="dfws-card-body store-empty-body">
+            <strong>Aucune application correspondante</strong>
+            <p class="store-muted">Essayez un autre filtre ou réinitialisez la recherche.</p>
+            <button type="button" id="btn-reset-filters" class="dfws-btn dfws-btn--secondary dfws-btn--sm">Afficher toutes les apps</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: SETTINGS -->
+      <section id="view-settings" class="store-stack" hidden>
+        <article class="dfws-card">
+          <div class="dfws-card-header">
+            <div>
+              <span class="dfws-card-eyebrow">GitHub Releases &amp; Android</span>
+              <h2 class="dfws-card-title">Paramètres du Store</h2>
+            </div>
+            <button type="button" id="btn-force-refresh" class="dfws-btn dfws-btn--secondary dfws-btn--sm">↻ Actualiser les releases</button>
+          </div>
+          <div class="dfws-card-body store-stack">
+            <div class="store-setting-row">
+              <div>
+                <strong>Jeton GitHub (optionnel)</strong>
+                <p class="store-muted">Augmente la limite de l'API GitHub (60 → 5000 req/h) pour vérifier toutes les releases sans limite.</p>
+              </div>
+              <div class="store-token-controls">
+                <input type="password" id="store-github-token" class="dfws-input" placeholder="ghp_..." autocomplete="off" />
+                <button type="button" id="btn-save-token" class="dfws-btn dfws-btn--primary dfws-btn--sm">Enregistrer</button>
+              </div>
+            </div>
+            <div class="store-setting-row" id="store-native-perm-row" hidden>
+              <div>
+                <strong>Permission Sources Inconnues (Android)</strong>
+                <p class="store-muted" id="store-perm-status">Vérification…</p>
+              </div>
+              <button type="button" id="btn-open-install-perm" class="dfws-btn dfws-btn--secondary dfws-btn--sm">Configurer Android</button>
+            </div>
+          </div>
+        </article>
+        <div id="store-appearance-mount"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="store-bottombar-mount"></div>
+
+  <script type="module" src="./store.js"></script>
+</body>
+</html>

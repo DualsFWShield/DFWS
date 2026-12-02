@@ -2,8 +2,8 @@
  * dfws-bootstrap.js — Synchronous Anti-FOUC Pre-Paint Bootstrapper for DFWS-Core.
  *
  * Include as a blocking `<script src="https://ui.dualsfwshield.be/DFWS-Core/js/dfws-bootstrap.js"></script>`
- * in `<head>` (or inline the 6-line snippet from DFWS_BLUEPRINT.md) before stylesheets/render
- * so `data-dfws-*` attributes and custom color overrides are present on `<html>` prior to first paint.
+ * in `<head>` before stylesheets/render so `data-dfws-*` attributes, custom color overrides,
+ * and cross-origin `?dfws_sync=` App Switcher tokens are applied prior to first paint.
  */
 (function () {
   try {
@@ -11,6 +11,50 @@
     if (!root) return;
 
     var appId = (root.getAttribute('data-dfws-app') || 'dfws-app').trim();
+    var storageKey = 'dfws_theme_v1_' + appId;
+    var metaKey = 'dfws_theme_meta_v1_' + appId;
+    var syncPrefKey = 'dfws_sync_pref_v1_' + appId;
+
+    // 1. Consume optional ?dfws_sync=<base64url> relay token from App Switcher
+    try {
+      if (typeof window !== 'undefined' && window.location && window.location.search && window.location.search.indexOf('dfws_sync=') !== -1) {
+        var url = new URL(window.location.href);
+        var token = url.searchParams.get('dfws_sync');
+        if (token) {
+          url.searchParams.delete('dfws_sync');
+          if (window.history && typeof window.history.replaceState === 'function') {
+            window.history.replaceState(null, '', url.pathname + (url.search || '') + (url.hash || ''));
+          }
+          if (localStorage.getItem(syncPrefKey) !== '0') {
+            var b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4) b64 += '=';
+            var bin = atob(b64);
+            var bytes = new Uint8Array(bin.length);
+            for (var bi = 0; bi < bin.length; bi++) bytes[bi] = bin.charCodeAt(bi);
+            var jsonStr = typeof TextDecoder === 'function' ? new TextDecoder().decode(bytes) : decodeURIComponent(escape(bin));
+            var parsedToken = JSON.parse(jsonStr);
+            if (parsedToken && typeof parsedToken === 'object') {
+              var remoteOverrides = parsedToken.o && typeof parsedToken.o === 'object' ? parsedToken.o : {};
+              var remoteTs = Number(parsedToken.t) || 0;
+              var localMetaRaw = localStorage.getItem(metaKey);
+              var localMeta = localMetaRaw ? JSON.parse(localMetaRaw) : null;
+              var localTs = Number(localMeta && localMeta.updatedAt) || 0;
+              if (!localTs || remoteTs > localTs) {
+                if (Object.keys(remoteOverrides).length === 0) {
+                  localStorage.removeItem(storageKey);
+                } else {
+                  localStorage.setItem(storageKey, JSON.stringify(remoteOverrides));
+                }
+                localStorage.setItem(metaKey, JSON.stringify({ updatedAt: remoteTs || Date.now() }));
+              }
+            }
+          }
+        }
+      }
+    } catch (_) {
+      // Ignore malformed sync relay tokens
+    }
+
     var defaultStyle = root.getAttribute('data-dfws-default-style') || 'standard';
     var defaultPreset = root.getAttribute('data-dfws-default-preset') || 'dark-gold';
     var defaultFont = root.getAttribute('data-dfws-default-font') || 'outfit';
@@ -21,7 +65,7 @@
 
     var raw = null;
     try {
-      raw = localStorage.getItem('dfws_theme_v1_' + appId) || localStorage.getItem('dfws_theme_v1_shared');
+      raw = localStorage.getItem(storageKey) || localStorage.getItem('dfws_theme_v1_shared');
     } catch (_) {}
 
     var saved = raw ? JSON.parse(raw) : null;

@@ -28,6 +28,8 @@
       flex-wrap: wrap;
       align-items: center;
       gap: var(--dfws-space-xs);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .pg-row--between {
@@ -42,6 +44,13 @@
       display: flex;
       flex-direction: column;
       gap: var(--dfws-space-sm);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .pg-quickbar > * {
+      min-width: 0;
+      max-width: 100%;
     }
 
     .pg-quickbar-group {
@@ -49,6 +58,8 @@
       flex-wrap: wrap;
       align-items: center;
       gap: var(--dfws-space-xs);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .pg-quickbar-label {

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="dfws-mono-cut-dfwprofiler">
+      <rect width="1024" height="1024" fill="black" />
+      <g fill="white">
+        <path fill-rule="evenodd" d="M 486,284 A 228,228 0 1,0 486.1,284 Z M 486,368 A 144,144 0 1,0 486.1,368 Z M 486,446 A 66,66 0 1,0 486.1,446 Z" />
+      </g>
+      <g fill="black" stroke="black" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="524" y="456" width="234" height="278" rx="44" />
+      </g>
+    </mask>
+  </defs>
+  <g fill="#FFFFFF" mask="url(#dfws-mono-cut-dfwprofiler)">
+    <rect width="1024" height="1024" />
+  </g>
+  <g fill="#FFFFFF">
+    <path fill-rule="evenodd" d="M 568,456 H 714 A 44,44 0 0,1 758,500 V 690 A 44,44 0 0,1 714,734 H 568 A 44,44 0 0,1 524,690 V 500 A 44,44 0 0,1 568,456 Z M 641,512 A 40,40 0 1,0 641.1,512 Z M 578,668 H 704 C 704,632 676,614 641,614 C 606,614 578,632 578,668 Z" />
+  </g>
+</svg>

@@ -109,13 +109,14 @@
     }
 
     .hub-app-icon {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 10px;
+      border-radius: 12px;
+      background: #14171d;
       overflow: hidden;
     }
 
@@ -280,7 +281,10 @@
             <span class="dfws-card-eyebrow">Écosystème DFWApps</span>
             <h2 class="dfws-card-title">Statut d'intégration</h2>
           </div>
-          <span class="dfws-badge" id="hub-sync-pill">Sync : vérification…</span>
+          <div class="hub-row">
+            <button type="button" class="dfws-btn dfws-btn--ghost dfws-btn--sm" id="hub-icon-mode-btn" aria-pressed="false">Icônes : Couleur 2.5D</button>
+            <span class="dfws-badge" id="hub-sync-pill">Sync : vérification…</span>
+          </div>
         </div>
         <div class="dfws-card-body">
           <div class="hub-app-list" id="hub-apps-list"></div>
@@ -382,19 +386,26 @@
       }
     });
 
-    DFWSShell.loadAppsRegistry(registryUrl).then((apps) => {
+    let _hubAppsCache = [];
+    let _hubIconMode = 'color';
+
+    function renderHubApps() {
       const listEl = document.getElementById('hub-apps-list');
-      if (!listEl || !Array.isArray(apps)) return;
+      if (!listEl || !Array.isArray(_hubAppsCache)) return;
       const badgeMap = {
         'dfws-core': { label: 'DFWS-Core', cls: 'dfws-badge--success' },
         'independent': { label: 'Indépendant', cls: 'dfws-badge--accent' },
         'planned': { label: 'À migrer', cls: '' }
       };
-      listEl.innerHTML = apps.map((app) => {
+      listEl.innerHTML = _hubAppsCache.map((app) => {
         const meta = badgeMap[app.integration] || badgeMap.planned;
-        const localIcon = app.iconUrl ? `./DFWS-Core/icons/${app.id === 'dfwshare' ? 'dfwshare' : app.id}.svg` : '';
-        const iconHtml = app.iconUrl
-          ? `<img src="${localIcon}" onerror="this.src='${app.iconUrl}'" alt="">`
+        const targetUrl = (_hubIconMode === 'mono' && app.monochromeIconUrl) ? app.monochromeIconUrl : (app.iconUrl || '');
+        const iconFile = targetUrl ? targetUrl.split('/').pop() : `${app.id}.svg`;
+        const localIcon = targetUrl
+          ? ((_hubIconMode === 'mono' && app.monochromeIconUrl) ? `./DFWS-Core/icons/monochrome/${iconFile}` : `./DFWS-Core/icons/${iconFile}`)
+          : '';
+        const iconHtml = targetUrl
+          ? `<img src="${localIcon}" onerror="this.src='${targetUrl}'" alt="">`
           : (app.icon || '◆');
         return `
           <a class="hub-app-tile" href="${app.url}" target="_blank" rel="noopener noreferrer">
@@ -407,6 +418,18 @@
           </a>
         `;
       }).join('');
+    }
+
+    document.getElementById('hub-icon-mode-btn')?.addEventListener('click', (e) => {
+      _hubIconMode = _hubIconMode === 'color' ? 'mono' : 'color';
+      e.currentTarget.setAttribute('aria-pressed', _hubIconMode === 'mono' ? 'true' : 'false');
+      e.currentTarget.textContent = _hubIconMode === 'mono' ? 'Icônes : Monochrome' : 'Icônes : Couleur 2.5D';
+      renderHubApps();
+    });
+
+    DFWSShell.loadAppsRegistry(registryUrl).then((apps) => {
+      _hubAppsCache = Array.isArray(apps) ? apps : [];
+      renderHubApps();
     });
 
     DFWSEngine.onChange(syncStyleButtons);

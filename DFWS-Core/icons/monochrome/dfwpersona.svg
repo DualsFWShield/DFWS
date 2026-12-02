@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="dfws-mono-cut-dfwpersona">
+      <rect width="1024" height="1024" fill="black" />
+      <g fill="white">
+        <path d="M 512,248 L 764,468 L 512,776 L 260,468 Z" />
+      </g>
+      <g fill="black" stroke="black" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M 512,344 L 626,484 L 512,664 L 398,484 Z" />
+      </g>
+    </mask>
+  </defs>
+  <g fill="#FFFFFF" mask="url(#dfws-mono-cut-dfwpersona)">
+    <rect width="1024" height="1024" />
+  </g>
+  <g fill="#FFFFFF">
+    <path d="M 512,344 L 626,484 L 512,664 L 398,484 Z" />
+  </g>
+</svg>

@@ -35,7 +35,7 @@ const FALLBACK_APPS_REGISTRY = [
     category: 'lifestyle',
     flagship: true,
     icon: '🍺',
-    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/beerdex.svg',
+    iconUrl: 'https://ui.dualsfwshield.be/DFWS-Core/icons/beerdex.png',
     accent: '#FFC000',
     defaultStyle: 'liquid-glass',
     integration: 'independent',

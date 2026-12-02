@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="dfws-mono-cut-dfwcode">
+      <rect width="1024" height="1024" fill="black" />
+      <g fill="white">
+        <path fill-rule="evenodd" d="M 318,274 H 426 A 44,44 0 0,1 470,318 V 426 A 44,44 0 0,1 426,470 H 318 A 44,44 0 0,1 274,426 V 318 A 44,44 0 0,1 318,274 Z M 330,330 V 414 H 414 V 330 Z" /><path fill-rule="evenodd" d="M 598,274 H 706 A 44,44 0 0,1 750,318 V 426 A 44,44 0 0,1 706,470 H 598 A 44,44 0 0,1 554,426 V 318 A 44,44 0 0,1 598,274 Z M 610,330 V 414 H 694 V 330 Z" /><path fill-rule="evenodd" d="M 318,554 H 426 A 44,44 0 0,1 470,598 V 706 A 44,44 0 0,1 426,750 H 318 A 44,44 0 0,1 274,706 V 598 A 44,44 0 0,1 318,554 Z M 330,610 V 694 H 414 V 610 Z" />
+      </g>
+      <g fill="black" stroke="black" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="518" y="518" width="234" height="234" rx="56" />
+      </g>
+    </mask>
+  </defs>
+  <g fill="#FFFFFF" mask="url(#dfws-mono-cut-dfwcode)">
+    <rect width="1024" height="1024" />
+  </g>
+  <g fill="#FFFFFF">
+    <path fill-rule="evenodd" d="M 574,518 H 696 A 56,56 0 0,1 752,574 V 696 A 56,56 0 0,1 696,752 H 574 A 56,56 0 0,1 518,696 V 574 A 56,56 0 0,1 574,518 Z M 592,592 V 678 H 678 V 592 Z" />
+  </g>
+</svg>

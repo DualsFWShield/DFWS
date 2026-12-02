@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html
+  lang="fr"
+  data-dfws-app="dfws-playground"
+  data-dfws-default-style="liquid-glass"
+  data-dfws-default-preset="dark-gold"
+>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>DFWS Playground — Système de Design DFWApps</title>
+  <link rel="stylesheet" href="./css/dfws-core.css">
+  <style>
+    /* Playground-only layout helpers: strictly consuming --dfws-* tokens */
+    .pg-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--dfws-space-md);
+    }
+
+    .pg-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--dfws-space-xs);
+    }
+
+    .pg-row--between {
+      justify-content: space-between;
+    }
+
+    .pg-view[hidden] {
+      display: none !important;
+    }
+
+    .pg-quickbar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--dfws-space-sm);
+    }
+
+    .pg-quickbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--dfws-space-xs);
+    }
+
+    .pg-quickbar-label {
+      font-family: var(--dfws-font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--dfws-text-muted);
+      min-width: 78px;
+    }
+
+    .pg-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--dfws-space-sm);
+      margin-bottom: var(--dfws-space-sm);
+    }
+
+    .pg-section-title {
+      margin: 0;
+      font-family: var(--dfws-font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--dfws-text);
+    }
+
+    .pg-section-sub {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--dfws-text-secondary);
+    }
+
+    .pg-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: var(--dfws-grid-gap);
+    }
+
+    .pg-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      gap: var(--dfws-space-sm);
+    }
+
+    .pg-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--dfws-space-xs);
+    }
+
+    .pg-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--dfws-text-secondary);
+    }
+
+    /* ADExploit-inspired hourly schedule grid */
+    .pg-ade-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--dfws-border);
+      border-radius: var(--dfws-radius-md);
+      background: var(--dfws-surface-2);
+    }
+
+    .pg-ade-grid {
+      min-width: 560px;
+      display: flex;
+      flex-direction: column;
+      font-size: 0.75rem;
+    }
+
+    .pg-ade-row {
+      display: grid;
+      grid-template-columns: 96px repeat(6, 1fr);
+      border-bottom: 1px solid var(--dfws-border);
+      min-height: 44px;
+    }
+
+    .pg-ade-row:last-child {
+      border-bottom: none;
+    }
+
+    .pg-ade-row--head {
+      min-height: 32px;
+      background: var(--dfws-bg-elevated);
+      font-family: var(--dfws-font-mono);
+      font-weight: 700;
+      color: var(--dfws-text-muted);
+    }
+
+    .pg-ade-room {
+      padding: var(--dfws-space-xs) var(--dfws-space-sm);
+      border-right: 1px solid var(--dfws-border-strong);
+      font-weight: 700;
+      color: var(--dfws-text);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--dfws-surface);
+    }
+
+    .pg-ade-room small {
+      font-family: var(--dfws-font-mono);
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--dfws-text-muted);
+    }
+
+    .pg-ade-cell {
+      padding: 4px;
+      border-right: 1px dashed var(--dfws-border);
+      display: flex;
+      align-items: center;
+    }
+
+    .pg-ade-cell:last-child {
+      border-right: none;
+    }
+
+    .pg-ade-slot {
+      width: 100%;
+      padding: 5px 7px;
+      border-radius: var(--dfws-radius-sm);
+      background: var(--dfws-accent-soft);
+      border: 1px solid var(--dfws-border-strong);
+      border-left: 3px solid var(--dfws-accent);
+      color: var(--dfws-text);
+      line-height: 1.2;
+    }
+
+    .pg-ade-slot--warn {
+      border-left-color: var(--dfws-warning);
+    }
+
+    .pg-ade-slot--ok {
+      border-left-color: var(--dfws-success);
+    }
+
+    .pg-ade-slot strong {
+      display: block;
+      font-size: 0.72rem;
+    }
+
+    .pg-ade-slot span {
+      display: block;
+      font-family: var(--dfws-font-mono);
+      font-size: 0.64rem;
+      color: var(--dfws-text-secondary);
+    }
+
+    /* DFWMeteo-inspired weather telemetry card */
+    .pg-meteo-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--dfws-space-md);
+      padding: var(--dfws-space-md);
+      border-radius: var(--dfws-radius-md);
+      background: var(--dfws-surface-2);
+      border: 1px solid var(--dfws-border);
+    }
+
+    .pg-meteo-temp {
+      font-family: var(--dfws-font-display);
+      font-size: 2.75rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--dfws-text);
+    }
+
+    .pg-meteo-ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pg-meteo-ring {
+      width: 78px;
+      height: 78px;
+    }
+
+    .pg-meteo-ring-label {
+      font-family: var(--dfws-font-mono);
+      font-size: 0.68rem;
+      color: var(--dfws-text-secondary);
+    }
+
+    /* Token inspector swatches */
+    .pg-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: var(--dfws-space-sm);
+    }
+
+    .pg-swatch {
+      display: flex;
+      align-items: center;
+      gap: var(--dfws-space-xs);
+      padding: var(--dfws-space-xs);
+      border-radius: var(--dfws-radius-sm);
+      border: 1px solid var(--dfws-border);
+      background: var(--dfws-surface-2);
+    }
+
+    .pg-swatch-chip {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--dfws-radius-sm);
+      border: 1px solid var(--dfws-border-strong);
+      flex-shrink: 0;
+    }
+
+    .pg-swatch-meta {
+      min-width: 0;
+    }
+
+    .pg-swatch-name {
+      display: block;
+      font-family: var(--dfws-font-mono);
+      font-size: 0.7rem;
+      color: var(--dfws-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pg-swatch-val {
+      display: block;
+      font-family: var(--dfws-font-mono);
+      font-size: 0.65rem;
+      color: var(--dfws-text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pg-kv-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--dfws-space-xs);
+    }
+
+    .pg-kv {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--dfws-space-sm);
+      padding: var(--dfws-space-xs) var(--dfws-space-sm);
+      border-radius: var(--dfws-radius-sm);
+      border: 1px solid var(--dfws-border);
+      background: var(--dfws-surface-2);
+      font-family: var(--dfws-font-mono);
+      font-size: 0.74rem;
+    }
+
+    .pg-kv span:first-child {
+      color: var(--dfws-text-secondary);
+    }
+
+    .pg-kv strong {
+      color: var(--dfws-accent);
+    }
+
+    /* Modal nested matte container (strictly no glass-on-glass) */
+    .pg-modal-matte-box {
+      padding: var(--dfws-space-sm);
+      border-radius: var(--dfws-radius-md);
+      background: var(--dfws-surface-2);
+      border: 1px solid var(--dfws-border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--dfws-space-sm);
+    }
+
+    .pg-fallback-banner {
+      border-left: 4px solid var(--dfws-warning);
+    }
+  </style>
+</head>
+<body class="dfws-app">
+  <!-- Floating TopBar mount -->
+  <div id="dfws-topbar-mount"></div>
+
+  <main class="dfws-main" id="dfws-main">
+    <div class="pg-stack">
+      <!-- Graceful file:// fallback banner (ES modules require HTTP) -->
+      <section id="dfws-file-protocol-warning" class="dfws-card pg-fallback-banner" hidden>
+        <div class="dfws-card-header">
+          <div>
+            <span class="dfws-card-eyebrow">Serveur HTTP requis</span>
+            <h2 class="dfws-card-title">Modules ES ouverts via file://</h2>
+          </div>
+          <span class="dfws-badge dfws-badge--warning">Mode dégradé</span>
+        </div>
+        <div class="dfws-card-body">
+          <p>
+            Les navigateurs bloquent les imports ES Modules (<code>dfws-engine.js</code> et <code>dfws-shell.js</code>)
+            lorsqu'une page est ouverte directement via <code>file://</code>.
+            Lancez un serveur local dans le dossier <code>DFWS-Core</code> :
+          </p>
+          <pre style="margin:0; padding:var(--dfws-space-xs) var(--dfws-space-sm); border-radius:var(--dfws-radius-sm); background:var(--dfws-surface-2); border:1px solid var(--dfws-border); font-family:var(--dfws-font-mono); font-size:0.8rem; overflow-x:auto;">npx serve .
+# ou : python -m http.server 8080</pre>
+        </div>
+      </section>
+
+      <!-- Persistent Quick Style / Quality / Preset Switcher Bar -->
+      <section class="dfws-card" aria-label="Sélecteur rapide de style et thème">
+        <div class="pg-quickbar">
+          <div class="pg-row pg-row--between">
+            <div class="pg-quickbar-group">
+              <span class="pg-quickbar-label">Style UI</span>
+              <div class="dfws-segmented" id="pg-quick-styles" role="group" aria-label="Style d'interface">
+                <button type="button" class="dfws-segmented-btn" data-style="standard">Standard</button>
+                <button type="button" class="dfws-segmented-btn" data-style="liquid-glass">Liquid Glass</button>
+                <button type="button" class="dfws-segmented-btn" data-style="nothing">Nothing OS</button>
+                <button type="button" class="dfws-segmented-btn" data-style="flat">Flat</button>
+                <button type="button" class="dfws-segmented-btn" data-style="neon">Néon</button>
+              </div>
+            </div>
+
+            <div class="pg-row">
+              <div class="dfws-segmented" id="pg-quick-quality" role="group" aria-label="Qualité Liquid Glass">
+                <button type="button" class="dfws-segmented-btn" data-quality="full">Glass Full</button>
+                <button type="button" class="dfws-segmented-btn" data-quality="light">Glass Light</button>
+              </div>
+              <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" id="pg-open-switcher">
+                Apps DFW
+              </button>
+              <button type="button" class="dfws-btn dfws-btn--primary dfws-btn--sm" id="pg-open-beerdex-modal">
+                Modale Liquid Glass
+              </button>
+            </div>
+          </div>
+
+          <div class="pg-quickbar-group" id="pg-quick-presets" role="group" aria-label="Préréglages rapides">
+            <span class="pg-quickbar-label">Préréglages</span>
+            <button type="button" class="dfws-pill" data-preset="dark-gold">Dark Gold</button>
+            <button type="button" class="dfws-pill" data-preset="light">Light</button>
+            <button type="button" class="dfws-pill" data-preset="nothing">Nothing OS</button>
+            <button type="button" class="dfws-pill" data-preset="iris-void">Iris Void</button>
+            <button type="button" class="dfws-pill" data-preset="deep-ocean">Deep Ocean</button>
+            <button type="button" class="dfws-pill" data-preset="cyberpunk">Cyberpunk</button>
+            <button type="button" class="dfws-pill" data-preset="oled">OLED</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="pg-view pg-stack" data-view="overview">
+        <article class="dfws-card">
+          <div class="dfws-card-header">
+            <div>
+              <span class="dfws-card-eyebrow">DFWS-Core · Architecture Unifiée</span>
+              <h1 class="dfws-card-title">Aperçu des Composants &amp; État Actif</h1>
+            </div>
+            <span class="dfws-badge dfws-badge--accent dfws-badge--dot" id="pg-active-badge">
+              liquid-glass · dark-gold
+            </span>
+          </div>
+          <div class="dfws-card-body">
+            <p class="pg-section-sub">
+              Zéro étape de build, 100 % CSS Tokens <code>--dfws-*</code> et moteur autonome <code>DFWSEngine</code> + <code>DFWSShell</code>.
+              Basculez instantanément entre <strong>Standard</strong>, <strong>Liquid Glass</strong> (réfraction SVG dynamique sans balise SVG en dur)
+              et <strong>Nothing OS</strong> depuis la barre ci-dessus.
+            </p>
+            <div class="pg-row" id="pg-state-pills">
+              <span class="dfws-pill dfws-pill--active">Schéma : <strong id="pg-pill-scheme">dark</strong></span>
+              <span class="dfws-pill">Qualité : <strong id="pg-pill-quality">full</strong></span>
+              <span class="dfws-pill">Police : <strong id="pg-pill-font">outfit</strong></span>
+              <span class="dfws-pill">Densité : <strong id="pg-pill-density">normal</strong></span>
+              <span class="dfws-pill">Rayon : <strong id="pg-pill-radius">default</strong></span>
+            </div>
+          </div>
+        </article>
+
+        <div class="pg-grid-2">
+          <!-- Card 1: Buttons & Toasts -->
+          <article class="dfws-card">
+            <div class="dfws-card-header">
+              <div>
+                <span class="dfws-card-eyebrow">Actions &amp; Retours</span>
+                <h2 class="dfws-card-title">Boutons &amp; Toasts</h2>
+              </div>
+              <span class="dfws-badge dfws-badge--success">Interactif</span>
+            </div>
+            <div class="dfws-card-body pg-stack">
+              <div class="pg-row">
+                <button type="button" class="dfws-btn dfws-btn--primary" id="pg-btn-toast-success">Principal</button>
+                <button type="button" class="dfws-btn dfws-btn--secondary" id="pg-btn-toast-info">Secondaire</button>
+                <button type="button" class="dfws-btn dfws-btn--ghost">Fantôme</button>
+                <button type="button" class="dfws-btn dfws-btn--danger" id="pg-btn-toast-danger">Danger</button>
+              </div>
+              <div class="pg-row">
+                <button type="button" class="dfws-btn dfws-btn--primary dfws-btn--sm">Petit</button>
+                <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm">Secondaire SM</button>
+                <button type="button" class="dfws-btn dfws-btn--icon" aria-label="Synchroniser" title="Synchroniser">↻</button>
+                <button type="button" class="dfws-btn dfws-btn--icon" aria-label="Paramètres" id="pg-goto-appearance" title="Apparence">⚙</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Badges & Pills -->
+          <article class="dfws-card">
+            <div class="dfws-card-header">
+              <div>
+                <span class="dfws-card-eyebrow">Indicateurs</span>
+                <h2 class="dfws-card-title">Badges &amp; Pilules</h2>
+              </div>
+              <span class="dfws-badge dfws-badge--dot dfws-badge--accent">Live</span>
+            </div>
+            <div class="dfws-card-body pg-stack">
+              <div class="pg-row">
+                <span class="dfws-badge">Neutre</span>
+                <span class="dfws-badge dfws-badge--accent">Accent</span>
+                <span class="dfws-badge dfws-badge--success">Opérationnel</span>
+                <span class="dfws-badge dfws-badge--warning">Attention</span>
+                <span class="dfws-badge dfws-badge--danger">Critique</span>
+                <span class="dfws-badge dfws-badge--dot dfws-badge--success">En ligne</span>
+              </div>
+              <div class="pg-row" id="pg-demo-pills">
+                <button type="button" class="dfws-pill dfws-pill--active">Tous</button>
+                <button type="button" class="dfws-pill dfws-pill--accent">Favoris</button>
+                <button type="button" class="dfws-pill">Belgique</button>
+                <button type="button" class="dfws-pill">Hors-ligne</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Form Controls -->
+          <article class="dfws-card">
+            <div class="dfws-card-header">
+              <div>
+                <span class="dfws-card-eyebrow">Saisie &amp; Filtres</span>
+                <h2 class="dfws-card-title">Contrôles &amp; Formulaires</h2>
+              </div>
+            </div>
+            <div class="dfws-card-body pg-stack">
+              <div class="pg-form-grid">
+                <div class="pg-field">
+                  <label class="pg-label" for="pg-demo-search">Recherche (.dfws-search)</label>
+                  <div class="dfws-search">
+                    <span aria-hidden="true">⌕</span>
+                    <input id="pg-demo-search" type="search" placeholder="Filtrer un composant...">
+                  </div>
+                </div>
+                <div class="pg-field">
+                  <label class="pg-label" for="pg-demo-select">Sélecteur (.dfws-select)</label>
+                  <select id="pg-demo-select" class="dfws-select">
+                    <option value="ecmwf">Modèle ECMWF IFS</option>
+                    <option value="arome">Météo-France AROME</option>
+                    <option value="icon">DWD ICON-D2</option>
+                  </select>
+                </div>
+              </div>
+              <div class="pg-field">
+                <label class="pg-label" for="pg-demo-input">Champ texte (.dfws-input) &amp; Zone (.dfws-textarea)</label>
+                <input id="pg-demo-input" type="text" class="dfws-input" value="Auditoire A1 — Vérifier projecteur">
+              </div>
+              <textarea class="dfws-textarea" rows="2" placeholder="Notes de dégustation ou remarques techniques..."></textarea>
+              <div class="pg-row pg-row--between">
+                <label class="pg-row" style="cursor:pointer;">
+                  <input type="checkbox" class="dfws-toggle" checked>
+                  <span class="pg-label">Synchronisation auto</span>
+                </label>
+                <div class="dfws-segmented" id="pg-demo-segmented" role="group" aria-label="Vue démo">
+                  <button type="button" class="dfws-segmented-btn is-active">Grille</button>
+                  <button type="button" class="dfws-segmented-btn">Liste</button>
+                  <button type="button" class="dfws-segmented-btn">Carte</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Beerdex Interactive Modal Trigger -->
+          <article class="dfws-card dfws-card--interactive" id="pg-beerdex-card" tabindex="0">
+            <div class="dfws-card-header">
+              <div>
+                <span class="dfws-card-eyebrow">Beerdex · Réfraction &amp; Mat</span>
+                <h2 class="dfws-card-title">Modale Liquid Glass</h2>
+              </div>
+              <span class="dfws-badge dfws-badge--accent">10.2% ABV</span>
+            </div>
+            <div class="dfws-card-body pg-stack">
+              <p class="pg-section-sub">
+                Démontre la hiérarchie Apple HIG : coque <code>.dfws-modal</code> réfractée par SVG dynamique et contrôles
+                internes mats (<code>--dfws-surface-2</code>) sans double verre (no glass-on-glass).
+              </p>
+              <div class="pg-row">
+                <span class="dfws-pill dfws-pill--accent">Trappiste</span>
+                <span class="dfws-pill">Quadrupel</span>
+                <button type="button" class="dfws-btn dfws-btn--primary dfws-btn--sm" id="pg-btn-modal-card">
+                  Ouvrir la fiche
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ECOSYSTEM APP DEMOS -->
+      <section class="pg-view pg-stack" data-view="demos" hidden>
+        <div class="pg-section-head">
+          <div>
+            <h2 class="pg-section-title">Démos Écosystème DFWApps</h2>
+            <p class="pg-section-sub">Cartes métier fidèles à ADExploit, DFWMeteo, Beerdex et DFWatch utilisant 100 % des tokens <code>--dfws-*</code>.</p>
+          </div>
+          <span class="dfws-badge dfws-badge--accent">4 intégrations</span>
+        </div>
+
+        <div class="pg-grid-2">
+          <!-- Demo 1: ADExploit Companion Hourly Schedule Grid -->
+          <article class="dfws-card" style="grid-column: 1 / -1;">
+            <div class="dfws-card-header">
+              <div>
+                <span class="dfws-card-eyebrow">ADExploit Companion · Planning Mobile</span>
+                <h3 class="dfws-card-title">Grille Horaire des Auditoires</h3>
+              </div>
+              <div class="pg-row">
+                <span class="dfws-badge dfws-badge--warning">MC / DP Actif</span>
+                <span class="dfws-badge dfws-badge--success">Après-midi OK</span>
+                <div class="dfws-segmented" id="pg-ade-shift">
+                  <button type="button" class="dfws-segmented-btn is-active" data-shift="morning">07h45–16h30</button>
+                  <button type="button" class="dfws-segmented-btn" data-shift="evening">12h30–20h30</button>
+                </div>
+              </div>
+            </div>
+            <div class="dfws-card-body pg-stack">
+              <div class="pg-ade-scroll">
+                <div class="pg-ade-grid" id="pg-ade-grid">
+                  <div class="pg-ade-row pg-ade-row--head">
+                    <div class="pg-ade-room">Salle <small id="pg-ade-shift-label">Service Matin</small></div>
+                    <div class="pg-ade-cell">08:00</div>
+                    <div class="pg-ade-cell">10:00</div>
+                    <div class="pg-ade-cell">12:00</div>
+                    <div class="pg-ade-cell">14:00</div>
+                    <div class="pg-ade-cell">16:00</div>
+                    <div class="pg-ade-cell">18:00</div>
+                  </div>
+                  <div class="pg-ade-row">
+                    <div class="pg-ade-room">AUD. A1 <small>Bât. A · 240 pl.</small></div>
+                    <div class="pg-ade-cell" style="grid-column: 2 / 4;">
+                      <div class="pg-ade-slot">
+                        <strong>Algorithmique I (DP)</strong>
+                        <span>08h15–11h45 · Micro + Vidéo</span>
+                      </div>
+                    </div>
+                    <div class="pg-ade-cell"></div>
+                    <div class="pg-ade-cell" style="grid-column: 5 / 7;">
+                      <div class="pg-ade-slot pg-ade-slot--warn">
+                        <strong>Séminaire Architecture</strong>
+                        <span>14h00–17h30 · Enregistrement</span>
+                      </div>
+                    </div>
+                    <div class="pg-ade-cell"></div>
+                  </div>
+                  <div class="pg-ade-row">
+                    <div class="pg-ade-room">AUD. B2 <small>Bât. B · 120 pl.</small></div>
+                    <div class="pg-ade-cell"></div>
+                    <div class="pg-ade-cell" style="grid-column: 3 / 5;">
+                      <div class="pg-ade-slot pg-ade-slot--ok">
+                        <strong>Physique Quantique (MC)</strong>
+                        <span>10h15–13h15 · Ouvert</span>
+                      </div>
+                    </div>
+                    <div class="pg-ade-cell"></div>
+                    <div class="pg-ade-cell" style="grid-column: 6 / 8;">
+                      <div class="pg-ade-slot">
+                        <strong>Cours du Soir · Réseaux</strong>
+                        <span>16h30–19h45 · Fermeture 20h30</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="pg-ade-row">
+                    <div class="pg-ade-room">LABO C3 <small>Bât. C · 36 pl.</small></div>
+                    <div class="pg-ade-cell" style="grid-column: 2 / 3;">
+                      <div class="pg-ade-slot pg-ade-slot--ok">
+                        <strong>TP Linux</strong>
+                        <span>08h00–10h00</span>
+                      </div>
+                    </div>
+                    <div class="pg-ade-cell"></div>
+                    <div class="pg-ade-cell" style="grid-column: 4 / 6;">
+                      <div class="pg-ade-slot pg-ade-slot--warn">
+                        <strong>Intervention TAVL</strong>
+                        <span>12h45–15h30 · Visioconf.</span>
+                      </div>
+                    </div>
+                    <div class="pg-ade-cell"></div>
+                    <div class="pg-ade-cell"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="pg-row pg-row--between">
+                <label class="pg-row" style="cursor:pointer;">
+                  <input type="checkbox" class="dfws-toggle" id="pg-ade-colleague-toggle">
+                  <span class="pg-label">Un collègue a déjà fermé les salles libres à 16h30</span>
+                </label>
+                <span class="dfws-pill dfws-pill--accent" id="pg-ade-status-pill">3 salles à inspecter</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Demo 2: DFWMeteo Weather Consensus & Telemetry Card -->
+          <article class="dfws-card">
+            <div class="dfws-card-header">
+              <div>
+                <span class="dfws-card-eyebrow">DFWMeteo · Consensus 12 Modèles</span>
+                <h3 class="dfws-card-title">Bruxelles · Uccle (IRM)</h3>
+              </div>
+              <span class="dfws-badge dfws-badge--success dfws-badge--dot">Confiance 92%</span>
+            </div>
+            <div class="dfws-card-body pg-stack">
+              <div class="pg-meteo-hero">
+                <div>
+                  <div class="pg-meteo-temp">14.5°</div>
+                  <div class="pg-section-sub" style="margin-top:4px;">Éclaircies calmes · Ressenti 13°</div>
+                  <div class="pg-row" style="margin-top:8px;">
+                    <span class="dfws-badge dfws-badge--accent">ECMWF</span>
+                    <span class="dfws-badge">AROME</span>
+                    <span class="dfws-badge">ICON-D2</span>
+                    <span class="dfws-badge">GFS</span>
+                  </div>
+                </div>
+                <div class="pg-meteo-ring-wrap" aria-label="Accord des modèles : 92%">
+                  <!-- Simple geometric ring SVG (no <filter> defs) -->
+                  <svg class="pg-meteo-ring" viewBox="0 0 84 84" role="img" aria-label="92% d'accord">
+                    <circle cx="42" cy="42" r="34" fill="none" stroke="var(--dfws-border-strong)" stroke-width="7"></circle>
+                    <circle
+                      cx="42" cy="42" r="34" fill="none"
+                      stroke="var(--dfws-accent)" stroke-width="7"
+                      stroke-linecap="round"
+                      stroke-dasharray="213.6"
+                      stroke-dashoffset="17.1"
+                      transform="rotate(-90 42 42)"
+                    ></circle>
+                    <text
+                      x="42" y="46" text-anchor="middle"
+                      fill="var(--dfws-text)"
+                      font-family="var(--dfws-font-mono)"
+                      font-size="16" font-weight="700"
+                    >92%</text>
+                  </svg>
+                  <span class="pg-meteo-ring-label">Accord 12 modèles</span>
+                </div>
+              </div>
+              <div class="pg-row">
+                <span class="dfws-pill dfws-pill--active">Vent 18 km/h OSO</span>
+                <span class="dfws-pill">Pluie 0.0 mm/h</span>
+                <span class="dfws-pill">Pression 1019 hPa</span>
+                <span class="dfws-pill">UV 3 · Modéré</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Demo 3: Beerdex & DFWatch Cards -->
+          <article class="dfws-card">
+            <div class="dfws-card-header">
+              <div>
+                <span class="dfws-card-eyebrow">Beerdex &amp; DFWatch</span>
+                <h3 class="dfws-card-title">Cartes Métier &amp; Préréglages</h3>
+              </div>
+              <span class="dfws-badge dfws-badge--accent">Iris Void / Trappist</span>
+            </div>
+            <div class="dfws-card-body pg-stack">
+              <div class="pg-modal-matte-box">
+                <div class="pg-row pg-row--between">
+                  <strong>Westvleteren XII · Sint-Sixtus</strong>
+                  <span class="dfws-badge dfws-badge--accent">4.8 ★</span>
+                </div>
+                <span class="pg-section-sub">Quadrupel belge · Notes de caramel foncé, figue et levure d'abbaye.</span>
+                <div class="pg-row">
+                  <button type="button" class="dfws-btn dfws-btn--primary dfws-btn--sm" id="pg-btn-open-beerdex-2">
+                    Détails (Modale)
+                  </button>
+                  <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" id="pg-btn-apply-trappist">
+                    Préréglage Trappist
+                  </button>
+                </div>
+              </div>
+
+              <div class="pg-modal-matte-box">
+                <div class="pg-row pg-row--between">
+                  <strong>DFWatch · Severance S02E07</strong>
+                  <span class="dfws-badge dfws-badge--success">En cours · 68%</span>
+                </div>
+                <span class="pg-section-sub">Thème natif <code>iris-void</code> (#08080f + #8b5cf6).</span>
+                <div class="pg-row">
+                  <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" id="pg-btn-apply-iris">
+                    Tester Iris Void
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LIVE TOKENS & ATTRIBUTES INSPECTOR -->
+      <section class="pg-view pg-stack" data-view="tokens" hidden>
+        <article class="dfws-card">
+          <div class="dfws-card-header">
+            <div>
+              <span class="dfws-card-eyebrow">Inspecteur Temps Réel</span>
+              <h2 class="dfws-card-title">Attributs <code>&lt;html&gt;</code> &amp; Tokens <code>--dfws-*</code></h2>
+            </div>
+            <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" id="pg-refresh-tokens">
+              Actualiser
+            </button>
+          </div>
+          <div class="dfws-card-body pg-stack">
+            <div>
+              <h3 class="pg-label" style="margin:0 0 var(--dfws-space-xs) 0;">Attributs DOM racine (<code>document.documentElement</code>)</h3>
+              <div class="pg-kv-list" id="pg-attr-list"></div>
+            </div>
+
+            <div>
+              <h3 class="pg-label" style="margin:0 0 var(--dfws-space-xs) 0;">Tokens Couleurs Résolus</h3>
+              <div class="pg-swatch-grid" id="pg-color-swatches"></div>
+            </div>
+
+            <div>
+              <h3 class="pg-label" style="margin:0 0 var(--dfws-space-xs) 0;">Tokens Géométrie, Grille &amp; Liquid Glass</h3>
+              <div class="pg-kv-list" id="pg-metric-tokens"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- VIEW 4: FULL APPEARANCE SETTINGS PANEL -->
+      <section class="pg-view pg-stack" data-view="appearance" hidden>
+        <div class="pg-section-head">
+          <div>
+            <h2 class="pg-section-title">Panneau Apparence Auto-Généré</h2>
+            <p class="pg-section-sub">Rendu directement par <code>DFWSEngine.renderSettingsPanel('#dfws-settings-mount')</code>.</p>
+          </div>
+          <span class="dfws-badge dfws-badge--accent">dfws-engine.js</span>
+        </div>
+        <div id="dfws-settings-mount"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Floating BottomBar mount -->
+  <div id="dfws-bottombar-mount"></div>
+
+  <!-- Detect file:// early so users see a clear server instruction even if module loading fails -->
+  <script>
+    if (window.location.protocol === 'file:') {
+      var banner = document.getElementById('dfws-file-protocol-warning');
+      if (banner) banner.hidden = false;
+    }
+  </script>
+
+  <script type="module">
+    import { DFWSEngine } from './js/dfws-engine.js';
+    import { DFWSShell } from './js/dfws-shell.js';
+
+    const state = DFWSEngine.init({
+      appId: 'dfws-playground',
+      defaultStyle: 'liquid-glass',
+      defaultPreset: 'dark-gold'
+    });
+
+    const VIEWS = [
+      { id: 'overview', label: 'Aperçu', icon: '◈' },
+      { id: 'demos', label: 'Démos', icon: '◫' },
+      { id: 'tokens', label: 'Tokens', icon: '⌘' },
+      { id: 'appearance', label: 'Apparence', icon: '⚙' }
+    ];
+
+    let activeView = 'overview';
+
+    function switchView(viewId) {
+      if (!VIEWS.some((v) => v.id === viewId)) return;
+      activeView = viewId;
+      document.querySelectorAll('.pg-view').forEach((el) => {
+        el.hidden = el.dataset.view !== viewId;
+      });
+      DFWSShell.setActiveTab(viewId);
+      if (viewId === 'tokens') renderTokensInspector();
+    }
+
+    DFWSShell.init({
+      appId: 'dfws-playground'
+    });
+
+    DFWSShell.mountTopBar('#dfws-topbar-mount', {
+      appId: 'dfws-playground',
+      appName: 'DFWS Playground',
+      subtitle: 'Design System v1',
+      logoHtml: '<span aria-hidden="true" style="font-weight:800;">◆</span>',
+      actions: [
+        {
+          id: 'pg-top-switcher',
+          label: 'Apps',
+          icon: '⊞',
+          onClick: () => DFWSShell.openAppSwitcher()
+        }
+      ]
+    });
+
+    DFWSShell.mountBottomBar('#dfws-bottombar-mount', {
+      tabs: VIEWS,
+      activeTab: activeView,
+      onTabChange: (tabId) => switchView(tabId)
+    });
+
+    DFWSEngine.renderSettingsPanel('#dfws-settings-mount');
+
+    function openBeerdexModal() {
+      const content = `
+        <div class="pg-stack">
+          <p style="margin:0; color:var(--dfws-text-secondary);">
+            Cet aperçu montre la hiérarchie <strong>Liquid Glass</strong> : la modale utilise le verre réfractif dynamique
+            (<code>--dfws-lg-modal-surface</code> + filtre SVG injecté), tandis que les contrôles ci-dessous restent mats pour préserver la lisibilité.
+          </p>
+          <div class="pg-modal-matte-box">
+            <div class="pg-row pg-row--between">
+              <strong>Westvleteren XII (33 cl)</strong>
+              <span class="dfws-badge dfws-badge--accent">Abbaye Sint-Sixtus</span>
+            </div>
+            <div class="pg-field">
+              <label class="pg-label" for="pg-modal-note">Note de dégustation</label>
+              <input id="pg-modal-note" class="dfws-input" type="text" value="Riche, malt torréfié, finale chaleureuse">
+            </div>
+            <div class="pg-row pg-row--between">
+              <span class="pg-label">Note rapide</span>
+              <div class="dfws-segmented" id="pg-modal-rating">
+                <button type="button" class="dfws-segmented-btn">3★</button>
+                <button type="button" class="dfws-segmented-btn">4★</button>
+                <button type="button" class="dfws-segmented-btn is-active">5★</button>
+              </div>
+            </div>
+            <label class="pg-row" style="cursor:pointer;">
+              <input type="checkbox" class="dfws-toggle" checked>
+              <span class="pg-label">Ajouter à ma cave favorite</span>
+            </label>
+          </div>
+        </div>
+      `;
+
+      const footer = `
+        <button type="button" class="dfws-btn dfws-btn--ghost" data-dfws-modal-close>Fermer</button>
+        <button type="button" class="dfws-btn dfws-btn--primary" id="pg-modal-save">Enregistrer</button>
+      `;
+
+      const overlay = DFWSShell.openModal({
+        title: 'Fiche Beerdex · Westvleteren XII',
+        content,
+        footer,
+        size: 'md'
+      });
+
+      if (overlay) {
+        overlay.querySelectorAll('#pg-modal-rating .dfws-segmented-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            overlay.querySelectorAll('#pg-modal-rating .dfws-segmented-btn').forEach((b) => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+          });
+        });
+        overlay.querySelector('#pg-modal-save')?.addEventListener('click', () => {
+          DFWSShell.closeModal(overlay);
+          DFWSShell.toast('Dégustation enregistrée dans Beerdex', { type: 'success' });
+        });
+      }
+    }
+
+    function syncQuickControls(currentState) {
+      const s = currentState || DFWSEngine.getState();
+      document.querySelectorAll('#pg-quick-styles [data-style]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.style === s.style);
+      });
+      document.querySelectorAll('#pg-quick-quality [data-quality]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.quality === s.glassQuality);
+        btn.disabled = s.style !== 'liquid-glass';
+      });
+      document.querySelectorAll('#pg-quick-presets [data-preset]').forEach((btn) => {
+        btn.classList.toggle('dfws-pill--active', btn.dataset.preset === s.preset);
+      });
+
+      const badge = document.getElementById('pg-active-badge');
+      if (badge) badge.textContent = `${s.style} · ${s.preset}`;
+
+      const schemeEl = document.getElementById('pg-pill-scheme');
+      const qualityEl = document.getElementById('pg-pill-quality');
+      const fontEl = document.getElementById('pg-pill-font');
+      const densityEl = document.getElementById('pg-pill-density');
+      const radiusEl = document.getElementById('pg-pill-radius');
+
+      if (schemeEl) schemeEl.textContent = s.scheme || document.documentElement.getAttribute('data-dfws-scheme') || 'dark';
+      if (qualityEl) qualityEl.textContent = s.glassQuality;
+      if (fontEl) fontEl.textContent = s.font;
+      if (densityEl) densityEl.textContent = s.density;
+      if (radiusEl) radiusEl.textContent = s.radius;
+
+      if (activeView === 'tokens') renderTokensInspector();
+    }
+
+    function renderTokensInspector() {
+      const root = document.documentElement;
+      const cs = getComputedStyle(root);
+
+      const attrs = [
+        'data-dfws-app',
+        'data-dfws-style',
+        'data-dfws-preset',
+        'data-dfws-scheme',
+        'data-dfws-glass-quality',
+        'data-dfws-font',
+        'data-dfws-scale',
+        'data-dfws-radius',
+        'data-dfws-density',
+        'data-dfws-motion',
+        'data-dfws-perf'
+      ];
+
+      const attrList = document.getElementById('pg-attr-list');
+      if (attrList) {
+        attrList.innerHTML = attrs
+          .map((attr) => `<div class="pg-kv"><span>${attr}</span><strong>${root.getAttribute(attr) ?? '—'}</strong></div>`)
+          .join('');
+      }
+
+      const colorVars = [
+        '--dfws-bg',
+        '--dfws-bg-elevated',
+        '--dfws-surface',
+        '--dfws-surface-hover',
+        '--dfws-surface-2',
+        '--dfws-border',
+        '--dfws-border-strong',
+        '--dfws-text',
+        '--dfws-text-secondary',
+        '--dfws-text-muted',
+        '--dfws-accent',
+        '--dfws-accent-secondary',
+        '--dfws-success',
+        '--dfws-warning',
+        '--dfws-danger',
+        '--dfws-info'
+      ];
+
+      const swatchGrid = document.getElementById('pg-color-swatches');
+      if (swatchGrid) {
+        swatchGrid.innerHTML = colorVars
+          .map((token) => {
+            const val = cs.getPropertyValue(token).trim() || '—';
+            return `
+              <div class="pg-swatch">
+                <span class="pg-swatch-chip" style="background:var(${token});"></span>
+                <div class="pg-swatch-meta">
+                  <span class="pg-swatch-name">${token}</span>
+                  <span class="pg-swatch-val">${val}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      const metricVars = [
+        '--dfws-radius-card',
+        '--dfws-radius-sm',
+        '--dfws-radius-md',
+        '--dfws-radius-lg',
+        '--dfws-radius-pill',
+        '--dfws-grid-min',
+        '--dfws-grid-gap',
+        '--dfws-topbar-height',
+        '--dfws-bottombar-height',
+        '--dfws-z-modal',
+        '--dfws-lg-blur',
+        '--dfws-lg-backdrop-filter'
+      ];
+
+      const metricList = document.getElementById('pg-metric-tokens');
+      if (metricList) {
+        metricList.innerHTML = metricVars
+          .map((token) => {
+            const val = cs.getPropertyValue(token).trim() || '—';
+            return `<div class="pg-kv"><span>${token}</span><strong>${val}</strong></div>`;
+          })
+          .join('');
+      }
+    }
+
+    // Quick style / quality / preset bindings
+    document.querySelectorAll('#pg-quick-styles [data-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        DFWSEngine.setStyle(btn.dataset.style);
+        DFWSShell.toast(`Style activé : ${btn.textContent.trim()}`, { type: 'info', duration: 2000 });
+      });
+    });
+
+    document.querySelectorAll('#pg-quick-quality [data-quality]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        DFWSEngine.setGlassQuality(btn.dataset.quality);
+        DFWSShell.toast(`Qualité Liquid Glass : ${btn.dataset.quality}`, { type: 'info', duration: 2000 });
+      });
+    });
+
+    document.querySelectorAll('#pg-quick-presets [data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        DFWSEngine.setPreset(btn.dataset.preset);
+      });
+    });
+
+    // Interactive demo controls
+    document.getElementById('pg-open-switcher')?.addEventListener('click', () => DFWSShell.openAppSwitcher());
+    document.getElementById('pg-open-beerdex-modal')?.addEventListener('click', openBeerdexModal);
+    document.getElementById('pg-btn-modal-card')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openBeerdexModal();
+    });
+    document.getElementById('pg-beerdex-card')?.addEventListener('click', openBeerdexModal);
+    document.getElementById('pg-btn-open-beerdex-2')?.addEventListener('click', openBeerdexModal);
+
+    document.getElementById('pg-btn-toast-success')?.addEventListener('click', () => {
+      DFWSShell.toast('Action validée avec succès.', { type: 'success' });
+    });
+    document.getElementById('pg-btn-toast-info')?.addEventListener('click', () => {
+      DFWSShell.toast('Notification informative DFWS-Core.', { type: 'info' });
+    });
+    document.getElementById('pg-btn-toast-danger')?.addEventListener('click', () => {
+      DFWSShell.toast('Alerte critique simulée.', { type: 'danger' });
+    });
+
+    document.getElementById('pg-goto-appearance')?.addEventListener('click', () => switchView('appearance'));
+    document.getElementById('pg-refresh-tokens')?.addEventListener('click', renderTokensInspector);
+
+    document.querySelectorAll('#pg-demo-pills .dfws-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#pg-demo-pills .dfws-pill').forEach((p) => p.classList.remove('dfws-pill--active'));
+        pill.classList.add('dfws-pill--active');
+      });
+    });
+
+    document.querySelectorAll('#pg-demo-segmented .dfws-segmented-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pg-demo-segmented .dfws-segmented-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+      });
+    });
+
+    // ADExploit interactive shift & colleague toggle
+    document.querySelectorAll('#pg-ade-shift [data-shift]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pg-ade-shift [data-shift]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        const label = document.getElementById('pg-ade-shift-label');
+        if (label) {
+          label.textContent = btn.dataset.shift === 'morning' ? 'Service Matin' : 'Service Soir';
+        }
+      });
+    });
+
+    document.getElementById('pg-ade-colleague-toggle')?.addEventListener('change', (e) => {
+      const pill = document.getElementById('pg-ade-status-pill');
+      if (pill) {
+        pill.textContent = e.target.checked ? '1 salle active à fermer' : '3 salles à inspecter';
+      }
+    });
+
+    document.getElementById('pg-btn-apply-trappist')?.addEventListener('click', () => {
+      DFWSEngine.setPreset('trappist');
+      DFWSShell.toast('Préréglage Trappist appliqué', { type: 'success' });
+    });
+
+    document.getElementById('pg-btn-apply-iris')?.addEventListener('click', () => {
+      DFWSEngine.setPreset('iris-void');
+      DFWSShell.toast('Préréglage Iris Void appliqué', { type: 'info' });
+    });
+
+    DFWSEngine.onChange((nextState) => syncQuickControls(nextState));
+    syncQuickControls(state);
+  </script>
+</body>
+</html>

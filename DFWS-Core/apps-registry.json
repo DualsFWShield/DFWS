@@ -1,0 +1,145 @@
+[
+  {
+    "id": "dualsfwshield-hub",
+    "name": "DualsFWShield Hub",
+    "tagline": "Interactive portfolio hub & cyber-synthwave command center",
+    "url": "https://dualsfwshield.be",
+    "category": "hub",
+    "icon": "🛡️",
+    "accent": "#00F0FF",
+    "defaultStyle": "neon",
+    "status": "live"
+  },
+  {
+    "id": "beerdex",
+    "name": "Beerdex",
+    "tagline": "Zythology companion, barcode scanner, achievements & BAC tracker",
+    "url": "https://beerdex.be",
+    "category": "lifestyle",
+    "icon": "🍺",
+    "accent": "#FFC000",
+    "defaultStyle": "liquid-glass",
+    "status": "live"
+  },
+  {
+    "id": "dfwmeteo",
+    "name": "DFWMeteo",
+    "tagline": "Twelve numerical weather models resolved into one forecast",
+    "url": "https://dualsfwshield.github.io/DFWMeteo/",
+    "category": "utility",
+    "icon": "🌦️",
+    "accent": "#D71920",
+    "defaultStyle": "nothing",
+    "status": "live"
+  },
+  {
+    "id": "adexploit",
+    "name": "ADExploit",
+    "tagline": "Hourly auditorium schedule grid & mobile field checklist",
+    "url": "https://adexploit.dualsfwshield.be",
+    "category": "productivity",
+    "icon": "📅",
+    "accent": "#38BDF8",
+    "defaultStyle": "standard",
+    "status": "live"
+  },
+  {
+    "id": "dfwatch",
+    "name": "DFWatch",
+    "tagline": "Unified streaming tracker, watchlist & episode telemetry",
+    "url": "https://dfwatch.dualsfwshield.be",
+    "category": "media",
+    "icon": "🎬",
+    "accent": "#818CF8",
+    "defaultStyle": "liquid-glass",
+    "status": "live"
+  },
+  {
+    "id": "dfwol",
+    "name": "DFWol Studio",
+    "tagline": "Modernized study workspace, Bible reader & media tools",
+    "url": "https://dualsfwshield.github.io/DFWol/",
+    "category": "productivity",
+    "icon": "📖",
+    "accent": "#4A6DA7",
+    "defaultStyle": "liquid-glass",
+    "status": "live"
+  },
+  {
+    "id": "dfwdrive",
+    "name": "DFWDrive",
+    "tagline": "Personal cloud workspace & local-first file explorer",
+    "url": "https://dualsfwshield.github.io/DFWDrive/",
+    "category": "utility",
+    "icon": "☁️",
+    "accent": "#A3E635",
+    "defaultStyle": "standard",
+    "status": "live"
+  },
+  {
+    "id": "aethershare",
+    "name": "AetherShare",
+    "tagline": "Serverless E2EE Omnishare over P2P, NFC & optical QR stream",
+    "url": "https://share.dualsfwshield.be",
+    "category": "utility",
+    "icon": "🌌",
+    "accent": "#00F0FF",
+    "defaultStyle": "liquid-glass",
+    "status": "live"
+  },
+  {
+    "id": "monmaps",
+    "name": "MonMaps",
+    "tagline": "3D cockpit navigation, multi-route planner & speed telemetry",
+    "url": "https://dfwmaps.dualsfwshield.be",
+    "category": "navigation",
+    "icon": "🗺️",
+    "accent": "#3B82F6",
+    "defaultStyle": "liquid-glass",
+    "status": "live"
+  },
+  {
+    "id": "dfwcode",
+    "name": "DFWCode",
+    "tagline": "Custom vector QR code studio & link encoding engine",
+    "url": "https://dfwcode.dualsfwshield.be",
+    "category": "utility",
+    "icon": "📱",
+    "accent": "#20C20E",
+    "defaultStyle": "standard",
+    "status": "live"
+  },
+  {
+    "id": "void",
+    "name": "VOID",
+    "tagline": "100% client-side retro, glitch & aesthetic multimedia studio",
+    "url": "https://filetransformer.dualsfwshield.be",
+    "category": "creative",
+    "icon": "🎛️",
+    "accent": "#FF2A85",
+    "defaultStyle": "neon",
+    "status": "live"
+  },
+  {
+    "id": "updown",
+    "name": "UpDown",
+    "tagline": "Card game scorekeeper, bids, trump tracking & PDF export",
+    "url": "https://updown.dualsfwshield.be",
+    "category": "gaming",
+    "icon": "🃏",
+    "accent": "#6366F1",
+    "defaultStyle": "standard",
+    "status": "live"
+  },
+  {
+    "id": "dfws-playground",
+    "name": "DFWS Playground",
+    "tagline": "Interactive DFWS-Core token, style & component sandbox",
+    "url": "./playground.html",
+    "category": "system",
+    "icon": "✨",
+    "accent": "#FFC000",
+    "defaultStyle": "liquid-glass",
+    "status": "system"
+  }
+]

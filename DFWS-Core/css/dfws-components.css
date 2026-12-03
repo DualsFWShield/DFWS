@@ -429,6 +429,10 @@ html[data-dfws-modal-open="true"] .dfws-bottombar {
   -webkit-user-select: none;
 }
 
+.has-sliding-pill.is-scrollable-x {
+  touch-action: pan-x pan-y !important;
+}
+
 .has-sliding-pill > :not(.dfws-sliding-pill):not(.dfws-nav-pill):not(.lg-sliding-pill) {
   position: relative;
   z-index: 2;

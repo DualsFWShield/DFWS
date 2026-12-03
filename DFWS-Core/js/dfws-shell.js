@@ -612,6 +612,9 @@ function _syncControllerPill(ctrl, immediate = false, overrideItem = null) {
   if (!container || !pill || !container.isConnected) return;
   if (ctrl.drag?.isDragging) return;
 
+  const isScrollableX = container.scrollWidth > container.clientWidth + 2;
+  container.classList.toggle('is-scrollable-x', isScrollableX);
+
   const visibleItems = _getVisibleItems(ctrl);
   const target =
     overrideItem && visibleItems.includes(overrideItem)
@@ -770,6 +773,7 @@ function _attachContainerPill(container, options = {}) {
   const onPointerDown = (event) => {
     if (!ctrl.opts.enableDrag || !ctrl.container || !ctrl.pill || ctrl.drag) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (ctrl.container.scrollWidth > ctrl.container.clientWidth + 2) return;
 
     const visible = _getVisibleItems(ctrl);
     if (visible.length < 2) return;

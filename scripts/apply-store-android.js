@@ -213,11 +213,15 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.BufferedInputStream;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
@@ -267,6 +271,134 @@ public class DFWStorePlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("apps", out);
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void fetchLatestRelease(PluginCall call) {
+        String repo = call.getString("repo", "");
+        if (repo.isEmpty()) {
+            call.reject("Missing repo");
+            return;
+        }
+        new Thread(() -> {
+            try {
+                String currentUrl = "https://github.com/" + repo + "/releases/latest";
+                String tag = "";
+                for (int r = 0; r < 6; r++) {
+                    HttpURLConnection conn = null;
+                    try {
+                        conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setRequestMethod("HEAD");
+                        conn.setRequestProperty("User-Agent", "DFWStore-Android");
+                        conn.setConnectTimeout(10000);
+                        conn.setReadTimeout(10000);
+                        int code = conn.getResponseCode();
+                        if (code == 405) {
+                            conn.disconnect();
+                            conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                            conn.setInstanceFollowRedirects(false);
+                            conn.setRequestMethod("GET");
+                            conn.setRequestProperty("User-Agent", "DFWStore-Android");
+                            conn.setConnectTimeout(10000);
+                            conn.setReadTimeout(10000);
+                            code = conn.getResponseCode();
+                        }
+                        String loc = conn.getHeaderField("Location");
+                        if (loc == null || loc.isEmpty()) {
+                            break;
+                        }
+                        URL resolved = new URL(new URL(currentUrl), loc);
+                        currentUrl = resolved.toString();
+                        int tagIdx = currentUrl.indexOf("/releases/tag/");
+                        if (tagIdx >= 0) {
+                            String rawTag = currentUrl.substring(tagIdx + "/releases/tag/".length());
+                            int qIdx = rawTag.indexOf('?');
+                            if (qIdx >= 0) rawTag = rawTag.substring(0, qIdx);
+                            int hIdx = rawTag.indexOf('#');
+                            if (hIdx >= 0) rawTag = rawTag.substring(0, hIdx);
+                            int sIdx = rawTag.indexOf('/');
+                            if (sIdx >= 0) rawTag = rawTag.substring(0, sIdx);
+                            tag = URLDecoder.decode(rawTag, "UTF-8");
+                            break;
+                        }
+                    } finally {
+                        if (conn != null) conn.disconnect();
+                    }
+                }
+
+                if (tag.isEmpty()) {
+                    JSObject fail = new JSObject();
+                    fail.put("ok", false);
+                    fail.put("error", "no_tag");
+                    call.resolve(fail);
+                    return;
+                }
+
+                String htmlUrl = "https://github.com/" + repo + "/releases/tag/" + tag;
+                String metaUrl = "https://github.com/" + repo + "/releases/download/" + tag + "/release-meta.json";
+                String metaBody = null;
+                String walkUrl = metaUrl;
+                for (int r = 0; r < 6; r++) {
+                    HttpURLConnection conn = null;
+                    try {
+                        conn = (HttpURLConnection) new URL(walkUrl).openConnection();
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setRequestProperty("User-Agent", "DFWStore-Android");
+                        conn.setConnectTimeout(10000);
+                        conn.setReadTimeout(15000);
+                        int code = conn.getResponseCode();
+                        if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                            String loc = conn.getHeaderField("Location");
+                            if (loc == null || loc.isEmpty()) break;
+                            walkUrl = new URL(new URL(walkUrl), loc).toString();
+                            continue;
+                        }
+                        if (code >= 200 && code < 300) {
+                            StringBuilder sb = new StringBuilder();
+                            try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                                String line;
+                                while ((line = br.readLine()) != null) sb.append(line);
+                            }
+                            metaBody = sb.toString();
+                        }
+                        break;
+                    } finally {
+                        if (conn != null) conn.disconnect();
+                    }
+                }
+
+                if (metaBody == null || metaBody.isEmpty()) {
+                    JSObject noMeta = new JSObject();
+                    noMeta.put("ok", false);
+                    noMeta.put("tag", tag);
+                    noMeta.put("htmlUrl", htmlUrl);
+                    call.resolve(noMeta);
+                    return;
+                }
+
+                JSONObject metaJson = new JSONObject(metaBody);
+                String apkName = metaJson.optString("apkName", "");
+                String apkUrl = apkName.isEmpty() ? "" : "https://github.com/" + repo + "/releases/download/" + tag + "/" + apkName;
+                JSObject metaObj = JSObject.fromJSONObject(metaJson);
+
+                JSObject ok = new JSObject();
+                ok.put("ok", true);
+                ok.put("tag", tag);
+                ok.put("name", tag);
+                ok.put("htmlUrl", htmlUrl);
+                ok.put("apkUrl", apkUrl);
+                ok.put("apkName", apkName);
+                ok.put("apkSize", 0);
+                ok.put("meta", metaObj);
+                call.resolve(ok);
+            } catch (Throwable err) {
+                JSObject fail = new JSObject();
+                fail.put("ok", false);
+                fail.put("error", err.getMessage() != null ? err.getMessage() : "fetch_error");
+                call.resolve(fail);
+            }
+        }).start();
     }
 
     @PluginMethod

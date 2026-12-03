@@ -12,13 +12,16 @@
   margin: 0;
   padding: 0;
   min-height: 100%;
-  overflow-x: clip;
   background-color: var(--dfws-bg);
   color: var(--dfws-text);
   font-family: var(--dfws-font-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-size-adjust: 100%;
+}
+
+:where(html[data-dfws-app]) body {
+  overflow-x: clip;
 }
 
 :where(html[data-dfws-modal-open="true"]),

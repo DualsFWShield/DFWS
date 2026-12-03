@@ -4,13 +4,11 @@
 import { DFWSEngine } from '../DFWS-Core/js/dfws-engine.js';
 import { DFWSShell } from '../DFWS-Core/js/dfws-shell.js';
 
-const REGISTRY_URLS = [
-  '../DFWS-Core/apps-registry.json',
-  'https://ui.dualsfwshield.be/DFWS-Core/apps-registry.json'
-];
-const RELEASE_CACHE_KEY = 'dfws_store_releases_v1';
+const CDN_REGISTRY_URL = 'https://ui.dualsfwshield.be/DFWS-Core/apps-registry.json';
+const LOCAL_REGISTRY_URL = '../DFWS-Core/apps-registry.json';
+const RELEASE_CACHE_KEY = 'dfws_store_releases_v2';
 const TOKEN_STORAGE_KEY = 'dfws_store_github_token_v1';
-const RELEASE_TTL_MS = 10 * 60 * 1000;
+const RELEASE_TTL_MS = 2 * 60 * 1000;
 
 const ICON_REFRESH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
 const ICON_PALETTE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>';
@@ -109,8 +107,16 @@ function isUpdateAvailable(app) {
   if (!inst || !inst.installed || !rel || !rel.apkUrl) return false;
 
   const installedCode = Number(inst.versionCode) || 0;
-  if (rel.meta?.versionCode && installedCode > 0) {
-    return Number(rel.meta.versionCode) > installedCode;
+  if (rel.meta?.versionCode && installedCode > 0 && Number(rel.meta.versionCode) > installedCode) {
+    return true;
+  }
+  if (
+    rel.meta?.certSha256 &&
+    inst.certSha256 &&
+    rel.meta.ephemeralSignature === false &&
+    String(rel.meta.certSha256).toLowerCase() !== String(inst.certSha256).toLowerCase()
+  ) {
+    return true;
   }
   const parsed = parseVersionFromTag(rel.tag);
   if (rel.meta?.versionName && inst.versionName) {
@@ -132,16 +138,25 @@ function isUpdateAvailable(app) {
 }
 
 async function loadRegistry() {
-  for (const url of REGISTRY_URLS) {
+  const isLocalWebDev = !getNativeStorePlugin() &&
+    (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+  const urls = isLocalWebDev ? [LOCAL_REGISTRY_URL, CDN_REGISTRY_URL] : [CDN_REGISTRY_URL, LOCAL_REGISTRY_URL];
+
+  for (const url of urls) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
     try {
-      const res = await fetch(url, { cache: 'no-store' });
+      const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
       if (!res.ok) continue;
       const raw = await res.json();
       if (Array.isArray(raw)) {
         state.apps = raw.filter((app) => app && app.showInStore !== false && app.id !== 'adexploit');
         return;
       }
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      clearTimeout(timer);
+    }
   }
   state.apps = [];
 }
@@ -183,6 +198,27 @@ function pickApkAsset(assets = [], appId = '') {
 
 async function fetchReleaseForRepo(app, token) {
   if (!app.repo || !app.hasAndroidRelease) return null;
+
+  const plugin = getNativeStorePlugin();
+  if (plugin && typeof plugin.fetchLatestRelease === 'function') {
+    try {
+      const nativeRel = await plugin.fetchLatestRelease({ repo: app.repo, appId: app.id });
+      if (nativeRel?.ok && nativeRel?.apkUrl) {
+        return {
+          tag: nativeRel.tag || '',
+          name: nativeRel.name || nativeRel.tag || '',
+          notes: nativeRel.notes || 'Release signée DFWApps Suite.',
+          publishedAt: nativeRel.meta?.builtAt || '',
+          htmlUrl: nativeRel.htmlUrl || `https://github.com/${app.repo}/releases`,
+          apkUrl: nativeRel.apkUrl,
+          apkName: nativeRel.apkName || '',
+          apkSize: Number(nativeRel.apkSize) || 0,
+          meta: nativeRel.meta || null
+        };
+      }
+    } catch (_) {}
+  }
+
   const headers = { Accept: 'application/vnd.github+json' };
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -191,7 +227,10 @@ async function fetchReleaseForRepo(app, token) {
     : `https://api.github.com/repos/${app.repo}/releases/latest`;
 
   try {
-    const res = await fetch(endpoint, { headers });
+    const res = await fetch(endpoint, { headers, cache: 'no-store' });
+    if (res.status === 403 || res.status === 429) {
+      return { __rateLimited: true };
+    }
     if (!res.ok) return null;
     const payload = await res.json();
     const rel = Array.isArray(payload)
@@ -230,7 +269,7 @@ async function fetchAllReleases(force = false) {
   if (cached) {
     for (const [k, v] of Object.entries(cached)) state.releases.set(k, v);
     render();
-    return;
+    return { fetchedCount: Object.keys(cached).length, rateLimitedCount: 0, fromCache: true };
   }
 
   let token = '';
@@ -239,12 +278,26 @@ async function fetchAllReleases(force = false) {
   } catch (_) {}
 
   const androidApps = state.apps.filter((a) => a.hasAndroidRelease && a.repo);
+  let rateLimitedCount = 0;
+  let fetchedCount = 0;
+
   await Promise.all(androidApps.map(async (app) => {
     const info = await fetchReleaseForRepo(app, token);
-    if (info) state.releases.set(app.id, info);
+    if (info?.__rateLimited) {
+      rateLimitedCount++;
+      return;
+    }
+    if (info) {
+      state.releases.set(app.id, info);
+      fetchedCount++;
+    }
   }));
-  writeReleaseCache();
+
+  if (fetchedCount > 0) {
+    writeReleaseCache();
+  }
   render();
+  return { fetchedCount, rateLimitedCount, fromCache: false };
 }
 
 async function refreshInstalledState() {
@@ -686,7 +739,16 @@ async function init() {
         variant: 'ghost',
         onClick: async () => {
           DFWSShell.toast('Vérification des releases GitHub…', { type: 'info', duration: 1500 });
-          await Promise.all([fetchAllReleases(true), refreshInstalledState()]);
+          await loadRegistry();
+          const [res] = await Promise.all([fetchAllReleases(true), refreshInstalledState()]);
+          const updatesCount = state.apps.filter((a) => isUpdateAvailable(a)).length;
+          if (res?.rateLimitedCount > 0) {
+            DFWSShell.toast('Limite API GitHub atteinte (60 req/h) — ajoutez un jeton dans Paramètres ou mettez à jour DFWApps Store.', { type: 'warning', duration: 4000 });
+          } else if (updatesCount > 0) {
+            DFWSShell.toast(`${updatesCount} mise${updatesCount > 1 ? 's' : ''} à jour détectée${updatesCount > 1 ? 's' : ''}.`, { type: 'success' });
+          } else {
+            DFWSShell.toast(`Catalogue à jour (${state.releases.size} releases vérifiées).`, { type: 'info' });
+          }
         }
       },
       {
@@ -743,7 +805,19 @@ async function init() {
     render();
   });
 
-  document.getElementById('btn-force-refresh')?.addEventListener('click', () => fetchAllReleases(true));
+  document.getElementById('btn-force-refresh')?.addEventListener('click', async () => {
+    DFWSShell.toast('Vérification des releases GitHub…', { type: 'info', duration: 1500 });
+    await loadRegistry();
+    const [res] = await Promise.all([fetchAllReleases(true), refreshInstalledState()]);
+    const updatesCount = state.apps.filter((a) => isUpdateAvailable(a)).length;
+    if (res?.rateLimitedCount > 0) {
+      DFWSShell.toast('Limite API GitHub atteinte (60 req/h) — ajoutez un jeton dans Paramètres ou mettez à jour DFWApps Store.', { type: 'warning', duration: 4000 });
+    } else if (updatesCount > 0) {
+      DFWSShell.toast(`${updatesCount} mise${updatesCount > 1 ? 's' : ''} à jour détectée${updatesCount > 1 ? 's' : ''}.`, { type: 'success' });
+    } else {
+      DFWSShell.toast(`Catalogue à jour (${state.releases.size} releases vérifiées).`, { type: 'info' });
+    }
+  });
   document.getElementById('btn-open-install-perm')?.addEventListener('click', async () => {
     try {
       await getNativeStorePlugin()?.openInstallPermissionSettings();
@@ -793,7 +867,10 @@ async function init() {
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) refreshInstalledState();
+    if (!document.hidden) {
+      refreshInstalledState();
+      fetchAllReleases(false);
+    }
   });
   window.addEventListener('focus', () => refreshInstalledState());
 

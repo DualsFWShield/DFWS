@@ -111,14 +111,19 @@
     "icon": "🌦️",
     "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwmeteo.svg",
     "accent": "#D71920",
-    "defaultStyle": "nothing",
-    "integration": "independent",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
     "platforms": [
-      "web"
+      "web",
+      "android"
     ],
-    "packageId": null,
-    "androidScheme": null,
-    "hasAndroidRelease": false,
+    "packageId": "be.dualsfwshield.dfwmeteo",
+    "packageIds": [
+      "be.dualsfwshield.dfwmeteo",
+      "com.dfwmeteo.app"
+    ],
+    "androidScheme": "dfws-dfwmeteo",
+    "hasAndroidRelease": true,
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="dfws-mono-cut-dfwbureacracy">
+      <rect width="1024" height="1024" fill="black" />
+      <g transform="rotate(-7 448 504)">
+        <rect x="276" y="264" width="344" height="464" rx="36" fill="white" />
+        <rect x="334" y="338" width="168" height="26" rx="13" fill="black" />
+        <rect x="334" y="394" width="228" height="22" rx="11" fill="black" />
+        <rect x="334" y="444" width="144" height="22" rx="11" fill="black" />
+      </g>
+      <g fill="black" stroke="black" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M 594,382 C 642,382 674,414 674,456 C 674,486 656,506 642,526 C 632,540 634,558 652,566 H 724 C 748,566 764,582 764,606 V 656 C 764,672 752,684 736,684 H 452 C 436,684 424,672 424,656 V 606 C 424,582 440,566 464,566 H 536 C 554,558 556,540 546,526 C 532,506 514,486 514,456 C 514,414 546,382 594,382 Z" />
+        <rect x="444" y="698" width="300" height="40" rx="18" />
+      </g>
+    </mask>
+  </defs>
+  <g fill="#FFFFFF" mask="url(#dfws-mono-cut-dfwbureacracy)">
+    <rect width="1024" height="1024" />
+  </g>
+  <g fill="#FFFFFF">
+    <path d="M 594,382 C 642,382 674,414 674,456 C 674,486 656,506 642,526 C 632,540 634,558 652,566 H 724 C 748,566 764,582 764,606 V 656 C 764,672 752,684 736,684 H 452 C 436,684 424,672 424,656 V 606 C 424,582 440,566 464,566 H 536 C 554,558 556,540 546,526 C 532,506 514,486 514,456 C 514,414 546,382 594,382 Z" />
+    <rect x="444" y="698" width="300" height="40" rx="18" />
+  </g>
+</svg>

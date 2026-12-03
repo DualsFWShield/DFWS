@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="dfws-base-dfwbureacracy" x1="0" y1="0" x2="0" y2="1" gradientTransform="rotate(15 0.5 0.5)">
+      <stop offset="0%" stop-color="#1A1D24" />
+      <stop offset="100%" stop-color="#111318" />
+    </linearGradient>
+    <linearGradient id="dfws-bevel-dfwbureacracy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+      <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <filter id="dfws-fg-shadow-dfwbureacracy" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.28" />
+    </filter>
+    <linearGradient id="bu-paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7F8FB" />
+      <stop offset="100%" stop-color="#DCE2EC" />
+    </linearGradient>
+    <linearGradient id="bu-stamp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F43F5E" />
+      <stop offset="100%" stop-color="#BE123C" />
+    </linearGradient>
+    <linearGradient id="bu-pad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FB7185" />
+      <stop offset="100%" stop-color="#E11D48" />
+    </linearGradient>
+  </defs>
+  <!-- Layer 1: Matte Graphite Squircle Base + 2px 8% Top Bevel -->
+  <path d="M 256,12 H 768 C 940,12 1012,84 1012,256 V 768 C 1012,940 940,1012 768,1012 H 256 C 84,1012 12,940 12,768 V 256 C 12,84 84,12 256,12 Z" fill="url(#dfws-base-dfwbureacracy)" stroke="url(#dfws-bevel-dfwbureacracy)" stroke-width="2" />
+  <!-- Layer 2: Official Administrative Form Back Plane -->
+  <g transform="rotate(-7 448 504)">
+    <rect x="276" y="264" width="344" height="464" rx="36" fill="url(#bu-paper)" />
+    <rect x="334" y="338" width="168" height="26" rx="13" fill="#AEB8CA" />
+    <rect x="334" y="394" width="228" height="22" rx="11" fill="#C4CCD9" />
+    <rect x="334" y="444" width="144" height="22" rx="11" fill="#C4CCD9" />
+  </g>
+  <!-- Layer 3: Tactile 2.5D Crimson Bureaucratic Stamp Foreground -->
+  <g filter="url(#dfws-fg-shadow-dfwbureacracy)">
+    <path d="M 594,382 C 642,382 674,414 674,456 C 674,486 656,506 642,526 C 632,540 634,558 652,566 H 724 C 748,566 764,582 764,606 V 656 C 764,672 752,684 736,684 H 452 C 436,684 424,672 424,656 V 606 C 424,582 440,566 464,566 H 536 C 554,558 556,540 546,526 C 532,506 514,486 514,456 C 514,414 546,382 594,382 Z" fill="url(#bu-stamp)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" />
+    <rect x="444" y="698" width="300" height="40" rx="18" fill="url(#bu-pad)" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2" />
+  </g>
+</svg>

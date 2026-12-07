@@ -1,32 +1,24 @@
 # DFWS-Core — 15-Minute Migration Guide for Existing DFWApps
 
-This guide explains how to wire **DFWS-Core** (hosted at `https://ui.dualsfwshield.be/DFWS-Core/`) into an existing zero-build DFWApp (**DFWatch**, **DFWMeteo**, **DFWol**, etc.) **without rewriting business logic or breaking existing CSS layouts**.
+This guide explains how to wire **DFWS-Core** (`https://ui.dualsfwshield.be/DFWS-Core/`) into an existing zero-build static web/Capacitor app **without rewriting business logic or breaking existing CSS layouts**.
 
-> **Note:** `Beerdex` (`beerdex.be`) and `ADExploit` (`adexploit.dualsfwshield.be`) are intentionally kept independent and are not required to migrate.
+> **Independent Flagship Policy:** `Beerdex` (`beerdex.be`) and `ADExploit` (`adexploit.dualsfwshield.be`) stay independent outside `DFWS-Core` while remaining listed in `apps-registry.json` with their original icons.
 
-The strategy uses **CSS Variable Aliasing** + **Progressive Shell Adoption**: existing app variables (`--void`, `--surface-1`, `--bg`, `--text-primary`, etc.) are mapped to `--dfws-*` tokens so all 5 UI styles (`Standard`, `Liquid Glass`, `Nothing OS`, `Flat`, `Neon`) and all 14+ presets work immediately.
+The standard pattern adds just **two non-invasive integration files** (`dfws-adapter.css` + `dfws-bridge.js`) on top of the app's existing code, mapping legacy CSS variables to `--dfws-*` and registering native surfaces for Liquid Glass & sliding pills.
 
 ---
 
 ## Step 1 — Link `DFWS-Core` & Declare App Defaults (2 min)
 
-Link the live CDN stylesheets and scripts from `https://ui.dualsfwshield.be/DFWS-Core/` (or vendor `./dfws-core/` locally):
+In `index.html`:
+1. Set `data-dfws-app`, `data-dfws-default-style`, and `data-dfws-default-preset` on `<html>`.
+2. Ensure `<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">`.
+3. Load `dfws-bootstrap.js` and `dfws-core.css` **before** your app stylesheets.
+4. Load `dfws-adapter.css` **after** your app stylesheets, and `<script type="module" src="dfws-bridge.js"></script>` at the end of `<body>`.
+5. Remove any legacy `class="theme-dark"` on `<body>` and any inline `<svg><filter>` Liquid Glass blocks (`DFWSEngine` injects `#dfws-liquid-glass-svg` dynamically).
 
-1. Add `data-dfws-app`, `data-dfws-default-style`, and `data-dfws-default-preset` on `<html>`.
-2. Ensure `viewport-fit=cover` is in the viewport `<meta>` tag.
-3. Add the anti-FOUC `<script>` (or `dfws-bootstrap.js`) and load `https://ui.dualsfwshield.be/DFWS-Core/css/dfws-core.css` **before** your existing app CSS.
-4. Remove any legacy `class="theme-dark"` on `<body>` and any hardcoded `<svg><filter>` Liquid Glass blocks (`DFWSEngine` injects `#dfws-liquid-glass-svg` dynamically).
-
-### Before (`DFWatch/index.html`)
 ```html
-<html lang="fr">
-<head>
-  <link rel="stylesheet" href="app/css/style.css">
-</head>
-```
-
-### After
-```html
+<!DOCTYPE html>
 <html
   lang="fr"
   data-dfws-app="dfwatch"
@@ -34,196 +26,187 @@ Link the live CDN stylesheets and scripts from `https://ui.dualsfwshield.be/DFWS
   data-dfws-default-preset="iris-void"
 >
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <script>(function(){try{var r=document.documentElement,id=r.getAttribute('data-dfws-app')||'dfws-app',s=JSON.parse(localStorage.getItem('dfws_theme_v1_'+id)||localStorage.getItem('dfws_theme_v1_shared')||'{}');r.setAttribute('data-dfws-style',s.style||r.getAttribute('data-dfws-default-style')||'standard');r.setAttribute('data-dfws-preset',s.preset||r.getAttribute('data-dfws-default-preset')||'dark-gold');if(s.preset==='light')r.setAttribute('data-dfws-scheme','light');}catch(_){}})();</script>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <script src="https://ui.dualsfwshield.be/DFWS-Core/js/dfws-bootstrap.js"></script>
   <link rel="stylesheet" href="https://ui.dualsfwshield.be/DFWS-Core/css/dfws-core.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="app/css/style.css">
-  <link rel="stylesheet" href="app/css/dfws-adapter.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dfws-adapter.css">
 </head>
 ```
 
 ---
 
-## Step 2 — Alias Legacy CSS Variables to `--dfws-*` (5 min)
+## Step 2 — Alias Legacy CSS Variables & Styles in `dfws-adapter.css` (5 min)
 
-Instead of rewriting hundreds of CSS rules on day one, replace hardcoded `:root` hex values in your app stylesheet with aliases pointing to `--dfws-*`. Your existing grid, cards, and layout math keep working untouched while dynamically responding to presets, Light/Dark, and Nothing OS.
+Instead of rewriting hundreds of CSS rules, map the app's existing `:root` custom properties to `--dfws-*` inside `dfws-adapter.css`, and style the 5 DFWS modes (`standard`, `liquid-glass`, `nothing`, `flat`, `neon`) for your app's native containers:
 
-### Example A — ADExploit Companion (`css/app.css`)
-
-**Before:**
 ```css
-:root {
-  --bg-primary: #0b0f19;
-  --bg-secondary: #0f172a;
-  --bg-card: #131c31;
-  --bg-accent: #0284c7;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --border-color: #1e293b;
-}
-```
+/* dfws-adapter.css */
+:root[data-dfws-app="myapp"] {
+  --dfws-z-backdrop: 890;
+  --dfws-z-modal: 900;
+  --dfws-z-switcher: 950;
+  --dfws-z-toast: 1000;
 
-**After (Aliased to DFWS-Core):**
-```css
-:root {
+  /* Alias legacy tokens */
   --bg-primary: var(--dfws-bg);
-  --bg-secondary: var(--dfws-bg-elevated);
   --bg-card: var(--dfws-surface);
-  --bg-accent: var(--dfws-accent);
+  --bg-elevated: var(--dfws-surface-2);
+  --accent: var(--dfws-accent);
   --text-primary: var(--dfws-text);
   --text-secondary: var(--dfws-text-secondary);
   --border-color: var(--dfws-border);
-  --safe-top: var(--dfws-safe-top);
-  --safe-bottom: var(--dfws-safe-bottom);
+}
+
+:root[data-dfws-app="myapp"] body {
+  background-color: var(--dfws-bg);
+  color: var(--dfws-text);
+  font-family: var(--dfws-font-main);
+  padding-top: var(--dfws-safe-top);
+  padding-bottom: var(--dfws-safe-bottom);
+  overflow-x: clip;
+}
+
+/* Liquid Glass: soft borders, NO rectangular box around nested headers */
+:root[data-dfws-app="myapp"][data-dfws-style="liquid-glass"] .main-header {
+  background: var(--dfws-lg-surface-strong, var(--dfws-surface-glass)) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--dfws-lg-border, rgba(255, 255, 255, 0.06)) !important;
+  backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur));
+  -webkit-backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur));
+  box-shadow: var(--dfws-lg-card-specular), var(--dfws-lg-card-shadow);
+}
+
+:root[data-dfws-app="myapp"][data-dfws-style="liquid-glass"] .nav-bar {
+  background: var(--dfws-lg-surface-strong, var(--dfws-surface-glass)) !important;
+  border: 1px solid var(--dfws-lg-border-chrome, rgba(255, 255, 255, 0.11)) !important;
+  border-radius: var(--dfws-radius-pill);
+  backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur));
+  -webkit-backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur));
+  box-shadow: var(--dfws-lg-specular), var(--dfws-lg-shadow);
+}
+
+/* Suppress static active pill styling when DFWSShell sliding pill is active */
+:root[data-dfws-app="myapp"] .nav-bar.has-sliding-pill .nav-tab.active,
+:root[data-dfws-app="myapp"] .nav-bar.has-sliding-pill .nav-tab.is-pill-hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Mobile-first touch target guard */
+@media (max-width: 640px) {
+  :root[data-dfws-app="myapp"] .dfws-fab-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 ```
-> Note: Delete `body.theme-light { ... }` overrides—`DFWSEngine` manages `[data-dfws-scheme="light"]` and `[data-dfws-preset="light"]` automatically. For `grid.css` `.ade-time-slot` borders, swap `rgba(255, 255, 255, 0.16)` with `var(--dfws-border-strong)`.
+
+> **Watch Out for Nested Glass:** If an `.app-header` sits *inside* a glass `.container` card, set `.app-header { background: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; }` in `liquid-glass` so it never renders a sharp rectangle inside the card.
 
 ---
 
-### Example B — DFWatch (`app/css/style.css`)
+## Step 3 — Wire `dfws-bridge.js` (Engine, Refraction, Sliding Pills & Switcher) (4 min)
 
-DFWatch's native "Cinematic Void" palette is preserved as the built-in **`iris-void`** preset in DFWS-Core (`data-dfws-default-preset="iris-void"`).
-
-**Before:**
-```css
-:root {
-  --void: #08080f;
-  --surface-1: #0e0e18;
-  --surface-2: #13131f;
-  --surface-3: #1a1a28;
-  --iris-400: #8b5cf6;
-  --cyan-400: #22d3ee;
-  --text-primary: #f0f0f5;
-  --text-secondary: #a1a1b8;
-  --text-muted: #8b8ba7;
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-default: rgba(255, 255, 255, 0.10);
-}
-```
-
-**After:**
-```css
-:root {
-  --void: var(--dfws-bg);
-  --surface-1: var(--dfws-bg-elevated);
-  --surface-2: var(--dfws-surface);
-  --surface-3: var(--dfws-surface-2);
-  --iris-400: var(--dfws-accent);
-  --cyan-400: var(--dfws-accent-secondary);
-  --text-primary: var(--dfws-text);
-  --text-secondary: var(--dfws-text-secondary);
-  --text-muted: var(--dfws-text-muted);
-  --border-subtle: var(--dfws-border);
-  --border-default: var(--dfws-border-strong);
-  --emerald: var(--dfws-success);
-  --amber: var(--dfws-warning);
-  --danger: var(--dfws-danger);
-}
-```
-
----
-
-### Example C — DFWMeteo (`styles.css`)
-
-DFWMeteo defaults to `data-dfws-default-style="nothing"` and `data-dfws-default-preset="nothing"` (preserving authentic `#D71920` red accent and dot-matrix typography) while unlocking `Liquid Glass` and `Standard` for users who want them.
-
-**Before:**
-```css
-:root {
-  --bg: #060910;
-  --bg-soft: #090e19;
-  --surface: rgba(14, 21, 37, 0.7);
-  --surface-solid: #0d1422;
-  --surface-2: rgba(255, 255, 255, 0.035);
-  --line: rgba(220, 233, 255, 0.085);
-  --line-strong: rgba(220, 233, 255, 0.16);
-  --text: #f4f7fc;
-  --text-2: #cbd5e5;
-  --muted: #909db5;
-}
-```
-
-**After:**
-```css
-:root {
-  --bg: var(--dfws-bg);
-  --bg-soft: var(--dfws-bg-elevated);
-  --surface: var(--dfws-surface-glass);
-  --surface-solid: var(--dfws-surface);
-  --surface-2: var(--dfws-surface-2);
-  --line: var(--dfws-border);
-  --line-strong: var(--dfws-border-strong);
-  --text: var(--dfws-text);
-  --text-2: var(--dfws-text-secondary);
-  --muted: var(--dfws-text-muted);
-}
-```
-
----
-
-## Step 3 — Initialize `DFWSEngine` & `DFWSShell` in JS (4 min)
-
-Import `DFWSEngine` and `DFWSShell` in a dedicated ES module bridge (or at the top of `js/app.js`):
+Create `dfws-bridge.js` as an ES Module:
 
 ```js
-import { DFWSEngine } from 'https://ui.dualsfwshield.be/DFWS-Core/js/dfws-engine.js';
-import { DFWSShell } from 'https://ui.dualsfwshield.be/DFWS-Core/js/dfws-shell.js';
+const CDN_BASE = 'https://ui.dualsfwshield.be/DFWS-Core';
 
-// 1. Initialize theme engine (applies saved user override or HTML default)
+const [{ DFWSEngine }, { DFWSShell }] = await Promise.all([
+  import(`${CDN_BASE}/js/dfws-engine.js`),
+  import(`${CDN_BASE}/js/dfws-shell.js`)
+]);
+
 DFWSEngine.init({
-  appId: 'dfwatch',                 // matches data-dfws-app
-  defaultStyle: 'liquid-glass',     // matches data-dfws-default-style
-  defaultPreset: 'iris-void'        // matches data-dfws-default-preset
+  appId: 'myapp',
+  defaultStyle: 'liquid-glass',
+  defaultPreset: 'dark-gold',
+  syncHubUrl: `${CDN_BASE}/sync-hub.html`
 });
 
-// 2. Initialize shell (ESC handler, toast stack, App Switcher registry)
-DFWSShell.init({ appId: 'dfwatch' });
-
-// 3. Optional: react to theme changes in canvas/charts
-DFWSEngine.onChange((state) => {
-  // e.g. redraw weather rings or schedule overlays using getComputedStyle()
+DFWSShell.init({
+  appId: 'myapp',
+  registryUrl: `${CDN_BASE}/apps-registry.json`
 });
+
+// 1. Register native chrome/modal selectors for SVG optical refraction
+DFWSEngine.registerGlassTargets([
+  { selector: '.nav-bar', kind: 'bottombar', depth: 11, strength: 58, chromaticAberration: 3, blur: 2.5, saturate: 1.8, brightness: 1.06 },
+  { selector: '.modal-box', kind: 'modal', depth: 14, strength: 64, chromaticAberration: 3, blur: 3.5, saturate: 1.8, brightness: 1.05 }
+]);
+
+// 2. Attach smooth sliding + drag-to-scrub capsule to native tab/bottom bars
+const navBar = document.querySelector('.nav-bar');
+if (navBar) {
+  DFWSShell.attachSlidingPill(navBar, {
+    itemSelector: '.nav-tab',
+    activeClass: 'active',
+    pillClass: 'dfws-sliding-pill'
+  });
+}
+
+// 3. Open the unified Appearance Settings Modal
+export function openDFWSAppearanceModal() {
+  const host = document.createElement('div');
+  DFWSEngine.renderSettingsPanel(host);
+  DFWSShell.openModal({
+    title: 'Apparence & Thème DFWS',
+    size: 'lg',
+    content: host,
+    footer: '<button type="button" class="dfws-btn dfws-btn--primary" data-dfws-modal-close>Fermer</button>'
+  });
+}
+
+// 4. Bind App Switcher button (use DFWSShell.SWITCHER_ICON_SVG, never raw ⊞)
+const switcherBtn = document.getElementById('btn-myapp-switcher');
+if (switcherBtn) {
+  switcherBtn.innerHTML = DFWSShell.SWITCHER_ICON_SVG;
+  switcherBtn.addEventListener('click', () => DFWSShell.openAppSwitcher());
+}
 ```
-
-### Replacing Legacy Header/Toast/Modal Calls Incrementally
-- **App Switcher**: Bind your brand logo/title button to `DFWSShell.openAppSwitcher()`, or mount the canonical floating bar with `DFWSShell.mountTopBar('#topbar', { appId, appName, subtitle })`.
-- **Toasts**: Replace custom toast helpers with `DFWSShell.toast('Saved!', { type: 'success' })`.
-- **Modals**: Wrap or migrate modal openers to `DFWSShell.openModal({ title, content, footer })` so `data-dfws-modal-open="true"` and Liquid Glass backdrop refraction update automatically.
 
 ---
 
-## Step 4 — Mount the Appearance Settings Panel (2 min)
+## Step 4 — Unified Icons & PWA Manifest (2 min)
 
-Add a mount container inside your app's existing Settings tab, drawer, or modal:
+1. Replace the app icon with a **Tactile Semi-Flat 2.5D** `icon.svg` and an **Adaptive Monochrome** `icon-monochrome.svg` matching [ICON_GUIDELINES.md](./ICON_GUIDELINES.md).
+2. Update `manifest.json` (or `manifest.webmanifest`) to expose both icons:
 
-```html
-<div id="dfws-settings-mount"></div>
+```json
+{
+  "name": "DFWMyApp",
+  "short_name": "DFWMyApp",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111318",
+  "theme_color": "#111318",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "icon-monochrome.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "monochrome" }
+  ]
+}
 ```
-
-Then render the full reactive control panel in one line:
-
-```js
-DFWSEngine.renderSettingsPanel('#dfws-settings-mount');
-```
-
-This immediately gives your users:
-- UI Style switcher (`Standard`, `Liquid Glass`, `Nothing OS`, `Flat`, `Neon`)
-- Liquid Glass quality selector (`Full` vs `Light`)
-- All 14 color presets + per-token custom color pickers
-- Typography, Scale, Radius, Grid Density, Reduced Motion, and Performance controls
-- `.dfwstheme` file export/import, clipboard JSON copy/paste, and legacy `THEME_<base64>` Beerdex import
-- Reset to app defaults button
 
 ---
 
-## Step 5 — Quick Verification Checklist (2 min)
+## Step 5 — Register in Ecosystem & Enable CI (Pages + Capacitor APK + Store) (2 min)
 
-1. Serve locally via HTTP (ES modules do not load over `file://`):
-   ```bash
-   npx serve .
-   ```
-2. Verify `<html>` displays `data-dfws-app`, `data-dfws-style`, `data-dfws-preset`, and `data-dfws-scheme`.
-3. Switch between **Standard**, **Liquid Glass** (confirm `#dfws-liquid-glass-svg` is injected in DOM), and **Nothing OS** (confirm `#D71920` red accent on `nothing` preset and dot-matrix headings).
-4. Toggle **Light** and **Dark** presets—confirm no elements retain hardcoded dark/light colors.
-5. Test at mobile width (`375px`) with safe-area padding and verify the **App Switcher** opens and highlights the current app.
+1. Add or update the app's entry in [`DFWS-Core/apps-registry.json`](./apps-registry.json) (`id`, `name`, `url`, `repo`, `iconUrl`, `monochromeIconUrl`, `packageId: "be.dualsfwshield.<id>"`, `androidScheme: "dfws-<id>"`, `hasAndroidRelease: true`, `showInLauncher: true`, `showInStore: true`).
+2. Add GitHub Actions workflows:
+   - `.github/workflows/deploy-pages.yml` — deploys static web bundle to GitHub Pages.
+   - `.github/workflows/android-capacitor.yml` — syncs `./www/`, generates adaptive + Android 13+ `ic_launcher_monochrome.png` icons, runs `scripts/apply-dfws-android.js` (`DFWSLauncherPlugin` + custom URI scheme `dfws-<id>`), signs the `.apk` (`ANDROID_KEYSTORE_BASE64`), and publishes a GitHub Release with `release-meta.json` so **DFWApps Store** and `dualsfwshield.be/downloads` detect it automatically.
+
+---
+
+## Step 6 — Verification Checklist
+
+1. Serve via HTTP (`npx serve .`, PowerShell `HttpListener`, or VS Code Live Server — ES modules do not load over `file://`).
+2. Verify all 5 styles (`standard`, `liquid-glass`, `nothing`, `flat`, `neon`) in dark & light schemes.
+3. Confirm sliding pills move smoothly on click & touch drag without blocking vertical scroll.
+4. Test at mobile width (`390×844`): zero horizontal overflow (`scrollWidth <= innerWidth`), `44px` touch targets, bottom-sheet Appearance & App Switcher modals, and zero console errors.

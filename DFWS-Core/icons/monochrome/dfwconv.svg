@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="dfws-mono-cut-dfwconv">
+      <rect width="1024" height="1024" fill="black" />
+      <g fill="white">
+        <path d="M 332,248 H 660 C 724,248 776,300 776,364 V 556 C 776,620 724,672 660,672 H 396 L 284,764 C 271,774 252,765 252,748 V 656 C 232,630 224,595 224,556 V 364 C 224,300 276,248 332,248 Z" />
+      </g>
+      <g fill="black" stroke="black" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="448" y="458" width="344" height="304" rx="56" />
+      </g>
+    </mask>
+    <mask id="dfws-mono-bars-dfwconv">
+      <rect width="1024" height="1024" fill="black" />
+      <rect x="448" y="458" width="344" height="304" rx="56" fill="white" />
+      <g fill="black">
+        <rect x="510" y="616" width="44" height="92" rx="22" />
+        <rect x="578" y="556" width="44" height="152" rx="22" />
+        <rect x="646" y="514" width="44" height="194" rx="22" />
+        <rect x="714" y="582" width="44" height="126" rx="22" />
+      </g>
+    </mask>
+  </defs>
+  <g fill="#FFFFFF" mask="url(#dfws-mono-cut-dfwconv)">
+    <rect width="1024" height="1024" />
+  </g>
+  <g fill="#FFFFFF" mask="url(#dfws-mono-bars-dfwconv)">
+    <rect width="1024" height="1024" />
+  </g>
+</svg>

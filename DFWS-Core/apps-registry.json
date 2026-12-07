@@ -490,6 +490,30 @@
     "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwdrive.svg"
   },
   {
+    "id": "dfwconv",
+    "name": "DFWConv",
+    "tagline": "Local-first WhatsApp chat viewer, 50+ analytics, Wrapped cards & optional AI studio",
+    "url": "https://dfwconv.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWConv",
+    "category": "utility",
+    "flagship": false,
+    "icon": "💬",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwconv.svg",
+    "accent": "#25D366",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web"
+    ],
+    "packageId": null,
+    "androidScheme": null,
+    "hasAndroidRelease": false,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwconv.svg"
+  },
+  {
     "id": "dfws-playground",
     "name": "DFWS Playground",
     "tagline": "Interactive DFWS-Core token, Liquid Glass refraction & sliding pill sandbox",

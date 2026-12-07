@@ -514,6 +514,32 @@
     "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwconv.svg"
   },
   {
+    "id": "dfwlabel",
+    "name": "DFWLabel",
+    "legacyName": "Label Maker Studio",
+    "tagline": "WYSIWYG physical-precision label studio, batch import & print layout engine",
+    "url": "https://label.dualsfwshield.be",
+    "repo": "DualsFWShield/Label-maker",
+    "category": "productivity",
+    "flagship": false,
+    "icon": "🏷️",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwlabel.svg",
+    "accent": "#8B5CF6",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwlabel",
+    "androidScheme": "dfws-dfwlabel",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwlabel.svg"
+  },
+  {
     "id": "dfws-playground",
     "name": "DFWS Playground",
     "tagline": "Interactive DFWS-Core token, Liquid Glass refraction & sliding pill sandbox",

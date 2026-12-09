@@ -6,7 +6,8 @@ import { DFWSShell } from '../DFWS-Core/js/dfws-shell.js';
 
 const CDN_REGISTRY_URL = 'https://ui.dualsfwshield.be/DFWS-Core/apps-registry.json';
 const LOCAL_REGISTRY_URL = '../DFWS-Core/apps-registry.json';
-const RELEASE_CACHE_KEY = 'dfws_store_releases_v2';
+const RELEASE_CACHE_KEY = 'dfws_store_releases_v3';
+const VARIANT_STORAGE_KEY = 'dfws_store_variants_v1';
 const TOKEN_STORAGE_KEY = 'dfws_store_github_token_v1';
 const RELEASE_TTL_MS = 2 * 60 * 1000;
 
@@ -22,6 +23,7 @@ const state = {
   releases: new Map(),
   installed: new Map(),
   progress: new Map(),
+  selectedVariants: new Map(),
   filter: 'all',
   view: 'discover',
   search: '',
@@ -29,6 +31,82 @@ const state = {
   canInstallPackages: true,
   busyQueue: false
 };
+
+function loadSavedVariants() {
+  try {
+    const raw = localStorage.getItem(VARIANT_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      for (const [k, v] of Object.entries(parsed)) {
+        if (typeof v === 'string' && v) state.selectedVariants.set(k, v);
+      }
+    }
+  } catch (_) {}
+}
+
+function getAppVariants(app) {
+  return Array.isArray(app?.apkVariants) && app.apkVariants.length > 0 ? app.apkVariants : null;
+}
+
+function getInstalledForVariant(app, variant) {
+  const inst = state.installed.get(app.id);
+  if (!inst) return null;
+  if (!variant) return inst.installed ? inst : null;
+  if (Array.isArray(inst.installedPackages)) {
+    const match = inst.installedPackages.find((p) => p?.packageName === variant.packageId);
+    if (match) return { ...match, installed: true };
+  }
+  if (inst.installed && inst.packageName === variant.packageId) {
+    return inst;
+  }
+  return null;
+}
+
+function getSelectedVariant(app) {
+  const variants = getAppVariants(app);
+  if (!variants) return null;
+  const savedId = state.selectedVariants.get(app.id);
+  if (savedId) {
+    const saved = variants.find((v) => v.id === savedId);
+    if (saved) return saved;
+  }
+  const instList = variants.filter((v) => Boolean(getInstalledForVariant(app, v)));
+  if (instList.length === 1) return instList[0];
+  return variants[0];
+}
+
+function setSelectedVariant(appId, variantId) {
+  state.selectedVariants.set(appId, variantId);
+  try {
+    const obj = {};
+    for (const [k, v] of state.selectedVariants.entries()) obj[k] = v;
+    localStorage.setItem(VARIANT_STORAGE_KEY, JSON.stringify(obj));
+  } catch (_) {}
+  render();
+}
+
+function matchVariantAsset(assets = [], variant) {
+  if (!variant) return null;
+  const apks = assets.filter((a) => typeof a?.name === 'string' && /\.apk$/i.test(a.name));
+  const includeRe = variant.assetPattern ? new RegExp(variant.assetPattern, 'i') : null;
+  const excludeRe = new RegExp(variant.excludePattern || 'play-?store|unsigned|debug', 'i');
+  return apks.find((a) => (!includeRe || includeRe.test(a.name)) && !excludeRe.test(a.name)) || null;
+}
+
+function getReleaseForVariant(app, variant) {
+  const rel = state.releases.get(app.id);
+  if (!rel) return null;
+  if (!variant) return rel;
+  const vData = rel.variants?.[variant.id];
+  if (!vData?.apkUrl) return null;
+  return {
+    ...rel,
+    apkUrl: vData.apkUrl,
+    apkName: vData.apkName || '',
+    apkSize: Number(vData.apkSize) || 0
+  };
+}
 
 function getNativeStorePlugin() {
   const cap = typeof window !== 'undefined' ? window.Capacitor : null;
@@ -101,9 +179,7 @@ function buildSyncWebUrl(url) {
   return url;
 }
 
-function isUpdateAvailable(app) {
-  const inst = state.installed.get(app.id);
-  const rel = state.releases.get(app.id);
+function isPkgOutdated(inst, rel) {
   if (!inst || !inst.installed || !rel || !rel.apkUrl) return false;
 
   const installedCode = Number(inst.versionCode) || 0;
@@ -135,6 +211,19 @@ function isUpdateAvailable(app) {
     return parsed.versionCodeGuess > installedCode;
   }
   return Boolean(parsed.versionName && inst.versionName && parsed.versionName !== inst.versionName);
+}
+
+function isUpdateAvailable(app, variantOverride = null) {
+  const variants = getAppVariants(app);
+  if (variants) {
+    if (variantOverride) {
+      const vInst = getInstalledForVariant(app, variantOverride);
+      const vRel = getReleaseForVariant(app, variantOverride);
+      return isPkgOutdated(vInst, vRel);
+    }
+    return variants.some((v) => isPkgOutdated(getInstalledForVariant(app, v), getReleaseForVariant(app, v)));
+  }
+  return isPkgOutdated(state.installed.get(app.id), state.releases.get(app.id));
 }
 
 async function loadRegistry() {
@@ -188,8 +277,8 @@ function pickApkAsset(assets = [], appId = '') {
     return apks.find((a) => /dfwstore|store/i.test(a.name) && !/debug/i.test(a.name)) || apks[0];
   }
   if (appId === 'beerdex') {
-    return apks.find((a) => /online/i.test(a.name) && !/unsigned|debug/i.test(a.name)) ||
-      apks.find((a) => !/offline|debug|unsigned/i.test(a.name)) || apks[0];
+    const ghApks = apks.filter((a) => /github/i.test(a.name) && !/play-?store|unsigned|debug/i.test(a.name));
+    return ghApks.find((a) => /online/i.test(a.name)) || ghApks[0] || null;
   }
   return apks.find((a) => /release/i.test(a.name) && !/debug/i.test(a.name)) ||
     apks.find((a) => !/debug/i.test(a.name)) ||
@@ -199,20 +288,41 @@ function pickApkAsset(assets = [], appId = '') {
 async function fetchReleaseForRepo(app, token) {
   if (!app.repo || !app.hasAndroidRelease) return null;
 
+  const appVariants = getAppVariants(app);
   const plugin = getNativeStorePlugin();
+  let nativeTag = '';
+
   if (plugin && typeof plugin.fetchLatestRelease === 'function') {
     try {
-      const nativeRel = await plugin.fetchLatestRelease({ repo: app.repo, appId: app.id });
+      const fallbackVariants = appVariants
+        ? appVariants.map((v) => ({ id: v.id, fileName: v.fallbackAssetName || '' })).filter((v) => v.fileName)
+        : [];
+      const nativeRel = await plugin.fetchLatestRelease({ repo: app.repo, appId: app.id, fallbackVariants });
+      if (nativeRel?.tag) nativeTag = nativeRel.tag;
       if (nativeRel?.ok && nativeRel?.apkUrl) {
+        let variantsMap = null;
+        if (Array.isArray(nativeRel.variants) && nativeRel.variants.length > 0) {
+          variantsMap = {};
+          for (const v of nativeRel.variants) {
+            if (v?.id && v?.apkUrl) {
+              variantsMap[v.id] = {
+                apkUrl: v.apkUrl,
+                apkName: v.apkName || '',
+                apkSize: Number(v.apkSize) || 0
+              };
+            }
+          }
+        }
         return {
           tag: nativeRel.tag || '',
           name: nativeRel.name || nativeRel.tag || '',
-          notes: nativeRel.notes || 'Release signée DFWApps Suite.',
+          notes: nativeRel.notes || 'Release signée.',
           publishedAt: nativeRel.meta?.builtAt || '',
           htmlUrl: nativeRel.htmlUrl || `https://github.com/${app.repo}/releases`,
           apkUrl: nativeRel.apkUrl,
           apkName: nativeRel.apkName || '',
           apkSize: Number(nativeRel.apkSize) || 0,
+          variants: variantsMap,
           meta: nativeRel.meta || null
         };
       }
@@ -229,6 +339,34 @@ async function fetchReleaseForRepo(app, token) {
   try {
     const res = await fetch(endpoint, { headers, cache: 'no-store' });
     if (res.status === 403 || res.status === 429) {
+      if (nativeTag && appVariants) {
+        const variantsMap = {};
+        let first = null;
+        for (const v of appVariants) {
+          if (!v.fallbackAssetName) continue;
+          const entry = {
+            apkUrl: `https://github.com/${app.repo}/releases/download/${nativeTag}/${v.fallbackAssetName}`,
+            apkName: v.fallbackAssetName,
+            apkSize: 0
+          };
+          variantsMap[v.id] = entry;
+          if (!first) first = entry;
+        }
+        if (first) {
+          return {
+            tag: nativeTag,
+            name: nativeTag,
+            notes: 'Release GitHub détectée.',
+            publishedAt: '',
+            htmlUrl: `https://github.com/${app.repo}/releases/tag/${nativeTag}`,
+            apkUrl: first.apkUrl,
+            apkName: first.apkName,
+            apkSize: 0,
+            variants: variantsMap,
+            meta: null
+          };
+        }
+      }
       return { __rateLimited: true };
     }
     if (!res.ok) return null;
@@ -239,7 +377,25 @@ async function fetchReleaseForRepo(app, token) {
     if (!rel) return null;
 
     const assets = Array.isArray(rel.assets) ? rel.assets : [];
-    const apkAsset = pickApkAsset(assets, app.id);
+    let variantsMap = null;
+    let apkAsset = null;
+    if (appVariants) {
+      variantsMap = {};
+      for (const v of appVariants) {
+        const matched = matchVariantAsset(assets, v);
+        if (matched?.browser_download_url) {
+          variantsMap[v.id] = {
+            apkUrl: matched.browser_download_url,
+            apkName: matched.name || '',
+            apkSize: matched.size || 0
+          };
+          if (!apkAsset) apkAsset = matched;
+        }
+      }
+    } else {
+      apkAsset = pickApkAsset(assets, app.id);
+    }
+
     const metaAsset = assets.find((a) => a.name === 'release-meta.json');
     let meta = null;
     if (metaAsset?.browser_download_url) {
@@ -254,9 +410,10 @@ async function fetchReleaseForRepo(app, token) {
       notes: rel.body || 'Aucune note de version.',
       publishedAt: rel.published_at || '',
       htmlUrl: rel.html_url || `https://github.com/${app.repo}/releases`,
-      apkUrl: apkAsset?.browser_download_url || null,
-      apkName: apkAsset?.name || '',
-      apkSize: apkAsset?.size || 0,
+      apkUrl: apkAsset?.browser_download_url || variantsMap?.online?.apkUrl || variantsMap?.offline?.apkUrl || null,
+      apkName: apkAsset?.name || variantsMap?.online?.apkName || variantsMap?.offline?.apkName || '',
+      apkSize: apkAsset?.size || variantsMap?.online?.apkSize || variantsMap?.offline?.apkSize || 0,
+      variants: variantsMap,
       meta
     };
   } catch (_) {
@@ -329,10 +486,15 @@ async function refreshInstalledState() {
   render();
 }
 
-async function handleInstallOrUpdate(app) {
-  const rel = state.releases.get(app.id);
+async function handleInstallOrUpdate(app, variantId = null) {
+  const variants = getAppVariants(app);
+  const variant = variants
+    ? (variantId ? variants.find((v) => v.id === variantId) : getSelectedVariant(app)) || variants[0]
+    : null;
+  const rel = variant ? getReleaseForVariant(app, variant) : state.releases.get(app.id);
+  const expectedPkg = variant?.packageId || app.packageId || '';
   if (!rel?.apkUrl) {
-    DFWSShell.toast(`Aucun APK trouvé dans les releases de ${app.name}.`, { type: 'warning' });
+    DFWSShell.toast(`Aucun APK GitHub trouvé pour ${app.name}${variant ? ` (${variant.shortLabel})` : ''}.`, { type: 'warning' });
     return;
   }
 
@@ -360,14 +522,14 @@ async function handleInstallOrUpdate(app) {
     return;
   }
 
-  state.progress.set(app.id, { percent: 5, label: 'Téléchargement…' });
+  state.progress.set(app.id, { percent: 5, label: variant ? `Téléchargement (${variant.shortLabel})…` : 'Téléchargement…' });
   render();
 
   try {
     const inspected = await plugin.downloadAndInspectApk({
-      appId: app.id,
+      appId: variant ? `${app.id}_${variant.id}` : app.id,
       url: rel.apkUrl,
-      expectedPackageId: app.packageId || ''
+      expectedPackageId: expectedPkg
     });
 
     state.progress.delete(app.id);
@@ -380,7 +542,7 @@ async function handleInstallOrUpdate(app) {
 
       const overlay = DFWSShell.openModal({
         title: `Réinstallation propre · ${app.name}`,
-        content: `<div class="store-stack"><p class="store-muted">${escapeHtml(reason)}</p><div class="store-detail-meta"><div class="store-detail-kv"><span>Package</span><strong>${escapeHtml(inspected.packageName || app.packageId)}</strong></div><div class="store-detail-kv"><span>APK prêt</span><strong>${escapeHtml(inspected.archiveVersionName || rel.tag)}</strong></div></div></div>`,
+        content: `<div class="store-stack"><p class="store-muted">${escapeHtml(reason)}</p><div class="store-detail-meta"><div class="store-detail-kv"><span>Package</span><strong>${escapeHtml(inspected.packageName || expectedPkg)}</strong></div><div class="store-detail-kv"><span>APK prêt</span><strong>${escapeHtml(inspected.archiveVersionName || rel.tag)}</strong></div></div></div>`,
         footer: '<button type="button" class="dfws-btn dfws-btn--ghost dfws-btn--sm" data-dfws-modal-close>Annuler</button><button type="button" class="dfws-btn dfws-btn--danger dfws-btn--sm" id="modal-reinstall-go">Désinstaller &amp; Réinstaller</button>',
         size: 'md'
       });
@@ -388,7 +550,7 @@ async function handleInstallOrUpdate(app) {
       overlay?.querySelector('#modal-reinstall-go')?.addEventListener('click', async () => {
         DFWSShell.closeModal(overlay);
         try {
-          await plugin.uninstallPackage({ packageId: inspected.installedPackageName || inspected.packageName || app.packageId });
+          await plugin.uninstallPackage({ packageId: inspected.installedPackageName || inspected.packageName || expectedPkg });
           await new Promise((r) => setTimeout(r, 400));
           await refreshInstalledState();
           await plugin.installApk({ apkPath: inspected.apkPath });
@@ -409,16 +571,21 @@ async function handleInstallOrUpdate(app) {
   }
 }
 
-async function handleLaunchApp(app) {
+async function handleLaunchApp(app, variantOverride = null) {
   const token = DFWSEngine.isCrossAppSyncEnabled() ? (DFWSEngine.encodeSyncToken() || '') : '';
   const webUrl = buildSyncWebUrl(app.url);
   const plugin = getNativeStorePlugin();
+  const variants = getAppVariants(app);
+  const activeVar = variantOverride || getSelectedVariant(app);
+  const orderedPkgIds = variants
+    ? [activeVar?.packageId, ...variants.map((v) => v.packageId)].filter(Boolean)
+    : (Array.isArray(app.packageIds) && app.packageIds.length > 0 ? app.packageIds : (app.packageId ? [app.packageId] : []));
 
   if (plugin) {
     try {
       await plugin.launchApp({
         appId: app.id,
-        packageIds: Array.isArray(app.packageIds) && app.packageIds.length > 0 ? app.packageIds : (app.packageId ? [app.packageId] : []),
+        packageIds: [...new Set(orderedPkgIds)],
         scheme: app.androidScheme || '',
         syncToken: token,
         url: webUrl
@@ -437,12 +604,14 @@ async function handleLaunchApp(app) {
   window.open(webUrl, '_blank', 'noopener,noreferrer');
 }
 
-async function handleUninstall(app) {
+async function handleUninstall(app, variantOverride = null) {
   const plugin = getNativeStorePlugin();
-  const inst = state.installed.get(app.id);
-  if (!plugin || !inst?.installed) return;
+  const variants = getAppVariants(app);
+  const activeVar = variantOverride || getSelectedVariant(app);
+  const vInst = variants ? getInstalledForVariant(app, activeVar) : state.installed.get(app.id);
+  if (!plugin || !vInst?.installed) return;
   try {
-    await plugin.uninstallPackage({ packageId: inst.packageName || app.packageId });
+    await plugin.uninstallPackage({ packageId: vInst.packageName || activeVar?.packageId || app.packageId });
     await refreshInstalledState();
   } catch (err) {
     DFWSShell.toast(err?.message || 'Désinstallation annulée.', { type: 'info' });
@@ -450,9 +619,35 @@ async function handleUninstall(app) {
 }
 
 function openAppDetails(app) {
-  const rel = state.releases.get(app.id);
-  const inst = state.installed.get(app.id);
-  const updateAvail = isUpdateAvailable(app);
+  const variants = getAppVariants(app);
+  const activeVar = getSelectedVariant(app);
+  const rel = activeVar ? (getReleaseForVariant(app, activeVar) || state.releases.get(app.id)) : state.releases.get(app.id);
+  const inst = activeVar ? getInstalledForVariant(app, activeVar) : state.installed.get(app.id);
+  const updateAvail = isUpdateAvailable(app, activeVar);
+
+  const variantsHtml = variants ? `
+    <div>
+      <span class="store-muted" style="display:block;margin-bottom:6px;font-weight:600;">Variantes GitHub (Play Store exclu)</span>
+      <div class="store-variant-list">
+        ${variants.map((v) => {
+          const vRel = getReleaseForVariant(app, v);
+          const vInst = getInstalledForVariant(app, v);
+          const vUpd = isUpdateAvailable(app, v);
+          const btnLabel = vUpd ? 'Mettre à jour' : (vInst?.installed ? 'Réinstaller' : (state.isNativeAndroid ? `Installer ${v.shortLabel}` : `APK ${v.shortLabel} ⬇`));
+          const statusTxt = vInst?.installed ? `Installée (${vInst.versionName})` : 'Non installée';
+          return `
+            <div class="store-variant-row">
+              <div class="store-variant-row-info">
+                <strong>${escapeHtml(v.label)} · ${escapeHtml(vRel?.apkSize ? formatBytes(vRel.apkSize) : 'APK')}</strong>
+                <span>${escapeHtml(v.description || v.packageId)} · ${escapeHtml(statusTxt)}</span>
+              </div>
+              ${vRel?.apkUrl ? `<button type="button" class="dfws-btn ${vUpd || !vInst?.installed ? 'dfws-btn--primary' : 'dfws-btn--secondary'} dfws-btn--sm" data-modal-variant-install="${escapeHtml(v.id)}">${escapeHtml(btnLabel)}</button>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  ` : '';
 
   const metaHtml = `
     <div class="store-stack">
@@ -464,11 +659,12 @@ function openAppDetails(app) {
         </div>
       </div>
       <div class="store-detail-meta">
-        <div class="store-detail-kv"><span>Package Android</span><strong>${escapeHtml(inst?.packageName || app.packageId || 'Web PWA uniquement')}</strong></div>
+        <div class="store-detail-kv"><span>Package Android</span><strong>${escapeHtml(inst?.packageName || activeVar?.packageId || app.packageId || 'Web PWA uniquement')}</strong></div>
         <div class="store-detail-kv"><span>Version installée</span><strong>${inst?.installed ? escapeHtml(`${inst.versionName} (${inst.versionCode})`) : 'Non installée'}</strong></div>
         <div class="store-detail-kv"><span>Dernière release</span><strong>${rel ? escapeHtml(rel.tag || rel.name) : '—'}</strong></div>
         <div class="store-detail-kv"><span>Taille APK</span><strong>${rel?.apkSize ? escapeHtml(formatBytes(rel.apkSize)) : '—'}</strong></div>
       </div>
+      ${variantsHtml}
       ${rel?.meta?.certSha256 ? `<div class="store-detail-kv"><span>Certificat SHA-256</span><strong>${escapeHtml(rel.meta.certSha256)}</strong></div>` : ''}
       <div>
         <span class="store-muted" style="display:block;margin-bottom:6px;font-weight:600;">Notes de version</span>
@@ -482,7 +678,8 @@ function openAppDetails(app) {
     `<a class="dfws-btn dfws-btn--secondary dfws-btn--sm" href="${escapeHtml(buildSyncWebUrl(app.url))}" target="_blank" rel="noopener noreferrer">Web ↗</a>`
   ];
   if (rel?.apkUrl) {
-    footerBtns.push(`<button type="button" class="dfws-btn dfws-btn--primary dfws-btn--sm" id="modal-detail-install">${updateAvail ? 'Mettre à jour' : (inst?.installed ? 'Réinstaller APK' : 'Installer APK')}</button>`);
+    const detailBtnLabel = updateAvail ? 'Mettre à jour' : (inst?.installed ? 'Réinstaller APK' : (activeVar ? `Installer ${activeVar.shortLabel}` : 'Installer APK'));
+    footerBtns.push(`<button type="button" class="dfws-btn dfws-btn--primary dfws-btn--sm" id="modal-detail-install">${escapeHtml(detailBtnLabel)}</button>`);
   }
 
   const overlay = DFWSShell.openModal({
@@ -494,7 +691,15 @@ function openAppDetails(app) {
 
   overlay?.querySelector('#modal-detail-install')?.addEventListener('click', () => {
     DFWSShell.closeModal(overlay);
-    handleInstallOrUpdate(app);
+    handleInstallOrUpdate(app, activeVar?.id || null);
+  });
+  overlay?.querySelectorAll('[data-modal-variant-install]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const vid = btn.getAttribute('data-modal-variant-install');
+      if (vid) setSelectedVariant(app.id, vid);
+      DFWSShell.closeModal(overlay);
+      handleInstallOrUpdate(app, vid);
+    });
   });
 }
 
@@ -608,29 +813,53 @@ function render() {
   emptyEl.hidden = list.length > 0;
 
   for (const app of list) {
-    const rel = state.releases.get(app.id);
-    const inst = state.installed.get(app.id);
+    const variants = getAppVariants(app);
+    const activeVar = getSelectedVariant(app);
+    const rel = activeVar ? (getReleaseForVariant(app, activeVar) || state.releases.get(app.id)) : state.releases.get(app.id);
+    const inst = activeVar ? getInstalledForVariant(app, activeVar) : state.installed.get(app.id);
     const prog = state.progress.get(app.id);
-    const updateAvail = isUpdateAvailable(app);
+    const updateAvail = isUpdateAvailable(app, activeVar);
+    const anyInstalled = variants ? Boolean(state.installed.get(app.id)?.installed) : Boolean(inst?.installed);
+    const anyUpdate = variants ? isUpdateAvailable(app, null) : updateAvail;
 
     const card = document.createElement('article');
     card.className = 'store-app-card';
+    card.dataset.appId = app.id;
 
     let badgeClass = '';
     let badgeText = app.hasAndroidRelease ? 'APK' : 'Web PWA';
-    if (updateAvail) {
+    if (anyUpdate) {
       badgeClass = 'dfws-badge--warning dfws-badge--dot';
       badgeText = 'MAJ dispo';
-    } else if (inst?.installed) {
+    } else if (anyInstalled) {
       badgeClass = 'dfws-badge--success dfws-badge--dot';
       badgeText = 'Installée';
     }
 
     const verLine = [
+      activeVar ? activeVar.label : null,
       inst?.installed ? `Installée: ${inst.versionName}` : null,
       rel?.tag ? `Dispo: ${rel.tag}` : (app.hasAndroidRelease ? 'Release: —' : 'PWA directe'),
       rel?.apkSize ? formatBytes(rel.apkSize) : null
     ].filter(Boolean).join(' · ');
+
+    const variantSelectorHtml = variants ? `
+      <div class="store-variant-box">
+        <div class="store-variant-head">
+          <strong>Version GitHub uniquement</strong>
+          <span>${escapeHtml(activeVar?.description || '')}</span>
+        </div>
+        <div class="store-variant-pills" role="group" aria-label="Variante APK ${escapeHtml(app.name)}">
+          ${variants.map((v) => {
+            const isSel = v.id === activeVar?.id;
+            const vInst = getInstalledForVariant(app, v);
+            const vRel = getReleaseForVariant(app, v);
+            const sizeTxt = vRel?.apkSize ? ` · ${formatBytes(vRel.apkSize)}` : '';
+            return `<button type="button" class="store-variant-pill ${isSel ? 'is-active' : ''}" data-variant-id="${escapeHtml(v.id)}" aria-pressed="${isSel ? 'true' : 'false'}">${vInst?.installed ? '<span class="store-variant-dot" title="Installée"></span>' : ''}<span>${escapeHtml(v.shortLabel + sizeTxt)}</span></button>`;
+          }).join('')}
+        </div>
+      </div>
+    ` : '';
 
     card.innerHTML = `
       <div class="store-app-head">
@@ -644,9 +873,17 @@ function render() {
           <div class="store-app-meta-row">${escapeHtml(verLine)}</div>
         </div>
       </div>
+      ${variantSelectorHtml}
       ${prog ? `<div class="store-progress-wrap"><span class="store-muted">${escapeHtml(prog.label)} ${prog.percent}%</span><div class="store-progress-track"><div class="store-progress-fill" style="width:${prog.percent}%"></div></div></div>` : ''}
       <div class="store-app-actions"></div>
     `;
+
+    card.querySelectorAll('.store-variant-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const vid = pill.dataset.variantId;
+        if (vid) setSelectedVariant(app.id, vid);
+      });
+    });
 
     const actions = card.querySelector('.store-app-actions');
 
@@ -655,7 +892,7 @@ function render() {
       openBtn.type = 'button';
       openBtn.className = 'dfws-btn dfws-btn--secondary dfws-btn--sm';
       openBtn.textContent = 'Ouvrir';
-      openBtn.addEventListener('click', () => handleLaunchApp(app));
+      openBtn.addEventListener('click', () => handleLaunchApp(app, activeVar));
       actions.appendChild(openBtn);
     }
 
@@ -666,15 +903,21 @@ function render() {
       installBtn.disabled = Boolean(prog);
       installBtn.textContent = prog
         ? `${prog.percent}%`
-        : (updateAvail ? 'Mettre à jour' : (inst?.installed ? 'Réinstaller' : (state.isNativeAndroid ? 'Installer' : 'APK ⬇')));
-      installBtn.addEventListener('click', () => handleInstallOrUpdate(app));
+        : (updateAvail
+          ? 'Mettre à jour'
+          : (inst?.installed
+            ? 'Réinstaller'
+            : (state.isNativeAndroid
+              ? (activeVar ? `Installer ${activeVar.shortLabel}` : 'Installer')
+              : (activeVar ? `APK ${activeVar.shortLabel} ⬇` : 'APK ⬇'))));
+      installBtn.addEventListener('click', () => handleInstallOrUpdate(app, activeVar?.id || null));
       actions.appendChild(installBtn);
     } else {
       const webBtn = document.createElement('button');
       webBtn.type = 'button';
       webBtn.className = 'dfws-btn dfws-btn--primary dfws-btn--sm';
       webBtn.textContent = 'Lancer Web ↗';
-      webBtn.addEventListener('click', () => handleLaunchApp(app));
+      webBtn.addEventListener('click', () => handleLaunchApp(app, activeVar));
       actions.appendChild(webBtn);
     }
 
@@ -685,7 +928,7 @@ function render() {
       delBtn.title = 'Désinstaller';
       delBtn.setAttribute('aria-label', `Désinstaller ${app.name}`);
       delBtn.textContent = '🗑';
-      delBtn.addEventListener('click', () => handleUninstall(app));
+      delBtn.addEventListener('click', () => handleUninstall(app, activeVar));
       actions.appendChild(delBtn);
     }
 
@@ -861,7 +1104,8 @@ async function init() {
   if (plugin && typeof plugin.addListener === 'function') {
     plugin.addListener('downloadProgress', (ev) => {
       if (!ev?.appId) return;
-      state.progress.set(ev.appId, { percent: Math.min(100, Math.max(0, Number(ev.percent) || 0)), label: 'Téléchargement…' });
+      const baseId = String(ev.appId).replace(/_(online|offline)$/, '');
+      state.progress.set(baseId, { percent: Math.min(100, Math.max(0, Number(ev.percent) || 0)), label: 'Téléchargement…' });
       render();
     });
   }
@@ -874,6 +1118,7 @@ async function init() {
   });
   window.addEventListener('focus', () => refreshInstalledState());
 
+  loadSavedVariants();
   await loadRegistry();
   render();
   await Promise.all([refreshInstalledState(), fetchAllReleases(false)]);

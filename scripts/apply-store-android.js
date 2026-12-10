@@ -247,6 +247,7 @@ public class DFWStorePlugin extends Plugin {
                 entry.put("id", id);
                 entry.put("installed", false);
                 JSArray installedPackages = new JSArray();
+                boolean hasFirst = false;
 
                 if (pkgIds != null) {
                     for (int j = 0; j < pkgIds.length(); j++) {
@@ -266,7 +267,8 @@ public class DFWStorePlugin extends Plugin {
                             if (!sha.isEmpty()) pkgObj.put("certSha256", sha);
                             installedPackages.put(pkgObj);
 
-                            if (!entry.getBool("installed", false)) {
+                            if (!hasFirst) {
+                                hasFirst = true;
                                 entry.put("installed", true);
                                 entry.put("packageName", pkg);
                                 entry.put("versionName", vName);

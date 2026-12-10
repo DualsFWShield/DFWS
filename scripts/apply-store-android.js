@@ -402,6 +402,7 @@ public class DFWStorePlugin extends Plugin {
                             String probeUrl = dlUrl;
                             long contentLen = 0;
                             boolean foundAsset = false;
+                            String etag = "";
                             for (int r = 0; r < 6; r++) {
                                 HttpURLConnection conn = null;
                                 try {
@@ -428,7 +429,6 @@ public class DFWStorePlugin extends Plugin {
                                         probeUrl = new URL(new URL(probeUrl), loc).toString();
                                         continue;
                                     }
-                                    String etag = "";
                                     if (code >= 200 && code < 300) {
                                         contentLen = conn.getContentLengthLong();
                                         if (contentLen < 0) contentLen = 0;

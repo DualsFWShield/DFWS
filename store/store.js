@@ -6,8 +6,9 @@ import { DFWSShell } from '../DFWS-Core/js/dfws-shell.js';
 
 const CDN_REGISTRY_URL = 'https://ui.dualsfwshield.be/DFWS-Core/apps-registry.json';
 const LOCAL_REGISTRY_URL = '../DFWS-Core/apps-registry.json';
-const RELEASE_CACHE_KEY = 'dfws_store_releases_v3';
+const RELEASE_CACHE_KEY = 'dfws_store_releases_v4';
 const VARIANT_STORAGE_KEY = 'dfws_store_variants_v1';
+const RECEIPT_STORAGE_KEY = 'dfws_store_receipts_v1';
 const TOKEN_STORAGE_KEY = 'dfws_store_github_token_v1';
 const RELEASE_TTL_MS = 2 * 60 * 1000;
 
@@ -42,6 +43,32 @@ function loadSavedVariants() {
         if (typeof v === 'string' && v) state.selectedVariants.set(k, v);
       }
     }
+  } catch (_) {}
+}
+
+function loadReceipts() {
+  try {
+    const raw = localStorage.getItem(RECEIPT_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function getInstallReceipt(packageName) {
+  if (!packageName) return null;
+  const all = loadReceipts();
+  return all[packageName] || null;
+}
+
+function saveInstallReceipt(packageName, receipt) {
+  if (!packageName || !receipt) return;
+  try {
+    const all = loadReceipts();
+    all[packageName] = { ...receipt, savedAt: Date.now() };
+    localStorage.setItem(RECEIPT_STORAGE_KEY, JSON.stringify(all));
   } catch (_) {}
 }
 
@@ -100,11 +127,22 @@ function getReleaseForVariant(app, variant) {
   if (!variant) return rel;
   const vData = rel.variants?.[variant.id];
   if (!vData?.apkUrl) return null;
+  const metaVar = rel.meta?.variants?.[variant.id];
+  const mergedMeta = (rel.meta || vData.versionCode || vData.versionName || metaVar)
+    ? {
+        ...(rel.meta || {}),
+        ...(metaVar || {}),
+        ...(vData.versionCode ? { versionCode: Number(vData.versionCode) } : {}),
+        ...(vData.versionName ? { versionName: vData.versionName } : {})
+      }
+    : null;
   return {
     ...rel,
     apkUrl: vData.apkUrl,
     apkName: vData.apkName || '',
-    apkSize: Number(vData.apkSize) || 0
+    apkSize: Number(vData.apkSize) || 0,
+    etag: vData.etag || rel.etag || '',
+    meta: mergedMeta
   };
 }
 
@@ -182,18 +220,35 @@ function buildSyncWebUrl(url) {
 function isPkgOutdated(inst, rel) {
   if (!inst || !inst.installed || !rel || !rel.apkUrl) return false;
 
-  const installedCode = Number(inst.versionCode) || 0;
-  if (rel.meta?.versionCode && installedCode > 0 && Number(rel.meta.versionCode) > installedCode) {
-    return true;
-  }
-  if (
+  const sigMismatch = Boolean(
     rel.meta?.certSha256 &&
     inst.certSha256 &&
     rel.meta.ephemeralSignature === false &&
     String(rel.meta.certSha256).toLowerCase() !== String(inst.certSha256).toLowerCase()
-  ) {
-    return true;
+  );
+  if (sigMismatch) return true;
+
+  const installedCode = Number(inst.versionCode) || 0;
+  const relCode = Number(rel.meta?.versionCode) || 0;
+  if (relCode > 0 && installedCode > 0) {
+    return relCode > installedCode;
   }
+
+  const receipt = getInstallReceipt(inst.packageName);
+  if (
+    receipt &&
+    receipt.tag === rel.tag &&
+    receipt.apkUrl === rel.apkUrl &&
+    (!rel.apkSize || !receipt.apkSize || Number(rel.apkSize) === Number(receipt.apkSize)) &&
+    (!rel.etag || !receipt.etag || rel.etag === receipt.etag) &&
+    (!rel.publishedAt || !receipt.publishedAt || rel.publishedAt === receipt.publishedAt) &&
+    installedCode > 0 &&
+    Number(receipt.archiveVersionCode) > 0 &&
+    installedCode >= Number(receipt.archiveVersionCode)
+  ) {
+    return false;
+  }
+
   const parsed = parseVersionFromTag(rel.tag);
   if (rel.meta?.versionName && inst.versionName) {
     const semRel = parseVersionFromTag(rel.meta.versionName).semver;
@@ -204,7 +259,7 @@ function isPkgOutdated(inst, rel) {
     const semInst = parseVersionFromTag(inst.versionName).semver;
     if (semInst) {
       const cmp = compareSemver(parsed.semver, semInst);
-      if (cmp !== 0) return cmp > 0;
+      return cmp > 0;
     }
   }
   if (parsed.versionCodeGuess > 0 && installedCode > 0 && installedCode < 100000) {
@@ -308,7 +363,10 @@ async function fetchReleaseForRepo(app, token) {
               variantsMap[v.id] = {
                 apkUrl: v.apkUrl,
                 apkName: v.apkName || '',
-                apkSize: Number(v.apkSize) || 0
+                apkSize: Number(v.apkSize) || 0,
+                etag: v.etag || '',
+                versionCode: Number(v.versionCode) || 0,
+                versionName: v.versionName || ''
               };
             }
           }
@@ -376,26 +434,6 @@ async function fetchReleaseForRepo(app, token) {
       : payload;
     if (!rel) return null;
 
-    const assets = Array.isArray(rel.assets) ? rel.assets : [];
-    let variantsMap = null;
-    let apkAsset = null;
-    if (appVariants) {
-      variantsMap = {};
-      for (const v of appVariants) {
-        const matched = matchVariantAsset(assets, v);
-        if (matched?.browser_download_url) {
-          variantsMap[v.id] = {
-            apkUrl: matched.browser_download_url,
-            apkName: matched.name || '',
-            apkSize: matched.size || 0
-          };
-          if (!apkAsset) apkAsset = matched;
-        }
-      }
-    } else {
-      apkAsset = pickApkAsset(assets, app.id);
-    }
-
     const metaAsset = assets.find((a) => a.name === 'release-meta.json');
     let meta = null;
     if (metaAsset?.browser_download_url) {
@@ -404,6 +442,28 @@ async function fetchReleaseForRepo(app, token) {
         if (metaRes.ok) meta = await metaRes.json();
       } catch (_) {}
     }
+
+    if (appVariants) {
+      variantsMap = {};
+      for (const v of appVariants) {
+        const matched = matchVariantAsset(assets, v);
+        if (matched?.browser_download_url) {
+          const metaVar = meta?.variants?.[v.id];
+          variantsMap[v.id] = {
+            apkUrl: matched.browser_download_url,
+            apkName: matched.name || '',
+            apkSize: matched.size || 0,
+            etag: matched.updated_at || '',
+            versionCode: Number(metaVar?.versionCode) || 0,
+            versionName: metaVar?.versionName || meta?.versionName || ''
+          };
+          if (!apkAsset) apkAsset = matched;
+        }
+      }
+    } else {
+      apkAsset = pickApkAsset(assets, app.id);
+    }
+
     return {
       tag: rel.tag_name || '',
       name: rel.name || rel.tag_name || '',
@@ -413,6 +473,7 @@ async function fetchReleaseForRepo(app, token) {
       apkUrl: apkAsset?.browser_download_url || variantsMap?.online?.apkUrl || variantsMap?.offline?.apkUrl || null,
       apkName: apkAsset?.name || variantsMap?.online?.apkName || variantsMap?.offline?.apkName || '',
       apkSize: apkAsset?.size || variantsMap?.online?.apkSize || variantsMap?.offline?.apkSize || 0,
+      etag: apkAsset?.updated_at || '',
       variants: variantsMap,
       meta
     };
@@ -553,6 +614,15 @@ async function handleInstallOrUpdate(app, variantId = null) {
           await plugin.uninstallPackage({ packageId: inspected.installedPackageName || inspected.packageName || expectedPkg });
           await new Promise((r) => setTimeout(r, 400));
           await refreshInstalledState();
+          saveInstallReceipt(inspected.packageName || expectedPkg, {
+            tag: rel.tag || '',
+            apkUrl: rel.apkUrl,
+            apkSize: Number(rel.apkSize) || 0,
+            publishedAt: rel.publishedAt || '',
+            etag: rel.etag || '',
+            archiveVersionCode: Number(inspected.archiveVersionCode) || 0,
+            archiveVersionName: inspected.archiveVersionName || ''
+          });
           await plugin.installApk({ apkPath: inspected.apkPath });
           await refreshInstalledState();
         } catch (err) {
@@ -562,6 +632,15 @@ async function handleInstallOrUpdate(app, variantId = null) {
       return;
     }
 
+    saveInstallReceipt(inspected.packageName || expectedPkg, {
+      tag: rel.tag || '',
+      apkUrl: rel.apkUrl,
+      apkSize: Number(rel.apkSize) || 0,
+      publishedAt: rel.publishedAt || '',
+      etag: rel.etag || '',
+      archiveVersionCode: Number(inspected.archiveVersionCode) || 0,
+      archiveVersionName: inspected.archiveVersionName || ''
+    });
     await plugin.installApk({ apkPath: inspected.apkPath });
     setTimeout(refreshInstalledState, 1200);
   } catch (err) {

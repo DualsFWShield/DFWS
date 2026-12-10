@@ -224,6 +224,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import org.json.JSONObject;
 
@@ -427,9 +428,13 @@ public class DFWStorePlugin extends Plugin {
                                         probeUrl = new URL(new URL(probeUrl), loc).toString();
                                         continue;
                                     }
+                                    String etag = "";
                                     if (code >= 200 && code < 300) {
                                         contentLen = conn.getContentLengthLong();
                                         if (contentLen < 0) contentLen = 0;
+                                        etag = conn.getHeaderField("ETag");
+                                        if (etag == null || etag.isEmpty()) etag = conn.getHeaderField("Last-Modified");
+                                        if (etag == null) etag = "";
                                         foundAsset = true;
                                     }
                                     break;
@@ -445,6 +450,7 @@ public class DFWStorePlugin extends Plugin {
                                 vObj.put("apkName", fName);
                                 vObj.put("apkUrl", dlUrl);
                                 vObj.put("apkSize", contentLen);
+                                if (!etag.isEmpty()) vObj.put("etag", etag);
                                 variantsOut.put(vObj);
                                 if (firstUrl.isEmpty()) {
                                     firstUrl = dlUrl;
@@ -477,9 +483,99 @@ public class DFWStorePlugin extends Plugin {
                 }
 
                 JSONObject metaJson = new JSONObject(metaBody);
+                JSObject metaObj = JSObject.fromJSONObject(metaJson);
+
+                if (metaJson.has("variants") && metaJson.optJSONObject("variants") != null) {
+                    JSONObject metaVars = metaJson.optJSONObject("variants");
+                    JSArray variantsOut = new JSArray();
+                    String firstUrl = "";
+                    String firstName = "";
+                    long firstSize = 0;
+                    Iterator<String> keys = metaVars.keys();
+                    while (keys.hasNext()) {
+                        String vid = keys.next();
+                        JSONObject vItem = metaVars.optJSONObject(vid);
+                        if (vItem == null) continue;
+                        String vApkName = vItem.optString("apkName", "");
+                        if (vApkName.isEmpty()) continue;
+                        String dlUrl = "https://github.com/" + repo + "/releases/download/" + tag + "/" + vApkName;
+                        String probeUrl = dlUrl;
+                        long contentLen = 0;
+                        String etag = "";
+                        for (int r = 0; r < 6; r++) {
+                            HttpURLConnection conn = null;
+                            try {
+                                conn = (HttpURLConnection) new URL(probeUrl).openConnection();
+                                conn.setInstanceFollowRedirects(false);
+                                conn.setRequestMethod("HEAD");
+                                conn.setRequestProperty("User-Agent", "DFWStore-Android");
+                                conn.setConnectTimeout(10000);
+                                conn.setReadTimeout(10000);
+                                int code = conn.getResponseCode();
+                                if (code == 405) {
+                                    conn.disconnect();
+                                    conn = (HttpURLConnection) new URL(probeUrl).openConnection();
+                                    conn.setInstanceFollowRedirects(false);
+                                    conn.setRequestMethod("GET");
+                                    conn.setRequestProperty("User-Agent", "DFWStore-Android");
+                                    conn.setConnectTimeout(10000);
+                                    conn.setReadTimeout(10000);
+                                    code = conn.getResponseCode();
+                                }
+                                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                                    String loc = conn.getHeaderField("Location");
+                                    if (loc == null || loc.isEmpty()) break;
+                                    probeUrl = new URL(new URL(probeUrl), loc).toString();
+                                    continue;
+                                }
+                                if (code >= 200 && code < 300) {
+                                    contentLen = conn.getContentLengthLong();
+                                    if (contentLen < 0) contentLen = 0;
+                                    etag = conn.getHeaderField("ETag");
+                                    if (etag == null || etag.isEmpty()) etag = conn.getHeaderField("Last-Modified");
+                                    if (etag == null) etag = "";
+                                }
+                                break;
+                            } catch (Throwable ignored) {
+                                break;
+                            } finally {
+                                if (conn != null) conn.disconnect();
+                            }
+                        }
+                        JSObject vObj = new JSObject();
+                        vObj.put("id", vid);
+                        vObj.put("apkName", vApkName);
+                        vObj.put("apkUrl", dlUrl);
+                        vObj.put("apkSize", contentLen);
+                        if (!etag.isEmpty()) vObj.put("etag", etag);
+                        if (vItem.has("versionCode")) vObj.put("versionCode", vItem.optLong("versionCode", 0));
+                        if (vItem.has("versionName")) vObj.put("versionName", vItem.optString("versionName", ""));
+                        if (vItem.has("packageId")) vObj.put("packageId", vItem.optString("packageId", ""));
+                        variantsOut.put(vObj);
+                        if (firstUrl.isEmpty()) {
+                            firstUrl = dlUrl;
+                            firstName = vApkName;
+                            firstSize = contentLen;
+                        }
+                    }
+                    if (variantsOut.length() > 0) {
+                        JSObject okVar = new JSObject();
+                        okVar.put("ok", true);
+                        okVar.put("tag", tag);
+                        okVar.put("name", tag);
+                        okVar.put("htmlUrl", htmlUrl);
+                        okVar.put("apkUrl", firstUrl);
+                        okVar.put("apkName", firstName);
+                        okVar.put("apkSize", firstSize);
+                        okVar.put("variants", variantsOut);
+                        okVar.put("meta", metaObj);
+                        call.resolve(okVar);
+                        return;
+                    }
+                }
+
                 String apkName = metaJson.optString("apkName", "");
                 String apkUrl = apkName.isEmpty() ? "" : "https://github.com/" + repo + "/releases/download/" + tag + "/" + apkName;
-                JSObject metaObj = JSObject.fromJSONObject(metaJson);
 
                 JSObject ok = new JSObject();
                 ok.put("ok", true);

@@ -68,8 +68,29 @@
     "packageId": "be.beerdex.app.online",
     "packageIds": [
       "be.beerdex.app.online",
-      "be.beerdex.app.offline",
-      "co.median.android.yeenpjz"
+      "be.beerdex.app.offline"
+    ],
+    "apkVariants": [
+      {
+        "id": "online",
+        "label": "GitHub Online",
+        "shortLabel": "Online",
+        "description": "Léger (~10 Mo), connecté en direct à beerdex.be",
+        "packageId": "be.beerdex.app.online",
+        "assetPattern": "github.*online.*\\.apk$",
+        "excludePattern": "play-?store|unsigned|debug",
+        "fallbackAssetName": "beerdex-github-online.apk"
+      },
+      {
+        "id": "offline",
+        "label": "GitHub Offline",
+        "shortLabel": "Offline",
+        "description": "Catalogue complet embarqué hors-ligne (~32 Mo)",
+        "packageId": "be.beerdex.app.offline",
+        "assetPattern": "github.*offline.*\\.apk$",
+        "excludePattern": "play-?store|unsigned|debug",
+        "fallbackAssetName": "beerdex-github-offline.apk"
+      }
     ],
     "androidScheme": null,
     "hasAndroidRelease": true,

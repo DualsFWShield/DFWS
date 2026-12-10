@@ -246,6 +246,7 @@ public class DFWStorePlugin extends Plugin {
                 JSObject entry = new JSObject();
                 entry.put("id", id);
                 entry.put("installed", false);
+                JSArray installedPackages = new JSArray();
 
                 if (pkgIds != null) {
                     for (int j = 0; j < pkgIds.length(); j++) {
@@ -253,18 +254,31 @@ public class DFWStorePlugin extends Plugin {
                         if (pkg.isEmpty()) continue;
                         PackageInfo pi = getPkgInfo(pm, pkg);
                         if (pi != null) {
-                            entry.put("installed", true);
-                            entry.put("packageName", pkg);
-                            entry.put("versionName", pi.versionName != null ? pi.versionName : "");
-                            entry.put("versionCode", PackageInfoCompat.getLongVersionCode(pi));
+                            String vName = pi.versionName != null ? pi.versionName : "";
+                            long vCode = PackageInfoCompat.getLongVersionCode(pi);
                             List<String> sigs = getSignatureHashes(pi);
-                            if (!sigs.isEmpty()) {
-                                entry.put("certSha256", sigs.get(0));
+                            String sha = !sigs.isEmpty() ? sigs.get(0) : "";
+
+                            JSObject pkgObj = new JSObject();
+                            pkgObj.put("packageName", pkg);
+                            pkgObj.put("versionName", vName);
+                            pkgObj.put("versionCode", vCode);
+                            if (!sha.isEmpty()) pkgObj.put("certSha256", sha);
+                            installedPackages.put(pkgObj);
+
+                            if (!entry.getBool("installed", false)) {
+                                entry.put("installed", true);
+                                entry.put("packageName", pkg);
+                                entry.put("versionName", vName);
+                                entry.put("versionCode", vCode);
+                                if (!sha.isEmpty()) {
+                                    entry.put("certSha256", sha);
+                                }
                             }
-                            break;
                         }
                     }
                 }
+                entry.put("installedPackages", installedPackages);
                 out.put(entry);
             }
         }
@@ -276,6 +290,7 @@ public class DFWStorePlugin extends Plugin {
     @PluginMethod
     public void fetchLatestRelease(PluginCall call) {
         String repo = call.getString("repo", "");
+        JSArray fallbackVariants = call.getArray("fallbackVariants");
         if (repo.isEmpty()) {
             call.reject("Missing repo");
             return;
@@ -369,6 +384,88 @@ public class DFWStorePlugin extends Plugin {
                 }
 
                 if (metaBody == null || metaBody.isEmpty()) {
+                    if (fallbackVariants != null && fallbackVariants.length() > 0) {
+                        JSArray variantsOut = new JSArray();
+                        String firstUrl = "";
+                        String firstName = "";
+                        long firstSize = 0;
+                        for (int v = 0; v < fallbackVariants.length(); v++) {
+                            JSONObject item = fallbackVariants.optJSONObject(v);
+                            if (item == null) continue;
+                            String vid = item.optString("id", "");
+                            String fName = item.optString("fileName", "");
+                            if (vid.isEmpty() || fName.isEmpty()) continue;
+                            String dlUrl = "https://github.com/" + repo + "/releases/download/" + tag + "/" + fName;
+                            String probeUrl = dlUrl;
+                            long contentLen = 0;
+                            boolean foundAsset = false;
+                            for (int r = 0; r < 6; r++) {
+                                HttpURLConnection conn = null;
+                                try {
+                                    conn = (HttpURLConnection) new URL(probeUrl).openConnection();
+                                    conn.setInstanceFollowRedirects(false);
+                                    conn.setRequestMethod("HEAD");
+                                    conn.setRequestProperty("User-Agent", "DFWStore-Android");
+                                    conn.setConnectTimeout(10000);
+                                    conn.setReadTimeout(10000);
+                                    int code = conn.getResponseCode();
+                                    if (code == 405) {
+                                        conn.disconnect();
+                                        conn = (HttpURLConnection) new URL(probeUrl).openConnection();
+                                        conn.setInstanceFollowRedirects(false);
+                                        conn.setRequestMethod("GET");
+                                        conn.setRequestProperty("User-Agent", "DFWStore-Android");
+                                        conn.setConnectTimeout(10000);
+                                        conn.setReadTimeout(10000);
+                                        code = conn.getResponseCode();
+                                    }
+                                    if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                                        String loc = conn.getHeaderField("Location");
+                                        if (loc == null || loc.isEmpty()) break;
+                                        probeUrl = new URL(new URL(probeUrl), loc).toString();
+                                        continue;
+                                    }
+                                    if (code >= 200 && code < 300) {
+                                        contentLen = conn.getContentLengthLong();
+                                        if (contentLen < 0) contentLen = 0;
+                                        foundAsset = true;
+                                    }
+                                    break;
+                                } catch (Throwable ignored) {
+                                    break;
+                                } finally {
+                                    if (conn != null) conn.disconnect();
+                                }
+                            }
+                            if (foundAsset) {
+                                JSObject vObj = new JSObject();
+                                vObj.put("id", vid);
+                                vObj.put("apkName", fName);
+                                vObj.put("apkUrl", dlUrl);
+                                vObj.put("apkSize", contentLen);
+                                variantsOut.put(vObj);
+                                if (firstUrl.isEmpty()) {
+                                    firstUrl = dlUrl;
+                                    firstName = fName;
+                                    firstSize = contentLen;
+                                }
+                            }
+                        }
+                        if (variantsOut.length() > 0) {
+                            JSObject okVar = new JSObject();
+                            okVar.put("ok", true);
+                            okVar.put("tag", tag);
+                            okVar.put("name", tag);
+                            okVar.put("htmlUrl", htmlUrl);
+                            okVar.put("apkUrl", firstUrl);
+                            okVar.put("apkName", firstName);
+                            okVar.put("apkSize", firstSize);
+                            okVar.put("variants", variantsOut);
+                            okVar.put("meta", JSONObject.NULL);
+                            call.resolve(okVar);
+                            return;
+                        }
+                    }
                     JSObject noMeta = new JSObject();
                     noMeta.put("ok", false);
                     noMeta.put("tag", tag);

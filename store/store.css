@@ -326,6 +326,112 @@
   overflow-y: auto;
 }
 
+.store-variant-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--dfws-radius-sm);
+  background: var(--dfws-surface-2);
+  border: 1px solid var(--dfws-border);
+}
+
+.store-variant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--dfws-text-muted);
+}
+
+.store-variant-head strong {
+  color: var(--dfws-text-secondary);
+  font-weight: 600;
+}
+
+.store-variant-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.store-variant-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: var(--dfws-radius-pill);
+  border: 1px solid var(--dfws-border);
+  background: transparent;
+  color: var(--dfws-text-secondary);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--dfws-duration-fast) var(--dfws-ease),
+    border-color var(--dfws-duration-fast) var(--dfws-ease),
+    color var(--dfws-duration-fast) var(--dfws-ease);
+}
+
+.store-variant-pill:hover {
+  border-color: var(--dfws-border-strong);
+  color: var(--dfws-text);
+}
+
+.store-variant-pill.is-active {
+  background: var(--dfws-accent-soft);
+  border-color: color-mix(in srgb, var(--dfws-accent) 55%, var(--dfws-border));
+  color: var(--dfws-text);
+}
+
+.store-variant-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dfws-success);
+  flex-shrink: 0;
+}
+
+.store-variant-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.store-variant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--dfws-radius-sm);
+  background: var(--dfws-surface-2);
+  border: 1px solid var(--dfws-border);
+}
+
+.store-variant-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.store-variant-row-info strong {
+  font-size: 0.84rem;
+  color: var(--dfws-text);
+}
+
+.store-variant-row-info span {
+  font-size: 0.74rem;
+  color: var(--dfws-text-secondary);
+}
+
 @media (max-width: 640px) {
   .store-stats-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -566,12 +566,12 @@
 
 .store-shot-card img {
   width: 100%;
-  aspect-ratio: 9 / 20;
-  object-fit: cover;
-  object-position: top;
+  height: auto;
+  aspect-ratio: 390 / 844;
+  object-fit: contain;
   border-radius: calc(var(--dfws-radius-md) - 4px);
   display: block;
-  background: var(--dfws-surface);
+  background: #0a0e16;
 }
 
 .store-shot-card span {
@@ -597,8 +597,10 @@
 }
 
 .store-lightbox img {
-  max-width: min(92vw, 430px);
-  max-height: 78vh;
+  max-width: 92vw;
+  max-height: 80vh;
+  width: auto;
+  height: auto;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);

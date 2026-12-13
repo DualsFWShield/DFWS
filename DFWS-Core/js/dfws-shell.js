@@ -37,6 +37,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwstore-1.webp",
         "caption": "Catalogue & mises à jour APK"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwstore-2.webp",
+        "caption": "DFWApps Store · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwstore-3.webp",
+        "caption": "DFWApps Store · Vue 3"
       }
     ],
     "features": [
@@ -71,6 +79,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dualsfwshield-hub-1.webp",
         "caption": "Hub de l’écosystème DFWApps"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dualsfwshield-hub-2.webp",
+        "caption": "DualsFWShield Hub · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dualsfwshield-hub-3.webp",
+        "caption": "DualsFWShield Hub · Vue 3"
       }
     ],
     "features": []
@@ -128,6 +144,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/beerdex-1.webp",
         "caption": "Compagnon zythologie & scanner"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/beerdex-2.webp",
+        "caption": "Beerdex · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/beerdex-3.webp",
+        "caption": "Beerdex · Vue 3"
       }
     ],
     "features": [
@@ -192,6 +216,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmeteo-1.webp",
         "caption": "Prévisions multi-modèles"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmeteo-2.webp",
+        "caption": "DFWMeteo · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmeteo-3.webp",
+        "caption": "DFWMeteo · Vue 3"
       }
     ],
     "features": [
@@ -228,6 +260,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwatch-1.webp",
         "caption": "Suivi séries, films & stats"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwatch-2.webp",
+        "caption": "DFWatch · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwatch-3.webp",
+        "caption": "DFWatch · Vue 3"
       }
     ],
     "features": [
@@ -265,6 +305,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwol-1.webp",
         "caption": "Espace d’étude & Texte du jour"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwol-2.webp",
+        "caption": "DFWol · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwol-3.webp",
+        "caption": "DFWol · Vue 3"
       }
     ],
     "features": [
@@ -303,6 +351,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwshare-1.webp",
         "caption": "Partage chiffré P2P & QR"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwshare-2.webp",
+        "caption": "DFWShare · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwshare-3.webp",
+        "caption": "DFWShare · Vue 3"
       }
     ],
     "features": [
@@ -338,6 +394,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmaps-1.webp",
         "caption": "Cockpit navigation & télémétrie"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmaps-2.webp",
+        "caption": "DFWMaps · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmaps-3.webp",
+        "caption": "DFWMaps · Vue 3"
       }
     ],
     "features": [
@@ -375,6 +439,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwvoid-1.webp",
         "caption": "Studio multimédia & glitch"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwvoid-2.webp",
+        "caption": "DFWVoid · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwvoid-3.webp",
+        "caption": "DFWVoid · Vue 3"
       }
     ],
     "features": [
@@ -411,6 +483,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwupdown-1.webp",
         "caption": "Scores & enchères UpDown"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwupdown-2.webp",
+        "caption": "DFWUpDown · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwupdown-3.webp",
+        "caption": "DFWUpDown · Vue 3"
       }
     ],
     "features": [
@@ -448,6 +528,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwcode-1.webp",
         "caption": "Studio QR code vectoriel"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwcode-2.webp",
+        "caption": "DFWCode · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwcode-3.webp",
+        "caption": "DFWCode · Vue 3"
       }
     ],
     "features": [
@@ -486,6 +574,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwblur-1.webp",
         "caption": "Obfuscation d’images locale"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwblur-2.webp",
+        "caption": "DFWBlur · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwblur-3.webp",
+        "caption": "DFWBlur · Vue 3"
       }
     ],
     "features": [
@@ -522,6 +618,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwchess-1.webp",
         "caption": "Échecs Stockfish WASM & analyse"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwchess-2.webp",
+        "caption": "DFWChess · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwchess-3.webp",
+        "caption": "DFWChess · Vue 3"
       }
     ],
     "features": [
@@ -560,6 +664,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwbureacracy-1.webp",
         "caption": "Jeu incrémental indépendant"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwbureacracy-2.webp",
+        "caption": "DFWBureacracy · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwbureacracy-3.webp",
+        "caption": "DFWBureacracy · Vue 3"
       }
     ],
     "features": [
@@ -597,6 +709,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwspotify-1.webp",
         "caption": "Analytique d’écoute Spotify"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwspotify-2.webp",
+        "caption": "DFWSpotify · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwspotify-3.webp",
+        "caption": "DFWSpotify · Vue 3"
       }
     ],
     "features": [
@@ -635,6 +755,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwprofiler-1.webp",
         "caption": "Workbench OSINT & profilage"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwprofiler-2.webp",
+        "caption": "DFWProfiler · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwprofiler-3.webp",
+        "caption": "DFWProfiler · Vue 3"
       }
     ],
     "features": [
@@ -670,6 +798,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwpersona-1.webp",
         "caption": "Suite de tests cognitifs"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwpersona-2.webp",
+        "caption": "DFWPersona · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwpersona-3.webp",
+        "caption": "DFWPersona · Vue 3"
       }
     ],
     "features": [
@@ -704,6 +840,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwdrive-1.webp",
         "caption": "Espace fichiers local-first"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwdrive-2.webp",
+        "caption": "DFWDrive · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwdrive-3.webp",
+        "caption": "DFWDrive · Vue 3"
       }
     ],
     "features": []
@@ -735,6 +879,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwconv-1.webp",
         "caption": "Convertisseur de fichiers local"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwconv-2.webp",
+        "caption": "DFWConv · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwconv-3.webp",
+        "caption": "DFWConv · Vue 3"
       }
     ],
     "features": [
@@ -770,6 +922,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwlabel-1.webp",
         "caption": "Studio d’étiquettes WYSIWYG"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwlabel-2.webp",
+        "caption": "DFWLabel · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwlabel-3.webp",
+        "caption": "DFWLabel · Vue 3"
       }
     ],
     "features": [
@@ -804,6 +964,14 @@ const FALLBACK_APPS_REGISTRY = [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfws-playground-1.webp",
         "caption": "Bac à sable Liquid Glass"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfws-playground-2.webp",
+        "caption": "DFWS Playground · Vue 2"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfws-playground-3.webp",
+        "caption": "DFWS Playground · Vue 3"
       }
     ],
     "features": [

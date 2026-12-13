@@ -2836,10 +2836,78 @@ export const DFWSEngine = {
     },
 
     /**
+     * Save a text or data-URL file (uses Capacitor DFWSLauncher.saveFile on native Android, <a download> on web).
+     * @param {string|Blob} content
+     * @param {string} filename
+     * @param {string} [mimeType='application/octet-stream']
+     * @returns {Promise<void>}
+     */
+    async saveFile(content, filename, mimeType = 'application/octet-stream') {
+        const cleanMime = String(mimeType || 'application/octet-stream').split(';')[0].trim();
+        const isNative = typeof window !== 'undefined' &&
+            Boolean(window.Capacitor?.isNativePlatform?.());
+        const nativeSaver = typeof window !== 'undefined'
+            ? window.Capacitor?.Plugins?.DFWSLauncher?.saveFile
+            : null;
+
+        if (isNative && typeof nativeSaver === 'function') {
+            if (typeof Blob !== 'undefined' && content instanceof Blob) {
+                const dataUrl = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result || ''));
+                    reader.onerror = () => reject(reader.error || new Error('FileReader error'));
+                    reader.readAsDataURL(content);
+                });
+                await window.Capacitor.Plugins.DFWSLauncher.saveFile({
+                    filename,
+                    mimeType: cleanMime || content.type || 'application/octet-stream',
+                    data: dataUrl,
+                    encoding: 'base64'
+                });
+                return;
+            }
+            const str = typeof content === 'string' ? content : String(content);
+            const isDataUrl = str.startsWith('data:');
+            await window.Capacitor.Plugins.DFWSLauncher.saveFile({
+                filename,
+                mimeType: cleanMime,
+                data: str,
+                encoding: isDataUrl ? 'base64' : 'utf8'
+            });
+            return;
+        }
+
+        if (typeof document === 'undefined') return;
+        if (typeof content === 'string' && content.startsWith('data:')) {
+            const a = document.createElement('a');
+            a.href = content;
+            a.download = filename;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            return;
+        }
+
+        const blob = (typeof Blob !== 'undefined' && content instanceof Blob)
+            ? content
+            : new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
+
+    /**
      * Download the current theme as a `<appId>.dfwstheme` file.
      * @param {string} [filename]
      */
-    downloadThemeFile(filename) {
+    async downloadThemeFile(filename) {
         _ensureInitialized();
         if (typeof document === 'undefined') return;
         const json = this.exportThemeJSON();
@@ -2848,16 +2916,7 @@ export const DFWSEngine = {
             ? safeName
             : `${safeName}.dfwstheme`;
 
-        const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = finalName;
-        a.style.display = 'none';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        await this.saveFile(json, finalName, 'application/json;charset=utf-8');
     },
 
     /**

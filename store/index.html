@@ -87,6 +87,20 @@
           </div>
         </div>
 
+        <div class="store-chip-row" id="store-category-bar" role="group" aria-label="Filtrer par catégorie ou fonctionnalité">
+          <button type="button" class="store-chip is-active" data-category="all" aria-pressed="true">Toutes catégories</button>
+          <button type="button" class="store-chip" data-category="feat:widget" aria-pressed="false">Widget Android</button>
+          <button type="button" class="store-chip" data-category="feat:glyph" aria-pressed="false">Nothing Glyph</button>
+          <button type="button" class="store-chip" data-category="utility" aria-pressed="false">Utilitaires</button>
+          <button type="button" class="store-chip" data-category="productivity" aria-pressed="false">Productivité</button>
+          <button type="button" class="store-chip" data-category="media" aria-pressed="false">Média</button>
+          <button type="button" class="store-chip" data-category="gaming" aria-pressed="false">Jeux</button>
+          <button type="button" class="store-chip" data-category="creative" aria-pressed="false">Créatif</button>
+          <button type="button" class="store-chip" data-category="navigation" aria-pressed="false">Navigation</button>
+          <button type="button" class="store-chip" data-category="lifestyle" aria-pressed="false">Lifestyle</button>
+          <button type="button" class="store-chip" data-category="system" aria-pressed="false">Système</button>
+        </div>
+
         <div id="store-apps-grid" class="store-grid"></div>
 
         <div id="store-empty" class="dfws-card" hidden>
@@ -126,8 +140,39 @@
               </div>
               <button type="button" id="btn-open-install-perm" class="dfws-btn dfws-btn--secondary dfws-btn--sm">Configurer Android</button>
             </div>
+            <div class="store-setting-row" id="store-native-notif-row" hidden>
+              <div>
+                <strong>Notifications MAJ quotidiennes</strong>
+                <p class="store-muted" id="store-notif-status">Vérification en arrière-plan…</p>
+              </div>
+              <div class="store-row-actions">
+                <button type="button" id="btn-toggle-bg-check" class="dfws-btn dfws-btn--secondary dfws-btn--sm">Activer</button>
+                <button type="button" id="btn-test-bg-check" class="dfws-btn dfws-btn--ghost dfws-btn--sm">Tester</button>
+              </div>
+            </div>
+            <div class="store-setting-row" id="store-native-cache-row" hidden>
+              <div>
+                <strong>Cache des APK téléchargés</strong>
+                <p class="store-muted" id="store-cache-status">Calcul…</p>
+              </div>
+              <button type="button" id="btn-clear-apk-cache" class="dfws-btn dfws-btn--ghost dfws-btn--sm">Vider le cache</button>
+            </div>
           </div>
         </article>
+
+        <article class="dfws-card" id="store-health-card">
+          <div class="dfws-card-header">
+            <div>
+              <span class="dfws-card-eyebrow">Diagnostic</span>
+              <h2 class="dfws-card-title">Santé de la suite DFWApps</h2>
+            </div>
+            <button type="button" id="btn-run-health" class="dfws-btn dfws-btn--ghost dfws-btn--sm">Actualiser</button>
+          </div>
+          <div class="dfws-card-body">
+            <div id="store-health-list" class="store-health-list"></div>
+          </div>
+        </article>
+
         <div id="store-appearance-mount"></div>
       </section>
     </div>

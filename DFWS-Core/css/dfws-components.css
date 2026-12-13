@@ -349,6 +349,7 @@ html[data-dfws-modal-open="true"] .dfws-bottombar {
 }
 
 .dfws-nav-icon {
+  position: relative;
   width: 20px;
   height: 20px;
   display: inline-flex;
@@ -356,6 +357,28 @@ html[data-dfws-modal-open="true"] .dfws-bottombar {
   justify-content: center;
   flex-shrink: 0;
   transition: transform var(--dfws-duration-fast) var(--dfws-spring);
+}
+
+.dfws-nav-badge {
+  position: absolute;
+  top: -5px;
+  right: -9px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--dfws-danger, #ef4444);
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.dfws-nav-badge[hidden] {
+  display: none;
 }
 
 .dfws-nav-icon svg {

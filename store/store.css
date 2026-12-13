@@ -461,3 +461,202 @@
     scrollbar-width: none;
   }
 }
+
+.store-chip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.store-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.store-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: var(--dfws-radius-pill);
+  border: 1px solid var(--dfws-border);
+  background: var(--dfws-surface-2);
+  color: var(--dfws-text-secondary);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dfws-duration-fast) var(--dfws-ease),
+    border-color var(--dfws-duration-fast) var(--dfws-ease),
+    color var(--dfws-duration-fast) var(--dfws-ease);
+}
+
+.store-chip:hover {
+  border-color: var(--dfws-border-strong);
+  color: var(--dfws-text);
+}
+
+.store-chip.is-active {
+  background: var(--dfws-accent-soft);
+  border-color: color-mix(in srgb, var(--dfws-accent) 55%, var(--dfws-border));
+  color: var(--dfws-accent);
+}
+
+.store-clickable-head {
+  cursor: pointer;
+}
+
+.store-feature-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.store-feature-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--dfws-radius-pill);
+  border: 1px solid var(--dfws-border);
+  background: var(--dfws-surface-2);
+  color: var(--dfws-text-secondary);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.store-feature-chip--accent {
+  border-color: color-mix(in srgb, var(--dfws-accent) 42%, var(--dfws-border));
+  background: var(--dfws-accent-soft);
+  color: var(--dfws-accent);
+}
+
+.store-screenshots-rail {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.store-shot-card {
+  flex: 0 0 auto;
+  width: 156px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  border-radius: var(--dfws-radius-md);
+  border: 1px solid var(--dfws-border);
+  background: var(--dfws-surface-2);
+  cursor: zoom-in;
+  text-align: left;
+  color: inherit;
+  font-family: inherit;
+}
+
+.store-shot-card img {
+  width: 100%;
+  aspect-ratio: 9 / 20;
+  object-fit: cover;
+  object-position: top;
+  border-radius: calc(var(--dfws-radius-md) - 4px);
+  display: block;
+  background: var(--dfws-surface);
+}
+
+.store-shot-card span {
+  font-size: 0.7rem;
+  color: var(--dfws-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.store-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  background: rgba(6, 10, 18, 0.92);
+  backdrop-filter: blur(12px);
+}
+
+.store-lightbox img {
+  max-width: min(92vw, 430px);
+  max-height: 78vh;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  object-fit: contain;
+}
+
+.store-lightbox-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f4f7ff;
+  font-size: 0.84rem;
+}
+
+.store-history-list,
+.store-health-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.store-history-row,
+.store-health-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--dfws-radius-sm);
+  background: var(--dfws-surface-2);
+  border: 1px solid var(--dfws-border);
+}
+
+.store-history-info,
+.store-health-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.store-history-info strong,
+.store-health-info strong {
+  font-size: 0.82rem;
+  color: var(--dfws-text);
+}
+
+.store-history-info span,
+.store-health-info span {
+  font-size: 0.72rem;
+  color: var(--dfws-text-secondary);
+}
+
+.store-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}

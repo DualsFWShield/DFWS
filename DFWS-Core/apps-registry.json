@@ -22,7 +22,17 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwstore.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwstore.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwstore-1.webp",
+        "caption": "Catalogue & mises à jour APK"
+      }
+    ],
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dualsfwshield-hub",
@@ -46,7 +56,14 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dualsfwshield-hub.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dualsfwshield-hub.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dualsfwshield-hub-1.webp",
+        "caption": "Hub de l’écosystème DFWApps"
+      }
+    ],
+    "features": []
   },
   {
     "id": "beerdex",
@@ -96,7 +113,19 @@
     "hasAndroidRelease": true,
     "showInLauncher": true,
     "showInStore": true,
-    "status": "live"
+    "status": "live",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/beerdex-1.webp",
+        "caption": "Compagnon zythologie & scanner"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
   },
   {
     "id": "adexploit",
@@ -148,7 +177,18 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwmeteo.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwmeteo.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmeteo-1.webp",
+        "caption": "Prévisions multi-modèles"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwatch",
@@ -173,7 +213,18 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwatch.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwatch.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwatch-1.webp",
+        "caption": "Suivi séries, films & stats"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwol",
@@ -199,7 +250,19 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwol.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwol.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwol-1.webp",
+        "caption": "Espace d’étude & Texte du jour"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwshare",
@@ -225,7 +288,16 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwshare.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwshare.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwshare-1.webp",
+        "caption": "Partage chiffré P2P & QR"
+      }
+    ],
+    "features": [
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwmaps",
@@ -251,7 +323,18 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwmaps.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwmaps.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmaps-1.webp",
+        "caption": "Cockpit navigation & télémétrie"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwvoid",
@@ -277,7 +360,17 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwvoid.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwvoid.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwvoid-1.webp",
+        "caption": "Studio multimédia & glitch"
+      }
+    ],
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwupdown",
@@ -303,7 +396,19 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwupdown.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwupdown.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwupdown-1.webp",
+        "caption": "Scores & enchères UpDown"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwcode",
@@ -328,7 +433,19 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwcode.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwcode.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwcode-1.webp",
+        "caption": "Studio QR code vectoriel"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwblur",
@@ -354,7 +471,17 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwblur.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwblur.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwblur-1.webp",
+        "caption": "Obfuscation d’images locale"
+      }
+    ],
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwchess",
@@ -380,7 +507,19 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwchess.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwchess.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwchess-1.webp",
+        "caption": "Échecs Stockfish WASM & analyse"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwbureacracy",
@@ -406,7 +545,18 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwbureacracy.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwbureacracy.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwbureacracy-1.webp",
+        "caption": "Jeu incrémental indépendant"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline"
+    ]
   },
   {
     "id": "dfwspotify",
@@ -432,7 +582,19 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwspotify.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwspotify.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwspotify-1.webp",
+        "caption": "Analytique d’écoute Spotify"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwprofiler",
@@ -458,7 +620,16 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwprofiler.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwprofiler.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwprofiler-1.webp",
+        "caption": "Workbench OSINT & profilage"
+      }
+    ],
+    "features": [
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwpersona",
@@ -484,7 +655,17 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwpersona.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwpersona.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwpersona-1.webp",
+        "caption": "Suite de tests cognitifs"
+      }
+    ],
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwdrive",
@@ -508,7 +689,14 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwdrive.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwdrive.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwdrive-1.webp",
+        "caption": "Espace fichiers local-first"
+      }
+    ],
+    "features": []
   },
   {
     "id": "dfwconv",
@@ -532,7 +720,16 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwconv.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwconv.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwconv-1.webp",
+        "caption": "Convertisseur de fichiers local"
+      }
+    ],
+    "features": [
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfwlabel",
@@ -558,7 +755,17 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "live",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwlabel.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwlabel.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwlabel-1.webp",
+        "caption": "Studio d’étiquettes WYSIWYG"
+      }
+    ],
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
   },
   {
     "id": "dfws-playground",
@@ -582,6 +789,15 @@
     "showInLauncher": true,
     "showInStore": true,
     "status": "system",
-    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfws-playground.svg"
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfws-playground.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfws-playground-1.webp",
+        "caption": "Bac à sable Liquid Glass"
+      }
+    ],
+    "features": [
+      "liquid-glass"
+    ]
   }
 ]

@@ -10,7 +10,27 @@ const RELEASE_CACHE_KEY = 'dfws_store_releases_v4';
 const VARIANT_STORAGE_KEY = 'dfws_store_variants_v1';
 const RECEIPT_STORAGE_KEY = 'dfws_store_receipts_v1';
 const TOKEN_STORAGE_KEY = 'dfws_store_github_token_v1';
+const BG_CHECK_STORAGE_KEY = 'dfws_store_bg_check_v1';
 const RELEASE_TTL_MS = 2 * 60 * 1000;
+
+const FEATURE_META = {
+  widget: { label: 'Widget Android', accent: true },
+  glyph: { label: 'Nothing Glyph', accent: true },
+  offline: { label: 'Hors-ligne', accent: false },
+  'liquid-glass': { label: 'Liquid Glass', accent: false }
+};
+
+const CATEGORY_LABELS = {
+  utility: 'Utilitaire',
+  productivity: 'Productivité',
+  media: 'Média',
+  gaming: 'Jeu',
+  creative: 'Créatif',
+  navigation: 'Navigation',
+  lifestyle: 'Lifestyle',
+  system: 'Système',
+  hub: 'Hub'
+};
 
 const ICON_REFRESH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
 const ICON_PALETTE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>';
@@ -26,11 +46,16 @@ const state = {
   progress: new Map(),
   selectedVariants: new Map(),
   filter: 'all',
+  category: 'all',
   view: 'discover',
   search: '',
   isNativeAndroid: false,
   canInstallPackages: true,
-  busyQueue: false
+  busyQueue: false,
+  queueLabel: '',
+  bgCheckEnabled: true,
+  notifStatus: null,
+  apkCacheInfo: null
 };
 
 function loadSavedVariants() {
@@ -43,6 +68,23 @@ function loadSavedVariants() {
         if (typeof v === 'string' && v) state.selectedVariants.set(k, v);
       }
     }
+  } catch (_) {}
+}
+
+function loadBgCheckPref() {
+  try {
+    const raw = localStorage.getItem(BG_CHECK_STORAGE_KEY);
+    if (raw === 'false') state.bgCheckEnabled = false;
+    else state.bgCheckEnabled = true;
+  } catch (_) {
+    state.bgCheckEnabled = true;
+  }
+}
+
+function saveBgCheckPref(enabled) {
+  state.bgCheckEnabled = Boolean(enabled);
+  try {
+    localStorage.setItem(BG_CHECK_STORAGE_KEY, state.bgCheckEnabled ? 'true' : 'false');
   } catch (_) {}
 }
 
@@ -133,7 +175,8 @@ function getReleaseForVariant(app, variant) {
         ...(rel.meta || {}),
         ...(metaVar || {}),
         ...(vData.versionCode ? { versionCode: Number(vData.versionCode) } : {}),
-        ...(vData.versionName ? { versionName: vData.versionName } : {})
+        ...(vData.versionName ? { versionName: vData.versionName } : {}),
+        ...(vData.apkSha256 ? { apkSha256: vData.apkSha256 } : {})
       }
     : null;
   return {
@@ -141,6 +184,7 @@ function getReleaseForVariant(app, variant) {
     apkUrl: vData.apkUrl,
     apkName: vData.apkName || '',
     apkSize: Number(vData.apkSize) || 0,
+    apkSha256: vData.apkSha256 || mergedMeta?.apkSha256 || '',
     etag: vData.etag || rel.etag || '',
     meta: mergedMeta
   };
@@ -173,6 +217,17 @@ function formatBytes(bytes) {
   return `${val.toFixed(idx > 1 ? 1 : 0)} ${units[idx]}`;
 }
 
+function formatShortDate(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('fr-BE', { day: '2-digit', month: 'short', year: 'numeric' });
+  } catch (_) {
+    return '';
+  }
+}
+
 function parseVersionFromTag(tag = '') {
   const clean = String(tag).trim();
   const buildMatch = clean.match(/(\d+)$/);
@@ -192,8 +247,8 @@ function compareSemver(a, b) {
   return 0;
 }
 
-function resolveIconSrc(url) {
-  if (!url) return './icon.svg';
+function resolveCoreAssetUrl(url, fallback = './icon.svg') {
+  if (!url) return fallback;
   const marker = '/DFWS-Core/';
   const idx = url.indexOf(marker);
   if (idx !== -1) {
@@ -217,16 +272,19 @@ function buildSyncWebUrl(url) {
   return url;
 }
 
-function isPkgOutdated(inst, rel) {
-  if (!inst || !inst.installed || !rel || !rel.apkUrl) return false;
-
-  const sigMismatch = Boolean(
-    rel.meta?.certSha256 &&
-    inst.certSha256 &&
+function hasSigMismatch(inst, rel) {
+  return Boolean(
+    inst?.installed &&
+    rel?.meta?.certSha256 &&
+    inst?.certSha256 &&
     rel.meta.ephemeralSignature === false &&
     String(rel.meta.certSha256).toLowerCase() !== String(inst.certSha256).toLowerCase()
   );
-  if (sigMismatch) return true;
+}
+
+function isPkgOutdated(inst, rel) {
+  if (!inst || !inst.installed || !rel || !rel.apkUrl) return false;
+  if (hasSigMismatch(inst, rel)) return true;
 
   const installedCode = Number(inst.versionCode) || 0;
   const relCode = Number(rel.meta?.versionCode) || 0;
@@ -258,8 +316,7 @@ function isPkgOutdated(inst, rel) {
   if (parsed.semver && inst.versionName) {
     const semInst = parseVersionFromTag(inst.versionName).semver;
     if (semInst) {
-      const cmp = compareSemver(parsed.semver, semInst);
-      return cmp > 0;
+      return compareSemver(parsed.semver, semInst) > 0;
     }
   }
   if (parsed.versionCodeGuess > 0 && installedCode > 0 && installedCode < 100000) {
@@ -272,9 +329,7 @@ function isUpdateAvailable(app, variantOverride = null) {
   const variants = getAppVariants(app);
   if (variants) {
     if (variantOverride) {
-      const vInst = getInstalledForVariant(app, variantOverride);
-      const vRel = getReleaseForVariant(app, variantOverride);
-      return isPkgOutdated(vInst, vRel);
+      return isPkgOutdated(getInstalledForVariant(app, variantOverride), getReleaseForVariant(app, variantOverride));
     }
     return variants.some((v) => isPkgOutdated(getInstalledForVariant(app, v), getReleaseForVariant(app, v)));
   }
@@ -364,6 +419,7 @@ async function fetchReleaseForRepo(app, token) {
                 apkUrl: v.apkUrl,
                 apkName: v.apkName || '',
                 apkSize: Number(v.apkSize) || 0,
+                apkSha256: v.apkSha256 || '',
                 etag: v.etag || '',
                 versionCode: Number(v.versionCode) || 0,
                 versionName: v.versionName || ''
@@ -380,6 +436,7 @@ async function fetchReleaseForRepo(app, token) {
           apkUrl: nativeRel.apkUrl,
           apkName: nativeRel.apkName || '',
           apkSize: Number(nativeRel.apkSize) || 0,
+          apkSha256: nativeRel.apkSha256 || nativeRel.meta?.apkSha256 || '',
           variants: variantsMap,
           meta: nativeRel.meta || null
         };
@@ -434,6 +491,7 @@ async function fetchReleaseForRepo(app, token) {
       : payload;
     if (!rel) return null;
 
+    const assets = Array.isArray(rel.assets) ? rel.assets : [];
     const metaAsset = assets.find((a) => a.name === 'release-meta.json');
     let meta = null;
     if (metaAsset?.browser_download_url) {
@@ -443,6 +501,8 @@ async function fetchReleaseForRepo(app, token) {
       } catch (_) {}
     }
 
+    let apkAsset = null;
+    let variantsMap = null;
     if (appVariants) {
       variantsMap = {};
       for (const v of appVariants) {
@@ -453,6 +513,7 @@ async function fetchReleaseForRepo(app, token) {
             apkUrl: matched.browser_download_url,
             apkName: matched.name || '',
             apkSize: matched.size || 0,
+            apkSha256: metaVar?.apkSha256 || matched.digest || '',
             etag: matched.updated_at || '',
             versionCode: Number(metaVar?.versionCode) || 0,
             versionName: metaVar?.versionName || meta?.versionName || ''
@@ -473,12 +534,118 @@ async function fetchReleaseForRepo(app, token) {
       apkUrl: apkAsset?.browser_download_url || variantsMap?.online?.apkUrl || variantsMap?.offline?.apkUrl || null,
       apkName: apkAsset?.name || variantsMap?.online?.apkName || variantsMap?.offline?.apkName || '',
       apkSize: apkAsset?.size || variantsMap?.online?.apkSize || variantsMap?.offline?.apkSize || 0,
+      apkSha256: meta?.apkSha256 || apkAsset?.digest || '',
       etag: apkAsset?.updated_at || '',
       variants: variantsMap,
       meta
     };
   } catch (_) {
     return null;
+  }
+}
+
+async function fetchRecentReleasesForApp(app, limit = 5) {
+  if (!app?.repo || !app.hasAndroidRelease) return [];
+  const appVariants = getAppVariants(app);
+  const plugin = getNativeStorePlugin();
+  if (plugin && typeof plugin.fetchRecentReleases === 'function') {
+    try {
+      const fallbackVariants = appVariants
+        ? appVariants.map((v) => ({ id: v.id, fileName: v.fallbackAssetName || '' })).filter((v) => v.fileName)
+        : [];
+      const res = await plugin.fetchRecentReleases({
+        repo: app.repo,
+        appId: app.id,
+        limit,
+        fallbackVariants
+      });
+      if (res?.ok && Array.isArray(res.releases)) {
+        return res.releases.map((r) => {
+          let variantsMap = null;
+          if (Array.isArray(r.variants) && r.variants.length > 0) {
+            variantsMap = {};
+            for (const v of r.variants) {
+              if (v?.id && v?.apkUrl) {
+                variantsMap[v.id] = {
+                  apkUrl: v.apkUrl,
+                  apkName: v.apkName || '',
+                  apkSize: Number(v.apkSize) || 0,
+                  apkSha256: v.apkSha256 || '',
+                  etag: v.etag || '',
+                  versionCode: Number(v.versionCode) || 0,
+                  versionName: v.versionName || ''
+                };
+              }
+            }
+          }
+          return {
+            tag: r.tag || '',
+            name: r.name || r.tag || '',
+            publishedAt: r.publishedAt || r.meta?.builtAt || '',
+            htmlUrl: r.htmlUrl || '',
+            apkUrl: r.apkUrl || '',
+            apkName: r.apkName || '',
+            apkSize: Number(r.apkSize) || 0,
+            apkSha256: r.apkSha256 || r.meta?.apkSha256 || '',
+            variants: variantsMap,
+            meta: r.meta || null
+          };
+        });
+      }
+    } catch (_) {}
+  }
+
+  let token = '';
+  try {
+    token = localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  } catch (_) {}
+  const headers = { Accept: 'application/vnd.github+json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${app.repo}/releases?per_page=10`, { headers, cache: 'no-store' });
+    if (!res.ok) return [];
+    const arr = await res.json();
+    if (!Array.isArray(arr)) return [];
+    const filtered = app.id === 'dfwstore'
+      ? arr.filter((r) => /^store-v/i.test(r.tag_name || '') || (r.assets || []).some((a) => /dfwstore/i.test(a.name || '')))
+      : arr;
+    return filtered.slice(0, limit).map((rel) => {
+      const assets = Array.isArray(rel.assets) ? rel.assets : [];
+      let variantsMap = null;
+      let apkAsset = null;
+      if (appVariants) {
+        variantsMap = {};
+        for (const v of appVariants) {
+          const matched = matchVariantAsset(assets, v);
+          if (matched?.browser_download_url) {
+            variantsMap[v.id] = {
+              apkUrl: matched.browser_download_url,
+              apkName: matched.name || '',
+              apkSize: matched.size || 0,
+              apkSha256: matched.digest || ''
+            };
+            if (!apkAsset) apkAsset = matched;
+          }
+        }
+      } else {
+        apkAsset = pickApkAsset(assets, app.id);
+      }
+      return {
+        tag: rel.tag_name || '',
+        name: rel.name || rel.tag_name || '',
+        publishedAt: rel.published_at || '',
+        htmlUrl: rel.html_url || '',
+        apkUrl: apkAsset?.browser_download_url || variantsMap?.online?.apkUrl || variantsMap?.offline?.apkUrl || '',
+        apkName: apkAsset?.name || '',
+        apkSize: apkAsset?.size || 0,
+        apkSha256: apkAsset?.digest || '',
+        variants: variantsMap,
+        meta: null
+      };
+    }).filter((r) => Boolean(r.apkUrl));
+  } catch (_) {
+    return [];
   }
 }
 
@@ -518,6 +685,68 @@ async function fetchAllReleases(force = false) {
   return { fetchedCount, rateLimitedCount, fromCache: false };
 }
 
+async function refreshNativeDiagnostics() {
+  const plugin = getNativeStorePlugin();
+  if (!plugin) return;
+  try {
+    if (typeof plugin.getApkCacheInfo === 'function') {
+      state.apkCacheInfo = await plugin.getApkCacheInfo();
+    }
+    if (typeof plugin.getNotificationStatus === 'function') {
+      state.notifStatus = await plugin.getNotificationStatus();
+    }
+  } catch (_) {}
+  renderSettingsMetrics();
+}
+
+async function syncBackgroundTracker() {
+  const plugin = getNativeStorePlugin();
+  if (!plugin || typeof plugin.configureBackgroundChecks !== 'function') return;
+  const trackedApps = [];
+  for (const app of state.apps) {
+    if (!app.hasAndroidRelease || !app.repo) continue;
+    const variants = getAppVariants(app);
+    if (variants) {
+      for (const v of variants) {
+        const inst = getInstalledForVariant(app, v);
+        if (inst?.installed && inst.versionCode) {
+          trackedApps.push({
+            id: app.id,
+            name: `${app.name} (${v.shortLabel})`,
+            repo: app.repo,
+            variantId: v.id,
+            packageName: inst.packageName || v.packageId,
+            versionCode: Number(inst.versionCode) || 0,
+            versionName: inst.versionName || '',
+            certSha256: inst.certSha256 || ''
+          });
+        }
+      }
+    } else {
+      const inst = state.installed.get(app.id);
+      if (inst?.installed && inst.versionCode) {
+        trackedApps.push({
+          id: app.id,
+          name: app.name,
+          repo: app.repo,
+          variantId: '',
+          packageName: inst.packageName || app.packageId || '',
+          versionCode: Number(inst.versionCode) || 0,
+          versionName: inst.versionName || '',
+          certSha256: inst.certSha256 || ''
+        });
+      }
+    }
+  }
+  try {
+    await plugin.configureBackgroundChecks({
+      enabled: state.bgCheckEnabled,
+      intervalHours: 24,
+      trackedApps
+    });
+  } catch (_) {}
+}
+
 async function refreshInstalledState() {
   const plugin = getNativeStorePlugin();
   state.isNativeAndroid = Boolean(plugin);
@@ -544,25 +773,70 @@ async function refreshInstalledState() {
       state.installed.set(item.id, item);
     }
   } catch (_) {}
+  await Promise.all([syncBackgroundTracker(), refreshNativeDiagnostics()]);
   render();
 }
 
-async function handleInstallOrUpdate(app, variantId = null) {
+function promptQueueMismatchChoice(app, reason, inspected, expectedPkg) {
+  return new Promise((resolve) => {
+    const overlay = DFWSShell.openModal({
+      title: `Réinstallation propre · ${app.name}`,
+      content: `<div class="store-stack"><p class="store-muted">${escapeHtml(reason)}</p><div class="store-detail-meta"><div class="store-detail-kv"><span>Package</span><strong>${escapeHtml(inspected.packageName || expectedPkg)}</strong></div><div class="store-detail-kv"><span>APK prêt</span><strong>${escapeHtml(inspected.archiveVersionName || '—')}</strong></div></div></div>`,
+      footer: '<button type="button" class="dfws-btn dfws-btn--ghost dfws-btn--sm" id="modal-q-stop">Arrêter</button><button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" id="modal-q-skip">Passer</button><button type="button" class="dfws-btn dfws-btn--danger dfws-btn--sm" id="modal-q-reinstall">Désinstaller &amp; Réinstaller</button>',
+      size: 'md'
+    });
+    let settled = false;
+    const finish = (choice) => {
+      if (settled) return;
+      settled = true;
+      DFWSShell.closeModal(overlay);
+      resolve(choice);
+    };
+    overlay?.querySelector('#modal-q-stop')?.addEventListener('click', () => finish('stop'));
+    overlay?.querySelector('#modal-q-skip')?.addEventListener('click', () => finish('skip'));
+    overlay?.querySelector('#modal-q-reinstall')?.addEventListener('click', () => finish('reinstall'));
+    overlay?.addEventListener('click', (e) => {
+      if (e.target === overlay) finish('skip');
+    });
+  });
+}
+
+async function handleInstallOrUpdate(app, variantId = null, opts = {}) {
+  const { releaseOverride = null, waitForCompletion = false, queueMode = false } = opts;
   const variants = getAppVariants(app);
   const variant = variants
     ? (variantId ? variants.find((v) => v.id === variantId) : getSelectedVariant(app)) || variants[0]
     : null;
-  const rel = variant ? getReleaseForVariant(app, variant) : state.releases.get(app.id);
+
+  let rel = releaseOverride;
+  if (!rel) {
+    rel = variant ? getReleaseForVariant(app, variant) : state.releases.get(app.id);
+  } else if (variant && rel.variants?.[variant.id]) {
+    const vData = rel.variants[variant.id];
+    rel = {
+      ...rel,
+      apkUrl: vData.apkUrl,
+      apkName: vData.apkName || rel.apkName,
+      apkSize: Number(vData.apkSize) || rel.apkSize,
+      apkSha256: vData.apkSha256 || rel.apkSha256 || '',
+      meta: {
+        ...(rel.meta || {}),
+        ...(vData.versionCode ? { versionCode: Number(vData.versionCode) } : {}),
+        ...(vData.versionName ? { versionName: vData.versionName } : {})
+      }
+    };
+  }
+
   const expectedPkg = variant?.packageId || app.packageId || '';
   if (!rel?.apkUrl) {
     DFWSShell.toast(`Aucun APK GitHub trouvé pour ${app.name}${variant ? ` (${variant.shortLabel})` : ''}.`, { type: 'warning' });
-    return;
+    return { status: 'missing' };
   }
 
   const plugin = getNativeStorePlugin();
   if (!plugin) {
     window.open(rel.apkUrl, '_blank', 'noopener,noreferrer');
-    return;
+    return { status: 'web' };
   }
 
   if (!state.canInstallPackages) {
@@ -580,26 +854,73 @@ async function handleInstallOrUpdate(app, variantId = null) {
         DFWSShell.toast(err?.message || 'Impossible d’ouvrir les paramètres Android.', { type: 'danger' });
       }
     });
-    return;
+    return { status: 'permission' };
   }
 
-  state.progress.set(app.id, { percent: 5, label: variant ? `Téléchargement (${variant.shortLabel})…` : 'Téléchargement…' });
+  state.progress.set(app.id, {
+    percent: 5,
+    label: variant ? `Téléchargement (${variant.shortLabel})…` : 'Téléchargement…'
+  });
   render();
 
   try {
+    const expectedSha256 = rel.apkSha256 || rel.meta?.apkSha256 || '';
     const inspected = await plugin.downloadAndInspectApk({
       appId: variant ? `${app.id}_${variant.id}` : app.id,
       url: rel.apkUrl,
-      expectedPackageId: expectedPkg
+      expectedPackageId: expectedPkg,
+      expectedSha256
     });
 
     state.progress.delete(app.id);
     render();
+    await refreshNativeDiagnostics();
+
+    if (inspected?.sha256Verified) {
+      DFWSShell.toast(`${app.name} : SHA-256 vérifié ✓`, { type: 'success', duration: 1800 });
+    }
+
+    const doInstallCall = async () => {
+      const targetPkg = inspected.packageName || expectedPkg;
+      saveInstallReceipt(targetPkg, {
+        tag: rel.tag || '',
+        apkUrl: rel.apkUrl,
+        apkSize: Number(rel.apkSize) || 0,
+        publishedAt: rel.publishedAt || '',
+        etag: rel.etag || '',
+        archiveVersionCode: Number(inspected.archiveVersionCode) || 0,
+        archiveVersionName: inspected.archiveVersionName || ''
+      });
+
+      if (waitForCompletion && typeof plugin.installApkAndWait === 'function') {
+        await plugin.installApkAndWait({
+          apkPath: inspected.apkPath,
+          packageId: targetPkg,
+          previousVersionCode: Number(inspected.installedVersionCode) || 0,
+          wasInstalled: Boolean(inspected.installed)
+        });
+        await refreshInstalledState();
+      } else {
+        await plugin.installApk({ apkPath: inspected.apkPath });
+        setTimeout(refreshInstalledState, 1200);
+      }
+    };
 
     if (inspected?.signatureMismatch || inspected?.versionDowngrade) {
       const reason = inspected.signatureMismatch
-        ? `La signature de l'APK diffère de la version installée (ancien build CI éphémère). Android afficherait « Application non installée » sans désinstallation préalable.`
-        : `La version du nouvel APK (${inspected.archiveVersionCode}) est inférieure à la version installée (${inspected.installedVersionCode}).`;
+        ? 'La signature de l’APK diffère de la version installée (ancien build CI éphémère). Android afficherait « Application non installée » sans désinstallation préalable.'
+        : `La version de l’APK (${inspected.archiveVersionName || inspected.archiveVersionCode}) est inférieure à la version installée (${inspected.installedVersionCode}).`;
+
+      if (queueMode) {
+        const choice = await promptQueueMismatchChoice(app, reason, inspected, expectedPkg);
+        if (choice === 'stop') return { status: 'stopped' };
+        if (choice === 'skip') return { status: 'skipped' };
+        await plugin.uninstallPackage({ packageId: inspected.installedPackageName || inspected.packageName || expectedPkg });
+        await new Promise((r) => setTimeout(r, 400));
+        await refreshInstalledState();
+        await doInstallCall();
+        return { status: 'ok' };
+      }
 
       const overlay = DFWSShell.openModal({
         title: `Réinstallation propre · ${app.name}`,
@@ -614,39 +935,21 @@ async function handleInstallOrUpdate(app, variantId = null) {
           await plugin.uninstallPackage({ packageId: inspected.installedPackageName || inspected.packageName || expectedPkg });
           await new Promise((r) => setTimeout(r, 400));
           await refreshInstalledState();
-          saveInstallReceipt(inspected.packageName || expectedPkg, {
-            tag: rel.tag || '',
-            apkUrl: rel.apkUrl,
-            apkSize: Number(rel.apkSize) || 0,
-            publishedAt: rel.publishedAt || '',
-            etag: rel.etag || '',
-            archiveVersionCode: Number(inspected.archiveVersionCode) || 0,
-            archiveVersionName: inspected.archiveVersionName || ''
-          });
-          await plugin.installApk({ apkPath: inspected.apkPath });
-          await refreshInstalledState();
+          await doInstallCall();
         } catch (err) {
           DFWSShell.toast(err?.message || 'Réinstallation annulée.', { type: 'warning' });
         }
       });
-      return;
+      return { status: 'prompted' };
     }
 
-    saveInstallReceipt(inspected.packageName || expectedPkg, {
-      tag: rel.tag || '',
-      apkUrl: rel.apkUrl,
-      apkSize: Number(rel.apkSize) || 0,
-      publishedAt: rel.publishedAt || '',
-      etag: rel.etag || '',
-      archiveVersionCode: Number(inspected.archiveVersionCode) || 0,
-      archiveVersionName: inspected.archiveVersionName || ''
-    });
-    await plugin.installApk({ apkPath: inspected.apkPath });
-    setTimeout(refreshInstalledState, 1200);
+    await doInstallCall();
+    return { status: 'ok' };
   } catch (err) {
     state.progress.delete(app.id);
     render();
     DFWSShell.toast(err?.message || `Échec du téléchargement pour ${app.name}.`, { type: 'danger' });
+    return { status: 'error' };
   }
 }
 
@@ -697,12 +1000,121 @@ async function handleUninstall(app, variantOverride = null) {
   }
 }
 
+async function handleShareApp(app) {
+  const shareTitle = `${app.name} — DFWApps`;
+  const shareText = `${app.name} : ${app.tagline}`;
+  const shareUrl = app.url || `https://github.com/${app.repo || 'DualsFWShield'}`;
+  const plugin = getNativeStorePlugin();
+  if (plugin && typeof plugin.shareLink === 'function') {
+    try {
+      await plugin.shareLink({ title: shareTitle, text: shareText, url: shareUrl });
+      return;
+    } catch (_) {}
+  }
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+      return;
+    } catch (_) {}
+  }
+  try {
+    await navigator.clipboard?.writeText(shareUrl);
+    DFWSShell.toast('Lien copié dans le presse-papiers.', { type: 'success' });
+  } catch (_) {
+    DFWSShell.toast(shareUrl, { type: 'info' });
+  }
+}
+
+function openScreenshotLightbox(shots, startIdx = 0) {
+  if (!Array.isArray(shots) || shots.length === 0) return;
+  let idx = Math.max(0, Math.min(shots.length - 1, startIdx));
+  const box = document.createElement('div');
+  box.className = 'store-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+
+  const renderSlide = () => {
+    const shot = shots[idx];
+    const src = resolveCoreAssetUrl(shot.url);
+    box.innerHTML = `
+      <img src="${escapeHtml(src)}" onerror="this.src='${escapeHtml(shot.url)}'" alt="${escapeHtml(shot.caption || '')}" />
+      <div class="store-lightbox-bar">
+        ${shots.length > 1 ? '<button type="button" class="dfws-btn dfws-btn--ghost dfws-btn--sm" id="lb-prev">◀</button>' : ''}
+        <span>${escapeHtml(shot.caption || `Capture ${idx + 1}/${shots.length}`)}</span>
+        ${shots.length > 1 ? '<button type="button" class="dfws-btn dfws-btn--ghost dfws-btn--sm" id="lb-next">▶</button>' : ''}
+        <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" id="lb-close">Fermer</button>
+      </div>
+    `;
+    box.querySelector('#lb-prev')?.addEventListener('click', () => {
+      idx = (idx - 1 + shots.length) % shots.length;
+      renderSlide();
+    });
+    box.querySelector('#lb-next')?.addEventListener('click', () => {
+      idx = (idx + 1) % shots.length;
+      renderSlide();
+    });
+    box.querySelector('#lb-close')?.addEventListener('click', closeBox);
+  };
+
+  const onKey = (e) => {
+    if (e.key === 'Escape') closeBox();
+    else if (e.key === 'ArrowLeft' && shots.length > 1) {
+      idx = (idx - 1 + shots.length) % shots.length;
+      renderSlide();
+    } else if (e.key === 'ArrowRight' && shots.length > 1) {
+      idx = (idx + 1) % shots.length;
+      renderSlide();
+    }
+  };
+
+  const closeBox = () => {
+    document.removeEventListener('keydown', onKey);
+    box.remove();
+  };
+
+  box.addEventListener('click', (e) => {
+    if (e.target === box) closeBox();
+  });
+  document.addEventListener('keydown', onKey);
+  renderSlide();
+  document.body.appendChild(box);
+}
+
+function renderFeatureBadgesHtml(features) {
+  if (!Array.isArray(features) || features.length === 0) return '';
+  const chips = features
+    .map((f) => {
+      const meta = FEATURE_META[f];
+      if (!meta) return '';
+      return `<span class="store-feature-chip ${meta.accent ? 'store-feature-chip--accent' : ''}">${escapeHtml(meta.label)}</span>`;
+    })
+    .filter(Boolean)
+    .join('');
+  return chips ? `<div class="store-feature-chips">${chips}</div>` : '';
+}
+
 function openAppDetails(app) {
   const variants = getAppVariants(app);
   const activeVar = getSelectedVariant(app);
   const rel = activeVar ? (getReleaseForVariant(app, activeVar) || state.releases.get(app.id)) : state.releases.get(app.id);
   const inst = activeVar ? getInstalledForVariant(app, activeVar) : state.installed.get(app.id);
   const updateAvail = isUpdateAvailable(app, activeVar);
+  const shots = Array.isArray(app.screenshots) ? app.screenshots : [];
+  const plugin = getNativeStorePlugin();
+
+  const shotsHtml = shots.length > 0 ? `
+    <div>
+      <span class="store-muted" style="display:block;margin-bottom:6px;font-weight:600;">Aperçu de l’application</span>
+      <div class="store-screenshots-rail">
+        ${shots.map((s, i) => `
+          <button type="button" class="store-shot-card" data-shot-idx="${i}">
+            <img src="${escapeHtml(resolveCoreAssetUrl(s.url))}" onerror="this.src='${escapeHtml(s.url)}'" alt="${escapeHtml(s.caption || app.name)}" loading="lazy" />
+            <span>${escapeHtml(s.caption || `Écran ${i + 1}`)}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  ` : '';
 
   const variantsHtml = variants ? `
     <div>
@@ -728,23 +1140,38 @@ function openAppDetails(app) {
     </div>
   ` : '';
 
+  const historyHtml = app.hasAndroidRelease && app.repo ? `
+    <div>
+      <span class="store-muted" style="display:block;margin-bottom:6px;font-weight:600;">Historique des versions (Rollback)</span>
+      <div id="modal-history-list" class="store-history-list">
+        <span class="store-muted">Chargement des releases récentes…</span>
+      </div>
+    </div>
+  ` : '';
+
+  const shaValue = rel?.apkSha256 || rel?.meta?.apkSha256 || '';
   const metaHtml = `
     <div class="store-stack">
       <div class="store-hero-brand">
-        <img src="${escapeHtml(resolveIconSrc(app.iconUrl))}" onerror="this.src='${escapeHtml(app.iconUrl || './icon.svg')}'" alt="" class="store-app-icon" />
+        <img src="${escapeHtml(resolveCoreAssetUrl(app.iconUrl))}" onerror="this.src='${escapeHtml(app.iconUrl || './icon.svg')}'" alt="" class="store-app-icon" />
         <div>
           <strong>${escapeHtml(app.name)}</strong>
           <p class="store-muted">${escapeHtml(app.tagline)}</p>
         </div>
       </div>
+      ${renderFeatureBadgesHtml(app.features)}
+      ${shotsHtml}
       <div class="store-detail-meta">
+        <div class="store-detail-kv"><span>Catégorie</span><strong>${escapeHtml(CATEGORY_LABELS[app.category] || app.category || 'App')}</strong></div>
         <div class="store-detail-kv"><span>Package Android</span><strong>${escapeHtml(inst?.packageName || activeVar?.packageId || app.packageId || 'Web PWA uniquement')}</strong></div>
         <div class="store-detail-kv"><span>Version installée</span><strong>${inst?.installed ? escapeHtml(`${inst.versionName} (${inst.versionCode})`) : 'Non installée'}</strong></div>
         <div class="store-detail-kv"><span>Dernière release</span><strong>${rel ? escapeHtml(rel.tag || rel.name) : '—'}</strong></div>
         <div class="store-detail-kv"><span>Taille APK</span><strong>${rel?.apkSize ? escapeHtml(formatBytes(rel.apkSize)) : '—'}</strong></div>
       </div>
       ${variantsHtml}
+      ${shaValue ? `<div class="store-detail-kv"><span>APK SHA-256</span><strong>${escapeHtml(shaValue)}</strong></div>` : ''}
       ${rel?.meta?.certSha256 ? `<div class="store-detail-kv"><span>Certificat SHA-256</span><strong>${escapeHtml(rel.meta.certSha256)}</strong></div>` : ''}
+      ${historyHtml}
       <div>
         <span class="store-muted" style="display:block;margin-bottom:6px;font-weight:600;">Notes de version</span>
         <pre class="store-notes-pre">${escapeHtml(rel?.notes || 'Aucune note disponible.')}</pre>
@@ -754,8 +1181,12 @@ function openAppDetails(app) {
 
   const footerBtns = [
     '<button type="button" class="dfws-btn dfws-btn--ghost dfws-btn--sm" data-dfws-modal-close>Fermer</button>',
+    '<button type="button" class="dfws-btn dfws-btn--ghost dfws-btn--sm" id="modal-detail-share">Partager</button>',
     `<a class="dfws-btn dfws-btn--secondary dfws-btn--sm" href="${escapeHtml(buildSyncWebUrl(app.url))}" target="_blank" rel="noopener noreferrer">Web ↗</a>`
   ];
+  if (state.isNativeAndroid && inst?.installed && typeof plugin?.openAppSystemSettings === 'function') {
+    footerBtns.push('<button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" id="modal-detail-sysinfo">Infos Android</button>');
+  }
   if (rel?.apkUrl) {
     const detailBtnLabel = updateAvail ? 'Mettre à jour' : (inst?.installed ? 'Réinstaller APK' : (activeVar ? `Installer ${activeVar.shortLabel}` : 'Installer APK'));
     footerBtns.push(`<button type="button" class="dfws-btn dfws-btn--primary dfws-btn--sm" id="modal-detail-install">${escapeHtml(detailBtnLabel)}</button>`);
@@ -768,10 +1199,30 @@ function openAppDetails(app) {
     size: 'lg'
   });
 
+  overlay?.querySelectorAll('[data-shot-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-shot-idx')) || 0;
+      openScreenshotLightbox(shots, idx);
+    });
+  });
+
+  overlay?.querySelector('#modal-detail-share')?.addEventListener('click', () => handleShareApp(app));
+
+  overlay?.querySelector('#modal-detail-sysinfo')?.addEventListener('click', async () => {
+    const targetPkg = inst?.packageName || activeVar?.packageId || app.packageId;
+    if (!targetPkg) return;
+    try {
+      await plugin.openAppSystemSettings({ packageId: targetPkg });
+    } catch (err) {
+      DFWSShell.toast(err?.message || 'Impossible d’ouvrir les infos système.', { type: 'danger' });
+    }
+  });
+
   overlay?.querySelector('#modal-detail-install')?.addEventListener('click', () => {
     DFWSShell.closeModal(overlay);
     handleInstallOrUpdate(app, activeVar?.id || null);
   });
+
   overlay?.querySelectorAll('[data-modal-variant-install]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const vid = btn.getAttribute('data-modal-variant-install');
@@ -780,6 +1231,40 @@ function openAppDetails(app) {
       handleInstallOrUpdate(app, vid);
     });
   });
+
+  const histContainer = overlay?.querySelector('#modal-history-list');
+  if (histContainer) {
+    fetchRecentReleasesForApp(app, 5).then((list) => {
+      if (!histContainer.isConnected) return;
+      if (!list || list.length === 0) {
+        histContainer.innerHTML = '<span class="store-muted">Aucun historique disponible pour le moment.</span>';
+        return;
+      }
+      histContainer.innerHTML = list.map((r, i) => {
+        const dt = formatShortDate(r.publishedAt);
+        const sz = r.apkSize ? ` · ${formatBytes(r.apkSize)}` : '';
+        return `
+          <div class="store-history-row">
+            <div class="store-history-info">
+              <strong>${escapeHtml(r.tag || r.name)}${i === 0 ? ' (actuelle)' : ''}</strong>
+              <span>${escapeHtml([dt, sz.replace(/^ · /, '')].filter(Boolean).join(' · ') || 'APK signé')}</span>
+            </div>
+            <button type="button" class="dfws-btn dfws-btn--secondary dfws-btn--sm" data-hist-idx="${i}">Installer</button>
+          </div>
+        `;
+      }).join('');
+
+      histContainer.querySelectorAll('[data-hist-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-hist-idx'));
+          const chosen = list[idx];
+          if (!chosen) return;
+          DFWSShell.closeModal(overlay);
+          handleInstallOrUpdate(app, activeVar?.id || null, { releaseOverride: chosen });
+        });
+      });
+    });
+  }
 }
 
 function getFilteredApps() {
@@ -793,10 +1278,20 @@ function getFilteredApps() {
       if (state.filter === 'updates' && !isUpdateAvailable(app)) return false;
       if (state.filter === 'installed' && !state.installed.get(app.id)?.installed) return false;
       if (state.filter === 'web' && app.hasAndroidRelease) return false;
+
+      if (state.category !== 'all') {
+        if (state.category.startsWith('feat:')) {
+          const feat = state.category.slice(5);
+          if (!Array.isArray(app.features) || !app.features.includes(feat)) return false;
+        } else if (app.category !== state.category) {
+          return false;
+        }
+      }
     }
 
     if (q) {
-      const hay = `${app.name} ${app.id} ${app.tagline} ${app.packageId || ''} ${app.category}`.toLowerCase();
+      const feats = Array.isArray(app.features) ? app.features.join(' ') : '';
+      const hay = `${app.name} ${app.id} ${app.tagline} ${app.packageId || ''} ${app.category} ${feats}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -842,13 +1337,146 @@ function renderPlatformBanner(updatesCount) {
   if (state.isNativeAndroid && updatesCount > 0) {
     banner.hidden = false;
     titleEl.textContent = `${updatesCount} mise${updatesCount > 1 ? 's' : ''} à jour disponible${updatesCount > 1 ? 's' : ''}`;
-    descEl.textContent = 'Certains anciens builds CI nécessitent une réinstallation guidée automatique la première fois.';
+    descEl.textContent = state.queueLabel || 'Chaque mise à jour vérifie l’empreinte SHA-256 et s’installe séquentiellement.';
     actionsEl.innerHTML = '<button type="button" class="dfws-btn dfws-btn--primary dfws-btn--sm" id="banner-updates-btn">Voir les MAJ</button>';
     document.getElementById('banner-updates-btn')?.addEventListener('click', () => switchView('updates'));
     return;
   }
 
   banner.hidden = true;
+}
+
+function renderSettingsMetrics() {
+  const permRow = document.getElementById('store-native-perm-row');
+  const permStatus = document.getElementById('store-perm-status');
+  if (permRow && permStatus) {
+    permRow.hidden = !state.isNativeAndroid;
+    permStatus.textContent = state.canInstallPackages ? 'Autorisée (prêt pour installation APK)' : 'Non autorisée — cliquez pour activer';
+  }
+
+  const notifRow = document.getElementById('store-native-notif-row');
+  const notifStatus = document.getElementById('store-notif-status');
+  const toggleBtn = document.getElementById('btn-toggle-bg-check');
+  if (notifRow && notifStatus && toggleBtn) {
+    notifRow.hidden = !state.isNativeAndroid;
+    const ns = state.notifStatus;
+    const lastStr = ns?.lastCheckAt ? ` · Dernier check : ${formatShortDate(ns.lastCheckAt)}` : '';
+    if (!state.bgCheckEnabled) {
+      notifStatus.textContent = `Désactivées${lastStr}`;
+      toggleBtn.textContent = 'Activer';
+    } else if (ns && (!ns.granted || !ns.systemEnabled)) {
+      notifStatus.textContent = `Permission requise (Android)${lastStr}`;
+      toggleBtn.textContent = 'Autoriser';
+    } else {
+      notifStatus.textContent = `Actives (1× / jour en arrière-plan)${lastStr}`;
+      toggleBtn.textContent = 'Désactiver';
+    }
+  }
+
+  const cacheRow = document.getElementById('store-native-cache-row');
+  const cacheStatus = document.getElementById('store-cache-status');
+  if (cacheRow && cacheStatus) {
+    cacheRow.hidden = !state.isNativeAndroid;
+    const ci = state.apkCacheInfo;
+    cacheStatus.textContent = ci
+      ? `${ci.fileCount || 0} APK en cache · ${formatBytes(ci.totalBytes || 0)}`
+      : 'Aucun fichier en cache';
+  }
+
+  renderSuiteHealth();
+}
+
+function renderSuiteHealth() {
+  const list = document.getElementById('store-health-list');
+  if (!list) return;
+  const rows = [];
+
+  rows.push({
+    title: 'Catalogue & Releases GitHub',
+    detail: `${state.apps.length} apps · ${state.releases.size} releases chargées sans limite API`,
+    badge: state.releases.size > 0 ? 'OK' : 'En attente',
+    tone: state.releases.size > 0 ? 'success' : 'warning'
+  });
+
+  if (state.isNativeAndroid) {
+    rows.push({
+      title: 'Sources inconnues Android',
+      detail: state.canInstallPackages ? 'Installation APK autorisée' : 'Autorisation manquante',
+      badge: state.canInstallPackages ? 'Prêt' : 'Action',
+      tone: state.canInstallPackages ? 'success' : 'warning',
+      actionLabel: state.canInstallPackages ? null : 'Autoriser',
+      onAction: () => getNativeStorePlugin()?.openInstallPermissionSettings()
+    });
+
+    const ns = state.notifStatus;
+    const notifOk = state.bgCheckEnabled && (!ns || (ns.granted && ns.systemEnabled));
+    rows.push({
+      title: 'Surveillance MAJ arrière-plan',
+      detail: notifOk ? 'WorkManager quotidien actif' : 'Inactive ou permission non accordée',
+      badge: notifOk ? 'Actif' : 'Inactif',
+      tone: notifOk ? 'success' : 'warning'
+    });
+
+    const mismatched = [];
+    for (const app of state.apps) {
+      const variants = getAppVariants(app);
+      if (variants) {
+        for (const v of variants) {
+          const inst = getInstalledForVariant(app, v);
+          const rel = getReleaseForVariant(app, v);
+          if (hasSigMismatch(inst, rel)) mismatched.push({ app, variantId: v.id, label: `${app.name} (${v.shortLabel})` });
+        }
+      } else {
+        const inst = state.installed.get(app.id);
+        const rel = state.releases.get(app.id);
+        if (hasSigMismatch(inst, rel)) mismatched.push({ app, variantId: null, label: app.name });
+      }
+    }
+
+    if (mismatched.length > 0) {
+      for (const m of mismatched) {
+        rows.push({
+          title: `Signature à migrer · ${m.label}`,
+          detail: 'Ancien build éphémère détecté : une réinstallation propre alignera la clé persistante.',
+          badge: 'Migration',
+          tone: 'warning',
+          actionLabel: 'Réparer',
+          onAction: () => handleInstallOrUpdate(m.app, m.variantId)
+        });
+      }
+    } else {
+      rows.push({
+        title: 'Signatures Android',
+        detail: 'Toutes les applications installées utilisent une signature compatible.',
+        badge: 'Sain',
+        tone: 'success'
+      });
+    }
+  }
+
+  list.innerHTML = '';
+  for (const r of rows) {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'store-health-row';
+    rowEl.innerHTML = `
+      <div class="store-health-info">
+        <strong>${escapeHtml(r.title)}</strong>
+        <span>${escapeHtml(r.detail)}</span>
+      </div>
+      <div class="store-row-actions">
+        <span class="dfws-badge dfws-badge--${r.tone}">${escapeHtml(r.badge)}</span>
+      </div>
+    `;
+    if (r.actionLabel && typeof r.onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dfws-btn dfws-btn--primary dfws-btn--sm';
+      btn.textContent = r.actionLabel;
+      btn.addEventListener('click', r.onAction);
+      rowEl.querySelector('.store-row-actions').appendChild(btn);
+    }
+    list.appendChild(rowEl);
+  }
 }
 
 function render() {
@@ -861,6 +1489,8 @@ function render() {
   document.getElementById('stat-updates').textContent = String(updatesList.length);
   document.getElementById('stat-installed').textContent = state.isNativeAndroid ? String(installedCount) : 'Web';
 
+  DFWSShell.setTabBadge('updates', updatesList.length);
+
   const statusBadge = document.getElementById('store-status-badge');
   const modeEyebrow = document.getElementById('store-mode-eyebrow');
   if (statusBadge && modeEyebrow) {
@@ -872,15 +1502,10 @@ function render() {
   if (updateAllBtn) {
     updateAllBtn.hidden = !(state.isNativeAndroid && updatesList.length > 0);
     updateAllBtn.disabled = state.busyQueue;
+    updateAllBtn.textContent = state.busyQueue && state.queueLabel ? state.queueLabel : 'Tout mettre à jour';
   }
 
-  const permRow = document.getElementById('store-native-perm-row');
-  const permStatus = document.getElementById('store-perm-status');
-  if (permRow && permStatus) {
-    permRow.hidden = !state.isNativeAndroid;
-    permStatus.textContent = state.canInstallPackages ? 'Autorisée (prêt pour installation APK)' : 'Non autorisée — cliquez pour activer';
-  }
-
+  renderSettingsMetrics();
   renderPlatformBanner(updatesList.length);
 
   const grid = document.getElementById('store-apps-grid');
@@ -941,8 +1566,8 @@ function render() {
     ` : '';
 
     card.innerHTML = `
-      <div class="store-app-head">
-        <img class="store-app-icon" src="${escapeHtml(resolveIconSrc(app.iconUrl))}" onerror="this.src='${escapeHtml(app.iconUrl || './icon.svg')}'" alt="" loading="lazy" />
+      <div class="store-app-head store-clickable-head" role="button" tabindex="0" aria-label="Voir les détails de ${escapeHtml(app.name)}">
+        <img class="store-app-icon" src="${escapeHtml(resolveCoreAssetUrl(app.iconUrl))}" onerror="this.src='${escapeHtml(app.iconUrl || './icon.svg')}'" alt="" loading="lazy" />
         <div class="store-app-head-meta">
           <div class="store-app-title-row">
             <h2 class="store-app-name">${escapeHtml(app.name)}</h2>
@@ -952,10 +1577,20 @@ function render() {
           <div class="store-app-meta-row">${escapeHtml(verLine)}</div>
         </div>
       </div>
+      ${renderFeatureBadgesHtml(app.features)}
       ${variantSelectorHtml}
       ${prog ? `<div class="store-progress-wrap"><span class="store-muted">${escapeHtml(prog.label)} ${prog.percent}%</span><div class="store-progress-track"><div class="store-progress-fill" style="width:${prog.percent}%"></div></div></div>` : ''}
       <div class="store-app-actions"></div>
     `;
+
+    const headEl = card.querySelector('.store-clickable-head');
+    headEl?.addEventListener('click', () => openAppDetails(app));
+    headEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openAppDetails(app);
+      }
+    });
 
     card.querySelectorAll('.store-variant-pill').forEach((pill) => {
       pill.addEventListener('click', () => {
@@ -1014,7 +1649,7 @@ function render() {
     const detailsBtn = document.createElement('button');
     detailsBtn.type = 'button';
     detailsBtn.className = 'dfws-btn dfws-btn--ghost dfws-btn--sm dfws-btn--icon-only';
-    detailsBtn.title = 'Détails & notes de version';
+    detailsBtn.title = 'Détails, captures & historique';
     detailsBtn.setAttribute('aria-label', `Détails de ${app.name}`);
     detailsBtn.textContent = 'ⓘ';
     detailsBtn.addEventListener('click', () => openAppDetails(app));
@@ -1025,11 +1660,17 @@ function render() {
 }
 
 function switchView(nextView) {
-  state.view = nextView;
-  document.getElementById('view-catalog').hidden = nextView === 'settings';
-  document.getElementById('view-settings').hidden = nextView !== 'settings';
-  document.getElementById('store-filter-bar').closest('.store-toolbar').hidden = nextView !== 'discover';
-  DFWSShell.setActiveTab(nextView);
+  const valid = ['discover', 'updates', 'installed', 'settings'];
+  const target = valid.includes(nextView) ? nextView : 'discover';
+  state.view = target;
+  document.getElementById('view-catalog').hidden = target === 'settings';
+  document.getElementById('view-settings').hidden = target !== 'settings';
+  const toolbar = document.getElementById('store-filter-bar')?.closest('.store-toolbar');
+  if (toolbar) toolbar.hidden = target !== 'discover';
+  const catBar = document.getElementById('store-category-bar');
+  if (catBar) catBar.hidden = target !== 'discover';
+  DFWSShell.setActiveTab(target);
+  if (target === 'settings') refreshNativeDiagnostics();
   render();
 }
 
@@ -1065,7 +1706,7 @@ async function init() {
           const [res] = await Promise.all([fetchAllReleases(true), refreshInstalledState()]);
           const updatesCount = state.apps.filter((a) => isUpdateAvailable(a)).length;
           if (res?.rateLimitedCount > 0) {
-            DFWSShell.toast('Limite API GitHub atteinte (60 req/h) — ajoutez un jeton dans Paramètres ou mettez à jour DFWApps Store.', { type: 'warning', duration: 4000 });
+            DFWSShell.toast('Limite API GitHub atteinte (60 req/h) — ajoutez un jeton dans Paramètres.', { type: 'warning', duration: 4000 });
           } else if (updatesCount > 0) {
             DFWSShell.toast(`${updatesCount} mise${updatesCount > 1 ? 's' : ''} à jour détectée${updatesCount > 1 ? 's' : ''}.`, { type: 'success' });
           } else {
@@ -1111,6 +1752,20 @@ async function init() {
     });
   }
 
+  const catBar = document.getElementById('store-category-bar');
+  catBar?.addEventListener('click', (e) => {
+    const chip = e.target.closest('.store-chip');
+    if (!chip) return;
+    catBar.querySelectorAll('.store-chip').forEach((c) => {
+      c.classList.remove('is-active');
+      c.setAttribute('aria-pressed', 'false');
+    });
+    chip.classList.add('is-active');
+    chip.setAttribute('aria-pressed', 'true');
+    state.category = chip.dataset.category || 'all';
+    render();
+  });
+
   document.getElementById('store-search')?.addEventListener('input', (e) => {
     state.search = e.target.value || '';
     render();
@@ -1118,11 +1773,17 @@ async function init() {
 
   document.getElementById('btn-reset-filters')?.addEventListener('click', () => {
     state.filter = 'all';
+    state.category = 'all';
     state.search = '';
     const input = document.getElementById('store-search');
     if (input) input.value = '';
     document.querySelectorAll('#store-filter-bar .dfws-segmented-btn').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.filter === 'all');
+    });
+    document.querySelectorAll('#store-category-bar .store-chip').forEach((c) => {
+      const act = c.dataset.category === 'all';
+      c.classList.toggle('is-active', act);
+      c.setAttribute('aria-pressed', act ? 'true' : 'false');
     });
     render();
   });
@@ -1133,13 +1794,14 @@ async function init() {
     const [res] = await Promise.all([fetchAllReleases(true), refreshInstalledState()]);
     const updatesCount = state.apps.filter((a) => isUpdateAvailable(a)).length;
     if (res?.rateLimitedCount > 0) {
-      DFWSShell.toast('Limite API GitHub atteinte (60 req/h) — ajoutez un jeton dans Paramètres ou mettez à jour DFWApps Store.', { type: 'warning', duration: 4000 });
+      DFWSShell.toast('Limite API GitHub atteinte (60 req/h) — ajoutez un jeton dans Paramètres.', { type: 'warning', duration: 4000 });
     } else if (updatesCount > 0) {
       DFWSShell.toast(`${updatesCount} mise${updatesCount > 1 ? 's' : ''} à jour détectée${updatesCount > 1 ? 's' : ''}.`, { type: 'success' });
     } else {
       DFWSShell.toast(`Catalogue à jour (${state.releases.size} releases vérifiées).`, { type: 'info' });
     }
   });
+
   document.getElementById('btn-open-install-perm')?.addEventListener('click', async () => {
     try {
       await getNativeStorePlugin()?.openInstallPermissionSettings();
@@ -1147,6 +1809,58 @@ async function init() {
       DFWSShell.toast(err?.message || 'Impossible d’ouvrir les paramètres Android.', { type: 'danger' });
     }
   });
+
+  document.getElementById('btn-toggle-bg-check')?.addEventListener('click', async () => {
+    const plugin = getNativeStorePlugin();
+    if (!plugin) return;
+    if (!state.bgCheckEnabled) {
+      if (typeof plugin.requestNotificationPermission === 'function') {
+        try { await plugin.requestNotificationPermission(); } catch (_) {}
+      }
+      saveBgCheckPref(true);
+    } else if (state.notifStatus && (!state.notifStatus.granted || !state.notifStatus.systemEnabled)) {
+      try { await plugin.requestNotificationPermission?.(); } catch (_) {}
+    } else {
+      saveBgCheckPref(false);
+    }
+    await syncBackgroundTracker();
+    await refreshNativeDiagnostics();
+    DFWSShell.toast(state.bgCheckEnabled ? 'Vérification quotidienne activée.' : 'Vérification quotidienne désactivée.', { type: 'info' });
+  });
+
+  document.getElementById('btn-test-bg-check')?.addEventListener('click', async () => {
+    const plugin = getNativeStorePlugin();
+    if (!plugin || typeof plugin.triggerBackgroundCheckNow !== 'function') return;
+    try {
+      if (state.notifStatus && !state.notifStatus.granted) {
+        await plugin.requestNotificationPermission?.();
+      }
+      await syncBackgroundTracker();
+      await plugin.triggerBackgroundCheckNow();
+      DFWSShell.toast('Vérification en arrière-plan planifiée.', { type: 'success' });
+      setTimeout(refreshNativeDiagnostics, 2500);
+    } catch (err) {
+      DFWSShell.toast(err?.message || 'Échec du test.', { type: 'danger' });
+    }
+  });
+
+  document.getElementById('btn-clear-apk-cache')?.addEventListener('click', async () => {
+    const plugin = getNativeStorePlugin();
+    if (!plugin || typeof plugin.clearApkCache !== 'function') return;
+    try {
+      const res = await plugin.clearApkCache();
+      await refreshNativeDiagnostics();
+      DFWSShell.toast(`Cache vidé (${res?.deletedCount || 0} fichier(s), ${formatBytes(res?.freedBytes || 0)} libérés).`, { type: 'success' });
+    } catch (err) {
+      DFWSShell.toast(err?.message || 'Impossible de vider le cache.', { type: 'danger' });
+    }
+  });
+
+  document.getElementById('btn-run-health')?.addEventListener('click', async () => {
+    await Promise.all([refreshInstalledState(), fetchAllReleases(false)]);
+    DFWSShell.toast('Diagnostic actualisé.', { type: 'info', duration: 1500 });
+  });
+
   document.getElementById('btn-save-token')?.addEventListener('click', () => {
     const val = document.getElementById('store-github-token')?.value?.trim() || '';
     try {
@@ -1160,14 +1874,27 @@ async function init() {
   document.getElementById('btn-update-all')?.addEventListener('click', async () => {
     if (state.busyQueue) return;
     state.busyQueue = true;
-    render();
     try {
-      const pending = state.apps.filter((a) => isUpdateAvailable(a));
-      for (const app of pending) {
-        await handleInstallOrUpdate(app);
+      const pending = state.apps
+        .filter((a) => isUpdateAvailable(a))
+        .sort((a, b) => (a.id === 'dfwstore' ? 1 : b.id === 'dfwstore' ? -1 : 0));
+
+      for (let i = 0; i < pending.length; i++) {
+        const app = pending[i];
+        state.queueLabel = `MAJ ${i + 1}/${pending.length} · ${app.name}`;
+        render();
+        const res = await handleInstallOrUpdate(app, null, {
+          waitForCompletion: true,
+          queueMode: true
+        });
+        if (res?.status === 'stopped') {
+          DFWSShell.toast('File de mise à jour interrompue.', { type: 'info' });
+          break;
+        }
       }
     } finally {
       state.busyQueue = false;
+      state.queueLabel = '';
       render();
     }
   });
@@ -1189,6 +1916,8 @@ async function init() {
     });
   }
 
+  window.__dfwstore_open_tab = (tab) => switchView(tab);
+
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       refreshInstalledState();
@@ -1198,9 +1927,20 @@ async function init() {
   window.addEventListener('focus', () => refreshInstalledState());
 
   loadSavedVariants();
+  loadBgCheckPref();
   await loadRegistry();
   render();
   await Promise.all([refreshInstalledState(), fetchAllReleases(false)]);
+
+  const urlTab = new URLSearchParams(location.search).get('tab');
+  if (urlTab) {
+    switchView(urlTab);
+  } else if (plugin && typeof plugin.consumePendingLaunchTab === 'function') {
+    try {
+      const pending = await plugin.consumePendingLaunchTab();
+      if (pending?.tab) switchView(pending.tab);
+    } catch (_) {}
+  }
 }
 
 init();

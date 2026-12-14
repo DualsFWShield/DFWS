@@ -40,11 +40,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwstore-2.webp",
-        "caption": "DFWApps Store · Vue 2"
+        "caption": "Fiche détaillée & captures"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwstore-3.webp",
-        "caption": "DFWApps Store · Vue 3"
+        "caption": "Paramètres & notifications"
       }
     ],
     "features": [
@@ -82,11 +82,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dualsfwshield-hub-2.webp",
-        "caption": "DualsFWShield Hub · Vue 2"
+        "caption": "Lanceur & téléchargements"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dualsfwshield-hub-3.webp",
-        "caption": "DualsFWShield Hub · Vue 3"
+        "caption": "Aperçu des applications"
       }
     ],
     "features": []
@@ -143,15 +143,15 @@ const FALLBACK_APPS_REGISTRY = [
     "screenshots": [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/beerdex-1.webp",
-        "caption": "Compagnon zythologie & scanner"
+        "caption": "Catalogue Dex & alcoolémie"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/beerdex-2.webp",
-        "caption": "Beerdex · Vue 2"
+        "caption": "Statistiques & progression"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/beerdex-3.webp",
-        "caption": "Beerdex · Vue 3"
+        "caption": "Encyclopédie Beerpedia"
       }
     ],
     "features": [
@@ -219,11 +219,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmeteo-2.webp",
-        "caption": "DFWMeteo · Vue 2"
+        "caption": "Synthèse & conseils du jour"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmeteo-3.webp",
-        "caption": "DFWMeteo · Vue 3"
+        "caption": "Comparatif des 12 modèles"
       }
     ],
     "features": [
@@ -259,15 +259,15 @@ const FALLBACK_APPS_REGISTRY = [
     "screenshots": [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwatch-1.webp",
-        "caption": "Suivi séries, films & stats"
+        "caption": "Explorer & tendances TMDB"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwatch-2.webp",
-        "caption": "DFWatch · Vue 2"
+        "caption": "Panoptic : quoi regarder"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwatch-3.webp",
-        "caption": "DFWatch · Vue 3"
+        "caption": "Statistiques & Wrapped"
       }
     ],
     "features": [
@@ -308,11 +308,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwol-2.webp",
-        "caption": "DFWol · Vue 2"
+        "caption": "Lecteur biblique intégré"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwol-3.webp",
-        "caption": "DFWol · Vue 3"
+        "caption": "Bibliothèque & notes"
       }
     ],
     "features": [
@@ -354,11 +354,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwshare-2.webp",
-        "caption": "DFWShare · Vue 2"
+        "caption": "Réception & transfert local"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwshare-3.webp",
-        "caption": "DFWShare · Vue 3"
+        "caption": "Paramètres & sécurité"
       }
     ],
     "features": [
@@ -397,11 +397,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmaps-2.webp",
-        "caption": "DFWMaps · Vue 2"
+        "caption": "Planificateur d’itinéraire"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmaps-3.webp",
-        "caption": "DFWMaps · Vue 3"
+        "caption": "Paramètres de navigation"
       }
     ],
     "features": [
@@ -442,11 +442,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwvoid-2.webp",
-        "caption": "DFWVoid · Vue 2"
+        "caption": "Édition & effets en direct"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwvoid-3.webp",
-        "caption": "DFWVoid · Vue 3"
+        "caption": "Outils de corruption"
       }
     ],
     "features": [
@@ -486,11 +486,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwupdown-2.webp",
-        "caption": "DFWUpDown · Vue 2"
+        "caption": "Tableau des manches"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwupdown-3.webp",
-        "caption": "DFWUpDown · Vue 3"
+        "caption": "Apparence & thème DFWS"
       }
     ],
     "features": [
@@ -531,11 +531,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwcode-2.webp",
-        "caption": "DFWCode · Vue 2"
+        "caption": "Générateur de codes-barres"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwcode-3.webp",
-        "caption": "DFWCode · Vue 3"
+        "caption": "Génération par lots"
       }
     ],
     "features": [
@@ -577,11 +577,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwblur-2.webp",
-        "caption": "DFWBlur · Vue 2"
+        "caption": "Restauration & décodage"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwblur-3.webp",
-        "caption": "DFWBlur · Vue 3"
+        "caption": "Laboratoire forensique"
       }
     ],
     "features": [
@@ -617,15 +617,15 @@ const FALLBACK_APPS_REGISTRY = [
     "screenshots": [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwchess-1.webp",
-        "caption": "Échecs Stockfish WASM & analyse"
+        "caption": "Échecs Stockfish WASM"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwchess-2.webp",
-        "caption": "DFWChess · Vue 2"
+        "caption": "Paramètres moteur & ELO"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwchess-3.webp",
-        "caption": "DFWChess · Vue 3"
+        "caption": "Module d’apprentissage"
       }
     ],
     "features": [
@@ -663,15 +663,15 @@ const FALLBACK_APPS_REGISTRY = [
     "screenshots": [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwbureacracy-1.webp",
-        "caption": "Jeu incrémental indépendant"
+        "caption": "Bureau de tamponnage en jeu"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwbureacracy-2.webp",
-        "caption": "DFWBureacracy · Vue 2"
+        "caption": "Dossier administratif & succès"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwbureacracy-3.webp",
-        "caption": "DFWBureacracy · Vue 3"
+        "caption": "Bureau du Directeur & options"
       }
     ],
     "features": [
@@ -708,15 +708,15 @@ const FALLBACK_APPS_REGISTRY = [
     "screenshots": [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwspotify-1.webp",
-        "caption": "Analytique d’écoute Spotify"
+        "caption": "Import historique Spotify"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwspotify-2.webp",
-        "caption": "DFWSpotify · Vue 2"
+        "caption": "KPIs & activité mensuelle"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwspotify-3.webp",
-        "caption": "DFWSpotify · Vue 3"
+        "caption": "Graphiques & historique"
       }
     ],
     "features": [
@@ -758,11 +758,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwprofiler-2.webp",
-        "caption": "DFWProfiler · Vue 2"
+        "caption": "Analyse comportementale"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwprofiler-3.webp",
-        "caption": "DFWProfiler · Vue 3"
+        "caption": "Rapports & outils"
       }
     ],
     "features": [
@@ -797,15 +797,15 @@ const FALLBACK_APPS_REGISTRY = [
     "screenshots": [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwpersona-1.webp",
-        "caption": "Suite de tests cognitifs"
+        "caption": "Tests psychométriques"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwpersona-2.webp",
-        "caption": "DFWPersona · Vue 2"
+        "caption": "Encyclopédie des types"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwpersona-3.webp",
-        "caption": "DFWPersona · Vue 3"
+        "caption": "Questionnaire MBTI interactif"
       }
     ],
     "features": [
@@ -839,15 +839,15 @@ const FALLBACK_APPS_REGISTRY = [
     "screenshots": [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwdrive-1.webp",
-        "caption": "Espace fichiers local-first"
+        "caption": "Trajets & carte cockpit 3D"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwdrive-2.webp",
-        "caption": "DFWDrive · Vue 2"
+        "caption": "Garage véhicules 3D"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwdrive-3.webp",
-        "caption": "DFWDrive · Vue 3"
+        "caption": "Vue carte plein écran"
       }
     ],
     "features": []
@@ -878,15 +878,15 @@ const FALLBACK_APPS_REGISTRY = [
     "screenshots": [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwconv-1.webp",
-        "caption": "Convertisseur de fichiers local"
+        "caption": "Statistiques & Wrapped WhatsApp"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwconv-2.webp",
-        "caption": "DFWConv · Vue 2"
+        "caption": "Visionneuse de conversation"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwconv-3.webp",
-        "caption": "DFWConv · Vue 3"
+        "caption": "Labo analytique & graphiques"
       }
     ],
     "features": [
@@ -921,15 +921,15 @@ const FALLBACK_APPS_REGISTRY = [
     "screenshots": [
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwlabel-1.webp",
-        "caption": "Studio d’étiquettes WYSIWYG"
+        "caption": "Éditeur d’étiquettes WYSIWYG"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwlabel-2.webp",
-        "caption": "DFWLabel · Vue 2"
+        "caption": "Mise en page d’impression"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwlabel-3.webp",
-        "caption": "DFWLabel · Vue 3"
+        "caption": "Import & gestion par lots"
       }
     ],
     "features": [
@@ -967,11 +967,11 @@ const FALLBACK_APPS_REGISTRY = [
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfws-playground-2.webp",
-        "caption": "DFWS Playground · Vue 2"
+        "caption": "Prévisualisation des styles"
       },
       {
         "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfws-playground-3.webp",
-        "caption": "DFWS Playground · Vue 3"
+        "caption": "Composants & tokens DFWS"
       }
     ],
     "features": [

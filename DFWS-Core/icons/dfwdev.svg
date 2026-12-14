@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="dfws-base-dfwdev" x1="0" y1="0" x2="0" y2="1" gradientTransform="rotate(15 0.5 0.5)">
+      <stop offset="0%" stop-color="#1A1D24" />
+      <stop offset="100%" stop-color="#111318" />
+    </linearGradient>
+    <linearGradient id="dfws-bevel-dfwdev" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+      <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <filter id="dfws-fg-shadow-dfwdev" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.28" />
+    </filter>
+    <linearGradient id="dev-cube-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#313B4E" />
+      <stop offset="100%" stop-color="#242C3B" />
+    </linearGradient>
+    <linearGradient id="dev-cube-left" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222A38" />
+      <stop offset="100%" stop-color="#181E29" />
+    </linearGradient>
+    <linearGradient id="dev-cube-right" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#171D27" />
+      <stop offset="100%" stop-color="#10141C" />
+    </linearGradient>
+    <linearGradient id="dev-emerald" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+
+  <!-- Layer 1: Matte Graphite Squircle Base + 2px 8% Top Bevel -->
+  <path d="M 256,12 H 768 C 940,12 1012,84 1012,256 V 768 C 1012,940 940,1012 768,1012 H 256 C 84,1012 12,940 12,768 V 256 C 12,84 84,12 256,12 Z" fill="url(#dfws-base-dfwdev)" stroke="url(#dfws-bevel-dfwdev)" stroke-width="2" />
+
+  <!-- Layer 2: Minimalist Isometric 3D Code Cube Back Plane -->
+  <g stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="2" stroke-linejoin="round">
+    <path d="M 512,266 L 712,381 L 512,496 L 312,381 Z" fill="url(#dev-cube-top)" />
+    <path d="M 312,381 L 512,496 L 512,726 L 312,611 Z" fill="url(#dev-cube-left)" />
+    <path d="M 512,496 L 712,381 L 712,611 L 512,726 Z" fill="url(#dev-cube-right)" />
+  </g>
+
+  <!-- Layer 3: Tactile 2.5D Terminal Prompt Foreground -->
+  <g filter="url(#dfws-fg-shadow-dfwdev)">
+    <path d="M 404,474 C 396,464 398,450 410,442 C 420,435 434,436 444,444 L 564,530 C 574,538 574,554 564,562 L 444,648 C 434,656 420,657 410,650 C 398,642 396,628 404,618 L 498,546 Z" fill="url(#dev-emerald)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" stroke-linejoin="round" />
+    <rect x="578" y="610" width="144" height="38" rx="19" fill="url(#dev-emerald)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" />
+  </g>
+</svg>

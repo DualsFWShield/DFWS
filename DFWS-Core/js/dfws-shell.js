@@ -681,6 +681,34 @@ const FALLBACK_APPS_REGISTRY = [
     ]
   },
   {
+    "id": "dfwdev",
+    "name": "DFWDev",
+    "tagline": "Minimalist 3D dark coding incremental game: scale from localhost solo dev to AGI Singularity",
+    "url": "https://dfwdev.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWDev",
+    "category": "gaming",
+    "flagship": false,
+    "icon": "💻",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwdev.svg",
+    "accent": "#10B981",
+    "defaultStyle": "standard",
+    "integration": "independent",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwdev",
+    "androidScheme": "dfws-dfwdev",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwdev.svg",
+    "features": [
+      "offline"
+    ]
+  },
+  {
     "id": "dfwspotify",
     "name": "DFWSpotify",
     "legacyName": "Spotify History Analysis",

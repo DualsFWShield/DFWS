@@ -699,6 +699,35 @@
     ]
   },
   {
+    "id": "dfwtower",
+    "name": "DFWTower",
+    "legacyName": "REFRACT",
+    "tagline": "Optical tower defense: bend lasers, split chromatic beams & defend the Core",
+    "url": "https://dfwtower.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWTower",
+    "category": "gaming",
+    "flagship": false,
+    "icon": "🔺",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwtower.svg",
+    "accent": "#00F0FF",
+    "defaultStyle": "standard",
+    "integration": "independent",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwtower",
+    "androidScheme": "dfws-dfwtower",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwtower.svg",
+    "features": [
+      "offline"
+    ]
+  },
+  {
     "id": "dfwspotify",
     "name": "DFWSpotify",
     "legacyName": "Spotify History Analysis",

@@ -2846,11 +2846,11 @@ export const DFWSEngine = {
         const cleanMime = String(mimeType || 'application/octet-stream').split(';')[0].trim();
         const isNative = typeof window !== 'undefined' &&
             Boolean(window.Capacitor?.isNativePlatform?.());
-        const nativeSaver = typeof window !== 'undefined'
-            ? window.Capacitor?.Plugins?.DFWSLauncher?.saveFile
+        const nativePlugin = typeof window !== 'undefined'
+            ? window.Capacitor?.Plugins?.DFWSLauncher
             : null;
 
-        if (isNative && typeof nativeSaver === 'function') {
+        if (isNative && typeof nativePlugin?.saveFile === 'function') {
             if (typeof Blob !== 'undefined' && content instanceof Blob) {
                 const dataUrl = await new Promise((resolve, reject) => {
                     const reader = new FileReader();
@@ -2858,7 +2858,7 @@ export const DFWSEngine = {
                     reader.onerror = () => reject(reader.error || new Error('FileReader error'));
                     reader.readAsDataURL(content);
                 });
-                await window.Capacitor.Plugins.DFWSLauncher.saveFile({
+                await nativePlugin.saveFile({
                     filename,
                     mimeType: cleanMime || content.type || 'application/octet-stream',
                     data: dataUrl,
@@ -2868,7 +2868,24 @@ export const DFWSEngine = {
             }
             const str = typeof content === 'string' ? content : String(content);
             const isDataUrl = str.startsWith('data:');
-            await window.Capacitor.Plugins.DFWSLauncher.saveFile({
+            const CHUNK_SIZE = 200000;
+            if (!isDataUrl && str.length > CHUNK_SIZE && typeof nativePlugin.saveFileStart === 'function') {
+                const { transferId } = await nativePlugin.saveFileStart();
+                for (let offset = 0; offset < str.length; offset += CHUNK_SIZE) {
+                    await nativePlugin.saveFileChunk({
+                        transferId,
+                        data: str.slice(offset, offset + CHUNK_SIZE),
+                        encoding: 'utf8'
+                    });
+                }
+                await nativePlugin.saveFileFinish({
+                    transferId,
+                    filename,
+                    mimeType: cleanMime
+                });
+                return;
+            }
+            await nativePlugin.saveFile({
                 filename,
                 mimeType: cleanMime,
                 data: str,

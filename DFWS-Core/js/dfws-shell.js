@@ -738,6 +738,49 @@ const FALLBACK_APPS_REGISTRY = [
     ]
   },
   {
+    "id": "dfwsubtemp",
+    "name": "DFWSubtemp",
+    "tagline": "3D Temple Run × Subway Surfers hybrid: weave past express trains, vault ruins & carve 90° turns",
+    "url": "https://dfwsubtemp.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWSubtemp",
+    "category": "gaming",
+    "flagship": false,
+    "icon": "🏃",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwsubtemp.svg",
+    "accent": "#F59E0B",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwsubtemp",
+    "androidScheme": "dfws-dfwsubtemp",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwsubtemp.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwsubtemp-1.webp",
+        "caption": "Menu 3D & coureur animé"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwsubtemp-2.webp",
+        "caption": "Course 3D, rampes & poursuivant"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwsubtemp-3.webp",
+        "caption": "Hoverboard & biomes 3D"
+      }
+    ],
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
     "id": "dfwspotify",
     "name": "DFWSpotify",
     "legacyName": "Spotify History Analysis",

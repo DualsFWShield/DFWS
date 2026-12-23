@@ -1077,6 +1077,35 @@ const FALLBACK_APPS_REGISTRY = [
     "features": [
       "liquid-glass"
     ]
+  },
+  {
+    "id": "dfwjwbackup",
+    "name": "DFWJWBackup",
+    "tagline": "JW Library backup merger without duplicates & meeting prep from wol.jw.org",
+    "url": "https://dualsfwshield.github.io/JWBackup/",
+    "repo": "DualsFWShield/JWBackup",
+    "category": "utility",
+    "flagship": false,
+    "icon": "📚",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwjwbackup.svg",
+    "accent": "#2DD4BF",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwjwbackup",
+    "androidScheme": "dfws-dfwjwbackup",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwjwbackup.svg",
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
   }
 ];
 

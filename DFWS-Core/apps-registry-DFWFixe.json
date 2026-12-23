@@ -1,0 +1,1057 @@
+[
+  {
+    "id": "dfwstore",
+    "name": "DFWApps Store",
+    "tagline": "Install, update & launch Android APKs and Web PWAs across the DFWApps suite",
+    "url": "https://ui.dualsfwshield.be/store/",
+    "repo": "DualsFWShield/DFWS",
+    "category": "system",
+    "flagship": false,
+    "icon": "🛍️",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwstore.svg",
+    "accent": "#10B981",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwstore",
+    "androidScheme": "dfws-dfwstore",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwstore.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwstore-1.webp",
+        "caption": "Catalogue & mises à jour APK"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwstore-2.webp",
+        "caption": "Fiche détaillée & captures"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwstore-3.webp",
+        "caption": "Paramètres & notifications"
+      }
+    ],
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dualsfwshield-hub",
+    "name": "DualsFWShield Hub",
+    "tagline": "Interactive portfolio hub, accessible desktop launcher & DFWApps downloads center",
+    "url": "https://dualsfwshield.be",
+    "repo": "DualsFWShield/DFWSite",
+    "category": "hub",
+    "flagship": false,
+    "icon": "🛡️",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dualsfwshield-hub.svg",
+    "accent": "#CCFF00",
+    "defaultStyle": "neon",
+    "integration": "independent",
+    "platforms": [
+      "web"
+    ],
+    "packageId": null,
+    "androidScheme": null,
+    "hasAndroidRelease": false,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dualsfwshield-hub.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dualsfwshield-hub-1.webp",
+        "caption": "Hub de l’écosystème DFWApps"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dualsfwshield-hub-2.webp",
+        "caption": "Lanceur & téléchargements"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dualsfwshield-hub-3.webp",
+        "caption": "Aperçu des applications"
+      }
+    ],
+    "features": []
+  },
+  {
+    "id": "beerdex",
+    "name": "Beerdex",
+    "tagline": "Zythology companion, barcode scanner, achievements & BAC tracker",
+    "url": "https://beerdex.be",
+    "repo": "DualsFWShield/rustdex",
+    "category": "lifestyle",
+    "flagship": true,
+    "icon": "🍺",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/beerdex.png",
+    "accent": "#FFC000",
+    "defaultStyle": "liquid-glass",
+    "integration": "independent",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.beerdex.app.online",
+    "packageIds": [
+      "be.beerdex.app.online",
+      "be.beerdex.app.offline"
+    ],
+    "apkVariants": [
+      {
+        "id": "online",
+        "label": "GitHub Online",
+        "shortLabel": "Online",
+        "description": "Léger (~10 Mo), connecté en direct à beerdex.be",
+        "packageId": "be.beerdex.app.online",
+        "assetPattern": "github.*online.*\\.apk$",
+        "excludePattern": "play-?store|unsigned|debug",
+        "fallbackAssetName": "beerdex-github-online.apk"
+      },
+      {
+        "id": "offline",
+        "label": "GitHub Offline",
+        "shortLabel": "Offline",
+        "description": "Catalogue complet embarqué hors-ligne (~32 Mo)",
+        "packageId": "be.beerdex.app.offline",
+        "assetPattern": "github.*offline.*\\.apk$",
+        "excludePattern": "play-?store|unsigned|debug",
+        "fallbackAssetName": "beerdex-github-offline.apk"
+      }
+    ],
+    "androidScheme": null,
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/beerdex-1.webp",
+        "caption": "Catalogue Dex & alcoolémie"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/beerdex-2.webp",
+        "caption": "Statistiques & progression"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/beerdex-3.webp",
+        "caption": "Encyclopédie Beerpedia"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "adexploit",
+    "name": "ADExploit",
+    "tagline": "Hourly auditorium schedule grid & mobile field checklist",
+    "url": "https://adexploit.dualsfwshield.be",
+    "repo": "DualsFWShield/ADExploit",
+    "category": "productivity",
+    "flagship": true,
+    "icon": "📅",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/adexploit.svg",
+    "accent": "#38BDF8",
+    "defaultStyle": "standard",
+    "integration": "independent",
+    "platforms": [
+      "web"
+    ],
+    "packageId": null,
+    "androidScheme": null,
+    "hasAndroidRelease": false,
+    "showInLauncher": false,
+    "showInStore": false,
+    "status": "live"
+  },
+  {
+    "id": "dfwmeteo",
+    "name": "DFWMeteo",
+    "tagline": "Twelve numerical weather models resolved into one forecast",
+    "url": "https://dfwmeteo.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWMeteo",
+    "category": "utility",
+    "flagship": false,
+    "icon": "🌦️",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwmeteo.svg",
+    "accent": "#D71920",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwmeteo",
+    "packageIds": [
+      "be.dualsfwshield.dfwmeteo",
+      "com.dfwmeteo.app"
+    ],
+    "androidScheme": "dfws-dfwmeteo",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwmeteo.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmeteo-1.webp",
+        "caption": "Prévisions multi-modèles"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmeteo-2.webp",
+        "caption": "Synthèse & conseils du jour"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmeteo-3.webp",
+        "caption": "Comparatif des 12 modèles"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwatch",
+    "name": "DFWatch",
+    "tagline": "Unified streaming tracker, watchlist & episode telemetry",
+    "url": "https://dfwatch.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWatch",
+    "category": "media",
+    "flagship": false,
+    "icon": "🎬",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwatch.svg",
+    "accent": "#818CF8",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "com.dualsfwshield.dfwatch",
+    "androidScheme": "dfws-dfwatch",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwatch.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwatch-1.webp",
+        "caption": "Explorer & tendances TMDB"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwatch-2.webp",
+        "caption": "Panoptic : quoi regarder"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwatch-3.webp",
+        "caption": "Statistiques & Wrapped"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwol",
+    "name": "DFWol",
+    "legacyName": "DFWol Studio",
+    "tagline": "Modernized study workspace, Bible reader & media tools",
+    "url": "https://dfwol.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWol",
+    "category": "productivity",
+    "flagship": false,
+    "icon": "📖",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwol.svg",
+    "accent": "#4A6DA7",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "org.dfwol.app",
+    "androidScheme": "dfws-dfwol",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwol.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwol-1.webp",
+        "caption": "Espace d’étude & Texte du jour"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwol-2.webp",
+        "caption": "Lecteur biblique intégré"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwol-3.webp",
+        "caption": "Bibliothèque & notes"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwshare",
+    "name": "DFWShare",
+    "legacyName": "AetherShare",
+    "tagline": "Serverless E2EE Omnishare over P2P, NFC & optical QR stream",
+    "url": "https://share.dualsfwshield.be",
+    "repo": "DualsFWShield/share",
+    "category": "utility",
+    "flagship": false,
+    "icon": "🌌",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwshare.svg",
+    "accent": "#00E5FF",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwshare",
+    "androidScheme": "dfws-dfwshare",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwshare.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwshare-1.webp",
+        "caption": "Partage chiffré P2P & QR"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwshare-2.webp",
+        "caption": "Réception & transfert local"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwshare-3.webp",
+        "caption": "Paramètres & sécurité"
+      }
+    ],
+    "features": [
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwmaps",
+    "name": "DFWMaps",
+    "legacyName": "MonMaps",
+    "tagline": "3D cockpit navigation, multi-route planner & speed telemetry",
+    "url": "https://dfwmaps.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWMaps",
+    "category": "navigation",
+    "flagship": false,
+    "icon": "🗺️",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwmaps.svg",
+    "accent": "#3B82F6",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwmaps",
+    "androidScheme": "dfws-dfwmaps",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwmaps.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmaps-1.webp",
+        "caption": "Cockpit navigation & télémétrie"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmaps-2.webp",
+        "caption": "Planificateur d’itinéraire"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwmaps-3.webp",
+        "caption": "Paramètres de navigation"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwvoid",
+    "name": "DFWVoid",
+    "legacyName": "VOID",
+    "tagline": "100% client-side retro, glitch & aesthetic multimedia studio",
+    "url": "https://filetransformer.dualsfwshield.be",
+    "repo": "DualsFWShield/File-manipulator",
+    "category": "creative",
+    "flagship": false,
+    "icon": "🎛️",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwvoid.svg",
+    "accent": "#FF2A85",
+    "defaultStyle": "neon",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwvoid",
+    "androidScheme": "dfws-dfwvoid",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwvoid.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwvoid-1.webp",
+        "caption": "Studio multimédia & glitch"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwvoid-2.webp",
+        "caption": "Édition & effets en direct"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwvoid-3.webp",
+        "caption": "Outils de corruption"
+      }
+    ],
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwupdown",
+    "name": "DFWUpDown",
+    "legacyName": "UpDown",
+    "tagline": "Card game scorekeeper, bids, trump tracking & PDF export",
+    "url": "https://updown.dualsfwshield.be",
+    "repo": "DualsFWShield/UpDown",
+    "category": "gaming",
+    "flagship": false,
+    "icon": "🃏",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwupdown.svg",
+    "accent": "#6366F1",
+    "defaultStyle": "standard",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwupdown",
+    "androidScheme": "dfws-dfwupdown",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwupdown.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwupdown-1.webp",
+        "caption": "Scores & enchères UpDown"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwupdown-2.webp",
+        "caption": "Tableau des manches"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwupdown-3.webp",
+        "caption": "Apparence & thème DFWS"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwcode",
+    "name": "DFWCode",
+    "tagline": "Custom vector QR code studio, SVG branding & batch encoding engine",
+    "url": "https://dfwcode.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWCode-web",
+    "category": "utility",
+    "flagship": false,
+    "icon": "📱",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwcode.svg",
+    "accent": "#20C20E",
+    "defaultStyle": "standard",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwcode",
+    "androidScheme": "dfws-dfwcode",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwcode.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwcode-1.webp",
+        "caption": "Studio QR code vectoriel"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwcode-2.webp",
+        "caption": "Générateur de codes-barres"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwcode-3.webp",
+        "caption": "Génération par lots"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwblur",
+    "name": "DFWBlur",
+    "legacyName": "Obscurify Pro",
+    "tagline": "Client-side Web Worker image obfuscation & cryptographic redaction",
+    "url": "https://dualsfwshield.github.io/Image-obfuscator/",
+    "repo": "DualsFWShield/Image-obfuscator",
+    "category": "creative",
+    "flagship": false,
+    "icon": "🧩",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwblur.svg",
+    "accent": "#F59E0B",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwblur",
+    "androidScheme": "dfws-dfwblur",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwblur.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwblur-1.webp",
+        "caption": "Obfuscation d’images locale"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwblur-2.webp",
+        "caption": "Restauration & décodage"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwblur-3.webp",
+        "caption": "Laboratoire forensique"
+      }
+    ],
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwchess",
+    "name": "DFWChess",
+    "legacyName": "DFWS Chess",
+    "tagline": "Stockfish WASM chess suite, post-game review & tactical trainer",
+    "url": "https://dualsfwshield.github.io/DFWS-Chess/",
+    "repo": "DualsFWShield/DFWS-Chess",
+    "category": "gaming",
+    "flagship": false,
+    "icon": "♟️",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwchess.svg",
+    "accent": "#10B981",
+    "defaultStyle": "standard",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwchess",
+    "androidScheme": "dfws-dfwchess",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwchess.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwchess-1.webp",
+        "caption": "Échecs Stockfish WASM"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwchess-2.webp",
+        "caption": "Paramètres moteur & ELO"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwchess-3.webp",
+        "caption": "Module d’apprentissage"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwbureacracy",
+    "name": "DFWBureacracy",
+    "legacyName": "Tampon Total",
+    "tagline": "Satirical incremental bureaucracy idle game: stamp queues, catch frauds & validate humanity",
+    "url": "https://dualsfwshield.github.io/DFWBureacracy/",
+    "repo": "DualsFWShield/DFWBureacracy",
+    "category": "gaming",
+    "flagship": false,
+    "icon": "📮",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwbureacracy.svg",
+    "accent": "#E11D48",
+    "defaultStyle": "standard",
+    "integration": "independent",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwbureacracy",
+    "androidScheme": "dfws-dfwbureacracy",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwbureacracy.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwbureacracy-1.webp",
+        "caption": "Bureau de tamponnage en jeu"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwbureacracy-2.webp",
+        "caption": "Dossier administratif & succès"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwbureacracy-3.webp",
+        "caption": "Bureau du Directeur & options"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline"
+    ]
+  },
+  {
+    "id": "dfwdev",
+    "name": "DFWDev",
+    "tagline": "Minimalist 3D dark coding incremental game: scale from localhost solo dev to AGI Singularity",
+    "url": "https://dfwdev.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWDev",
+    "category": "gaming",
+    "flagship": false,
+    "icon": "💻",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwdev.svg",
+    "accent": "#10B981",
+    "defaultStyle": "standard",
+    "integration": "independent",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwdev",
+    "androidScheme": "dfws-dfwdev",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwdev.svg",
+    "features": [
+      "offline"
+    ]
+  },
+  {
+    "id": "dfwsubtemp",
+    "name": "DFWSubtemp",
+    "tagline": "3D Temple Run × Subway Surfers hybrid: weave past express trains, vault ruins & carve 90° turns",
+    "url": "https://dfwsubtemp.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWSubtemp",
+    "category": "gaming",
+    "flagship": false,
+    "icon": "🏃",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwsubtemp.svg",
+    "accent": "#F59E0B",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwsubtemp",
+    "androidScheme": "dfws-dfwsubtemp",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwsubtemp.svg",
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwspotify",
+    "name": "DFWSpotify",
+    "legacyName": "Spotify History Analysis",
+    "tagline": "Local-first Spotify streaming history analytics & Wrapped telemetry",
+    "url": "https://spotify.dualsfwshield.be",
+    "repo": "DualsFWShield/Spotify-wrapped-and-listen-history",
+    "category": "media",
+    "flagship": false,
+    "icon": "🎧",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwspotify.svg",
+    "accent": "#1DB954",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwspotify",
+    "androidScheme": "dfws-dfwspotify",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwspotify.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwspotify-1.webp",
+        "caption": "Import historique Spotify"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwspotify-2.webp",
+        "caption": "KPIs & activité mensuelle"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwspotify-3.webp",
+        "caption": "Graphiques & historique"
+      }
+    ],
+    "features": [
+      "widget",
+      "glyph",
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwprofiler",
+    "name": "DFWProfiler",
+    "legacyName": "The Profiler",
+    "tagline": "Forensic OSINT behavioral & digital profiling workbench",
+    "url": "https://profiler.dualsfwshield.be",
+    "repo": "DualsFWShield/The-Profiler",
+    "category": "utility",
+    "flagship": false,
+    "icon": "🎯",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwprofiler.svg",
+    "accent": "#EF4444",
+    "defaultStyle": "nothing",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwprofiler",
+    "androidScheme": "dfws-dfwprofiler",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwprofiler.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwprofiler-1.webp",
+        "caption": "Workbench OSINT & profilage"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwprofiler-2.webp",
+        "caption": "Analyse comportementale"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwprofiler-3.webp",
+        "caption": "Rapports & outils"
+      }
+    ],
+    "features": [
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwpersona",
+    "name": "DFWPersona",
+    "legacyName": "DFWPersonnality",
+    "tagline": "Interactive cognitive personality psychometric test suite",
+    "url": "https://personnality.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWPersonnality",
+    "category": "lifestyle",
+    "flagship": false,
+    "icon": "💎",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwpersona.svg",
+    "accent": "#EC4899",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwpersona",
+    "androidScheme": "dfws-dfwpersona",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwpersona.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwpersona-1.webp",
+        "caption": "Tests psychométriques"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwpersona-2.webp",
+        "caption": "Encyclopédie des types"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwpersona-3.webp",
+        "caption": "Questionnaire MBTI interactif"
+      }
+    ],
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwdrive",
+    "name": "DFWDrive",
+    "tagline": "Personal cloud workspace & local-first file explorer",
+    "url": "https://dualsfwshield.github.io/DFWDrive/",
+    "repo": "DualsFWShield/DFWDrive",
+    "category": "utility",
+    "flagship": false,
+    "icon": "☁️",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwdrive.svg",
+    "accent": "#A3E635",
+    "defaultStyle": "standard",
+    "integration": "planned",
+    "platforms": [
+      "web"
+    ],
+    "packageId": null,
+    "androidScheme": null,
+    "hasAndroidRelease": false,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwdrive.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwdrive-1.webp",
+        "caption": "Trajets & carte cockpit 3D"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwdrive-2.webp",
+        "caption": "Garage véhicules 3D"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwdrive-3.webp",
+        "caption": "Vue carte plein écran"
+      }
+    ],
+    "features": []
+  },
+  {
+    "id": "dfwconv",
+    "name": "DFWConv",
+    "tagline": "Local-first WhatsApp chat viewer, 50+ analytics, Wrapped cards & optional AI studio",
+    "url": "https://dfwconv.dualsfwshield.be",
+    "repo": "DualsFWShield/DFWConv",
+    "category": "utility",
+    "flagship": false,
+    "icon": "💬",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwconv.svg",
+    "accent": "#25D366",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web"
+    ],
+    "packageId": null,
+    "androidScheme": null,
+    "hasAndroidRelease": false,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwconv.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwconv-1.webp",
+        "caption": "Statistiques & Wrapped WhatsApp"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwconv-2.webp",
+        "caption": "Visionneuse de conversation"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwconv-3.webp",
+        "caption": "Labo analytique & graphiques"
+      }
+    ],
+    "features": [
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwlabel",
+    "name": "DFWLabel",
+    "legacyName": "Label Maker Studio",
+    "tagline": "WYSIWYG physical-precision label studio, batch import & print layout engine",
+    "url": "https://label.dualsfwshield.be",
+    "repo": "DualsFWShield/Label-maker",
+    "category": "productivity",
+    "flagship": false,
+    "icon": "🏷️",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwlabel.svg",
+    "accent": "#8B5CF6",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwlabel",
+    "androidScheme": "dfws-dfwlabel",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwlabel.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwlabel-1.webp",
+        "caption": "Éditeur d’étiquettes WYSIWYG"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwlabel-2.webp",
+        "caption": "Mise en page d’impression"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfwlabel-3.webp",
+        "caption": "Import & gestion par lots"
+      }
+    ],
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfws-playground",
+    "name": "DFWS Playground",
+    "tagline": "Interactive DFWS-Core token, Liquid Glass refraction & sliding pill sandbox",
+    "url": "https://ui.dualsfwshield.be/DFWS-Core/playground.html",
+    "repo": "DualsFWShield/DFWS",
+    "category": "system",
+    "flagship": false,
+    "icon": "✨",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfws-playground.svg",
+    "accent": "#FFC000",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web"
+    ],
+    "packageId": null,
+    "androidScheme": null,
+    "hasAndroidRelease": false,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "system",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfws-playground.svg",
+    "screenshots": [
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfws-playground-1.webp",
+        "caption": "Bac à sable Liquid Glass"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfws-playground-2.webp",
+        "caption": "Prévisualisation des styles"
+      },
+      {
+        "url": "https://ui.dualsfwshield.be/DFWS-Core/screenshots/dfws-playground-3.webp",
+        "caption": "Composants & tokens DFWS"
+      }
+    ],
+    "features": [
+      "liquid-glass"
+    ]
+  },
+  {
+    "id": "dfwjwbackup",
+    "name": "DFWJWBackup",
+    "tagline": "JW Library backup merger without duplicates & meeting prep from wol.jw.org",
+    "url": "https://dualsfwshield.github.io/JWBackup/",
+    "repo": "DualsFWShield/JWBackup",
+    "category": "utility",
+    "flagship": false,
+    "icon": "📚",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwjwbackup.svg",
+    "accent": "#2DD4BF",
+    "defaultStyle": "liquid-glass",
+    "integration": "dfws-core",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "packageId": "be.dualsfwshield.dfwjwbackup",
+    "androidScheme": "dfws-dfwjwbackup",
+    "hasAndroidRelease": true,
+    "showInLauncher": true,
+    "showInStore": true,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwjwbackup.svg",
+    "features": [
+      "offline",
+      "liquid-glass"
+    ]
+  }
+]

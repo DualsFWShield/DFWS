@@ -5,3 +5,8 @@ assets/
 dist-android/
 *.keystore
 release.keystore
+cert_sha256.txt
+dfws-suite-keystore-secrets.zip
+keystore_base64.txt
+SETUP_SECRETS.txt
+uploadkeystore.ps1

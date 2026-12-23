@@ -1096,5 +1096,55 @@
       "offline",
       "liquid-glass"
     ]
+  },
+  {
+    "id": "dfwaudio",
+    "name": "DFWAudio",
+    "tagline": "Native Windows 11 live audio router with per-app matrix, virtual cables & DSP",
+    "url": "https://github.com/DualsFWShield/DFWAudio",
+    "repo": "DualsFWShield/DFWAudio",
+    "category": "utility",
+    "flagship": false,
+    "icon": "🎛️",
+    "iconUrl": null,
+    "accent": "#38BDF8",
+    "defaultStyle": "liquid-glass",
+    "integration": "independent",
+    "platforms": [
+      "windows"
+    ],
+    "packageId": null,
+    "androidScheme": null,
+    "hasAndroidRelease": false,
+    "showInLauncher": true,
+    "showInStore": false,
+    "status": "live",
+    "monochromeIconUrl": null,
+    "features": []
+  },
+  {
+    "id": "dfwoptimiser",
+    "name": "DFWOptimiser",
+    "tagline": "Windows system optimizer & performance utility",
+    "url": "https://github.com/DualsFWShield/DFWOptimiser",
+    "repo": "DualsFWShield/DFWOptimiser",
+    "category": "system",
+    "flagship": false,
+    "icon": "⚡",
+    "iconUrl": null,
+    "accent": "#F59E0B",
+    "defaultStyle": "liquid-glass",
+    "integration": "independent",
+    "platforms": [
+      "windows"
+    ],
+    "packageId": null,
+    "androidScheme": null,
+    "hasAndroidRelease": false,
+    "showInLauncher": true,
+    "showInStore": false,
+    "status": "live",
+    "monochromeIconUrl": null,
+    "features": []
   }
 ]

@@ -2,7 +2,7 @@
 
 This guide explains how to wire **DFWS-Core** (`https://ui.dualsfwshield.be/DFWS-Core/`) into an existing zero-build static web/Capacitor app **without rewriting business logic or breaking existing CSS layouts**.
 
-> **Independent Flagship Policy:** `Beerdex` (`beerdex.be`) and `ADExploit` (`adexploit.dualsfwshield.be`) stay independent outside `DFWS-Core` while remaining listed in `apps-registry.json` with their original icons.
+> **Independent Flagship Policy:** `Beerdex` (`beerdex.be`), `ADExploit` (`adexploit.dualsfwshield.be`), and the native Windows flagships `DFWGHub`, `DFWAudio`, and `DFWOptimizer` (`showInStore: false`, excluded from the Android Store) stay independent outside `DFWS-Core` while remaining listed in `apps-registry.json` with their original icons.
 
 The standard pattern adds just **two non-invasive integration files** (`dfws-adapter.css` + `dfws-bridge.js`) on top of the app's existing code, mapping legacy CSS variables to `--dfws-*` and registering native surfaces for Liquid Glass & sliding pills.
 

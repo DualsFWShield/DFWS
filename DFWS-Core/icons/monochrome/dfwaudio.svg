@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"
+     role="img" aria-labelledby="title">
+  <title id="title">DFWAudio monochrome icon</title>
+  <g fill="#FFFFFF" transform="translate(106 102) scale(3.2)">
+    <rect x="48.13" y="84.48" width="26.62" height="87.04" rx="10.24"/>
+    <rect x="91.65" y="48.64" width="26.62" height="158.72" rx="10.24"/>
+    <rect x="135.17" y="69.12" width="26.62" height="117.76" rx="10.24"/>
+    <rect x="178.69" y="92.16" width="26.62" height="71.68" rx="10.24"/>
+  </g>
+</svg>

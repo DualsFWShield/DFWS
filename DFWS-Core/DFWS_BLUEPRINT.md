@@ -171,7 +171,7 @@
 </html>
 ```
 
-> **Independent Apps Policy:** `Beerdex` (`beerdex.be`) and `ADExploit` (`adexploit.dualsfwshield.be`) remain independent applications outside `DFWS-Core` while staying listed in `apps-registry.json` with their original flagship icons (`beerdex.png` / `adexploit.svg`).
+> **Independent Apps Policy:** `Beerdex` (`beerdex.be`), `ADExploit` (`adexploit.dualsfwshield.be`), and the native Windows independent flagships `DFWGHub`, `DFWAudio`, and `DFWOptimizer` (`showInStore: false`, excluded from the Android Store) remain independent applications outside `DFWS-Core` while staying listed in `apps-registry.json` with their original flagship icons (`beerdex.png` / `adexploit.svg` / `dfwghub.svg` / `dfwaudio.svg` / `dfwoptimizer.svg`).
 
 ### 6.2 Key Methods
 

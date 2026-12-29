@@ -1104,11 +1104,11 @@
     "url": "https://github.com/DualsFWShield/DFWAudio",
     "repo": "DualsFWShield/DFWAudio",
     "category": "utility",
-    "flagship": false,
+    "flagship": true,
     "icon": "🎛️",
-    "iconUrl": null,
-    "accent": "#38BDF8",
-    "defaultStyle": "liquid-glass",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwaudio.svg",
+    "accent": "#4FD1E8",
+    "defaultStyle": "standard",
     "integration": "independent",
     "platforms": [
       "windows"
@@ -1119,21 +1119,21 @@
     "showInLauncher": true,
     "showInStore": false,
     "status": "live",
-    "monochromeIconUrl": null,
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwaudio.svg",
     "features": []
   },
   {
-    "id": "dfwoptimiser",
-    "name": "DFWOptimiser",
-    "tagline": "Windows system optimizer & performance utility",
-    "url": "https://github.com/DualsFWShield/DFWOptimiser",
+    "id": "dfwoptimizer",
+    "name": "DFWOptimizer",
+    "tagline": "Native Rust Windows 11 gaming optimizer — auto-pauses background apps, 2.7 MB RAM & passive anti-cheat",
+    "url": "https://dualsfwshield.github.io/DFWOptimiser/",
     "repo": "DualsFWShield/DFWOptimiser",
     "category": "system",
-    "flagship": false,
+    "flagship": true,
     "icon": "⚡",
-    "iconUrl": null,
-    "accent": "#F59E0B",
-    "defaultStyle": "liquid-glass",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwoptimizer.svg",
+    "accent": "#0EA5E9",
+    "defaultStyle": "standard",
     "integration": "independent",
     "platforms": [
       "windows"
@@ -1144,7 +1144,32 @@
     "showInLauncher": true,
     "showInStore": false,
     "status": "live",
-    "monochromeIconUrl": null,
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwoptimizer.svg",
+    "features": []
+  },
+  {
+    "id": "dfwghub",
+    "name": "DFWGHub",
+    "tagline": "Lightweight native Rust replacement for Logitech G HUB (G502 X PLUS, HID++ 2.0, G-Shift & RGB API)",
+    "url": "https://github.com/DualsFWShield/DFWGHUB",
+    "repo": "DualsFWShield/DFWGHUB",
+    "category": "utility",
+    "flagship": true,
+    "icon": "🖱️",
+    "iconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/dfwghub.svg",
+    "accent": "#0EA5E9",
+    "defaultStyle": "standard",
+    "integration": "independent",
+    "platforms": [
+      "windows"
+    ],
+    "packageId": null,
+    "androidScheme": null,
+    "hasAndroidRelease": false,
+    "showInLauncher": true,
+    "showInStore": false,
+    "status": "live",
+    "monochromeIconUrl": "https://ui.dualsfwshield.be/DFWS-Core/icons/monochrome/dfwghub.svg",
     "features": []
   }
 ]

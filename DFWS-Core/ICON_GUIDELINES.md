@@ -5,7 +5,7 @@
 All **DFW Suite** applications share a unified, tactile 2.5D iconography language designed to harmonize across macOS/desktop grids, web cards, mobile PWAs, and Android Adaptive & Themed Icons.
 
 > [!IMPORTANT]
-> **Flagship Exception:** **`Beerdex`** and **`ADExploit`** retain their signature flagship icons verbatim (`beerdex.png` / `adexploit.svg`) and must never be replaced by generic suite templates.
+> **Flagship Exception:** **`Beerdex`**, **`ADExploit`**, **`DFWGHub`**, **`DFWAudio`**, and **`DFWOptimizer`** retain their signature flagship icons verbatim (`beerdex.png` / `adexploit.svg` / `dfwghub.svg` / `dfwaudio.svg` / `dfwoptimizer.svg`) and must never be replaced by generic suite templates.
 
 ---
 

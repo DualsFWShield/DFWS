@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    
+    <path id="squircle" d="M 256 21 C 451 21, 491 61, 491 256 C 491 451, 451 491, 256 491 C 61 491, 21 451, 21 256 C 21 61, 61 21, 256 21 Z" />
+
+    
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F1726" />
+      <stop offset="100%" stop-color="#090E19" />
+    </linearGradient>
+
+    
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#215672" />
+      <stop offset="100%" stop-color="#143A4F" />
+    </linearGradient>
+
+    
+    <linearGradient id="dfwBlue" x1="15%" y1="88%" x2="88%" y2="12%">
+      <stop offset="0%" stop-color="#3B5BFF" />
+      <stop offset="50%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#22E5F6" />
+    </linearGradient>
+
+    
+    <linearGradient id="dfwWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DCE8F5" />
+    </linearGradient>
+  </defs>
+
+  
+  <use href="#squircle" fill="url(#bgGrad)" stroke="#060A12" stroke-width="17" />
+  
+  <use href="#squircle" fill="none" stroke="url(#borderGrad)" stroke-width="10" />
+
+  
+  <g fill="url(#dfwBlue)">
+    <path d="M 230 114 L 282 114 L 363 294 L 280 264 L 256 212 L 176 390 L 106 390 Z" />
+    <path d="M 324 365 L 385 343 L 406 390 L 336 390 Z" />
+  </g>
+
+  
+  <path d="M 242 272 L 382 322 L 242 372 Z" fill="url(#dfwWhite)" />
+</svg>

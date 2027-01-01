@@ -1,15 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"
-     role="img" aria-labelledby="title">
-  <title id="title">DFWAudio logo</title>
-  <g id="tile">
-    <rect x="7.68" y="7.68" width="240.64" height="240.64" rx="61.44" fill="#10252D"/>
-    <rect x="7.68" y="7.68" width="240.64" height="240.64" rx="61.44" fill="#4FD1E8" fill-opacity="0.55"/>
-    <rect x="19.2" y="19.2" width="217.6" height="217.6" rx="52.48" fill="#10252D"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    
+    <path id="squircle" d="M 256 21 C 451 21, 491 61, 491 256 C 491 451, 451 491, 256 491 C 61 491, 21 451, 21 256 C 21 61, 61 21, 256 21 Z" />
+
+    
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F1726" />
+      <stop offset="100%" stop-color="#090E19" />
+    </linearGradient>
+
+    
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#215672" />
+      <stop offset="100%" stop-color="#143A4F" />
+    </linearGradient>
+
+    
+    <linearGradient id="dfwBlue" x1="15%" y1="88%" x2="88%" y2="12%">
+      <stop offset="0%" stop-color="#3B5BFF" />
+      <stop offset="50%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#22E5F6" />
+    </linearGradient>
+
+    <linearGradient id="waveTop" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#22E5F6" />
+    </linearGradient>
+
+    <linearGradient id="waveBottom" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B5BFF" />
+      <stop offset="100%" stop-color="#0EA5E9" />
+    </linearGradient>
+
+    <linearGradient id="dfwWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DCE8F5" />
+    </linearGradient>
+  </defs>
+
+  
+  <use href="#squircle" fill="url(#bgGrad)" stroke="#060A12" stroke-width="17" />
+  
+  <use href="#squircle" fill="none" stroke="url(#borderGrad)" stroke-width="10" />
+
+  
+  <g fill="url(#dfwBlue)">
+    <rect x="108" y="198" width="54" height="116" rx="14" />
+    <path d="M 176 196 L 260 124 C 270 115, 284 122, 284 135 L 284 377 C 284 390, 270 397, 260 388 L 176 316 Z" />
   </g>
-  <g id="mark">
-    <rect x="48.13" y="84.48" width="26.62" height="87.04" rx="10.24" fill="#4FD1E8"/>
-    <rect x="91.65" y="48.64" width="26.62" height="158.72" rx="10.24" fill="#4FD1E8"/>
-    <rect x="135.17" y="69.12" width="26.62" height="117.76" rx="10.24" fill="#9B8CFF"/>
-    <rect x="178.69" y="92.16" width="26.62" height="71.68" rx="10.24" fill="#9B8CFF"/>
-  </g>
+
+  
+  <path d="M 320 206 A 74 74 0 0 1 320 306" fill="none" stroke="url(#dfwWhite)" stroke-width="28" stroke-linecap="round" />
+
+  
+  <path d="M 344 148 A 134 134 0 0 1 395 224" fill="none" stroke="url(#waveTop)" stroke-width="28" stroke-linecap="round" />
+  <path d="M 395 288 A 134 134 0 0 1 344 364" fill="none" stroke="url(#waveBottom)" stroke-width="28" stroke-linecap="round" />
 </svg>
